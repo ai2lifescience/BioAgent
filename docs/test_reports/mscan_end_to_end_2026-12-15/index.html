@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>BioAgent and MSCAN · Integration test · 15 Dec 2026</title>
+<style>
+:root{--ink:#152f37;--paper:#f6f7f3;--line:#d9dfda;--sub:#4c656c;--teal:#096859;--amber:#8c441c;--navy:#10363b;--white:#fff;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,-apple-system,Arial,sans-serif}
+.wrap{width:min(1230px,92%);margin-inline:auto}
+a{color:var(--teal);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #d4841c;outline-offset:3px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+nav,.links,.brand,.filters,.section-head,.meta,.foot,.viewerbar,.viewerbottom,.actions,.run{display:flex;align-items:center;gap:15px}
+nav,.section-head,.meta,.foot,.viewerbar,.viewerbottom{justify-content:space-between}
+nav{min-height:74px;padding:14px 0}
+.brand{font-weight:750;letter-spacing:-.035em;font-size:19px;gap:11px}
+.brand svg{flex-shrink:0}
+.links{gap:26px;font-size:14px;font-weight:650}
+.links a{color:var(--ink);text-decoration:none}
+.links .pdf,.solid{background:var(--teal);color:white;padding:10px 17px;border-radius:7px;text-decoration:none;display:inline-block}
+.links a:hover{text-decoration:underline}
+.hero{padding:54px 0 0}
+.run{color:var(--sub);font-family:var(--mono);font-size:12px;letter-spacing:.04em;gap:10px;flex-wrap:wrap}
+.tag{color:#86400c;background:#ffe8d1;border:1px solid #f1c6a4;border-radius:5px;font:700 12px/1.35 system-ui;letter-spacing:.02em;padding:5px 9px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.036em;font-weight:500;line-height:1.09}
+h1{font-size:clamp(42px,5.3vw,76px);margin:22px 0 20px}
+h1 span{color:var(--teal)}
+.lede{max-width:885px;color:#435f65;font-size:19px;line-height:1.58}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-top:36px;background:white;border:1px solid var(--line);border-radius:12px}
+.stat{padding:24px 22px;min-width:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat small,.cap,.metric-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:740;color:var(--sub)}
+.stat strong{display:block;font-size:38px;line-height:1.25;font-weight:650;letter-spacing:-.05em;margin:6px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.stat b{font-size:23px;color:var(--sub);font-weight:500}
+.stat.warn strong{color:var(--amber)}
+.stat p,.fine{font-size:14px;color:var(--sub);line-height:1.5}
+section{padding:48px 0;border-top:1px solid var(--line);scroll-margin-top:10px}
+.hero+section{border-top:0}
+h2{font-size:clamp(32px,3.7vw,46px)}
+h3{font-size:19px;line-height:1.32;letter-spacing:-.022em}
+.note{font-size:15px;color:var(--sub);margin-top:12px;max-width:860px}
+.section-head{align-items:flex-end;gap:24px;flex-wrap:wrap}
+.switch{display:flex;border:1px solid #c5d3cc;border-radius:8px;overflow:hidden;width:fit-content;flex-shrink:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.switch button{padding:10px 16px;border:0;background:white;font-size:14px;font-weight:600}
+.switch button[aria-pressed=true]{background:var(--navy);color:white}
+.switch button:focus-visible{outline-offset:-3px}
+.tablewrap{margin:22px 0 14px;overflow:auto;border-radius:10px;border:1px solid var(--line);background:white}
+table{border-collapse:collapse;width:100%;font-size:15px;text-align:left}
+td,th{padding:15px 20px;white-space:nowrap;border-bottom:1px solid #e6ebe7}
+tr:last-child td,tr:last-child th{border-bottom:0}
+thead{background:#e7eeea}
+thead th{color:#405d5d;font-size:12px}
+code{font:14px var(--mono)}
+.action{font-size:14px;font-weight:650;text-decoration:none;border-bottom:1px solid #96b6ad;white-space:nowrap}
+.action+.action{margin-left:12px}
+.fine a{font-weight:600}
+.feature{display:grid;grid-template-columns: .96fr 1.04fr;gap:30px;align-items:center}
+.callout{border-left:3px solid #b65723;padding-left:17px;margin-top:24px}
+.callout.alt{border-color:var(--teal)}
+.callout p{margin:6px 0 12px;color:#425e64;font-size:15px}
+.frame{position:relative;aspect-ratio:1.7;background:#e9eeed;overflow:hidden}
+.frame img{display:block;width:100%;height:100%;object-fit:contain}
+figure{overflow:hidden;border:1px solid var(--line);background:white;border-radius:12px}
+figure img{max-width:100%;height:auto;display:block}
+figure a{display:block}
+figcaption{font-size:14px;color:var(--sub);padding:15px 18px;border-top:1px solid var(--line)}
+.filters{flex-wrap:wrap;margin:24px 0 12px;gap:10px}
+.filters label{display:grid;gap:6px;font-size:13px;font-weight:650}
+.filters label:first-child{flex:1 1 270px}
+.filters select,.filters input{font-weight:450;font-size:15px;line-height:1.3;background:#fff;border:1px solid #b9cbc3;padding:10px 13px;border-radius:7px;width:100%;min-height:44px}
+.filters button{align-self:end;background:none;border:0;color:var(--teal);font-size:14px;font-weight:650;padding:11px}
+#found{font-size:14px;color:var(--sub);min-height:23px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.capture{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.capture:hover{border-color:#609788;box-shadow:0 5px 14px #214e4012}
+.capture a{display:block;height:100%;color:inherit;text-decoration:none;cursor:zoom-in}
+.capture a:focus-visible{outline-offset:-4px}
+.cardbody{padding:14px 16px 18px}
+.capture p{font-size:14px;margin:9px 0 0}
+.meta{color:var(--teal);font-size:12px;font-weight:700}
+.phase{color:#496268;background:#edf1ee;border-radius:4px;padding:3px 7px;font-size:11px}
+.comparison{color:var(--amber);background:#fff0e1}
+.foot,.actions{flex-wrap:wrap}
+.foot{padding:22px 0 40px;border-top:1px solid var(--line);align-items:flex-start;font-size:14px}
+.foot p{max-width:720px}
+.actions{font-size:14px;font-weight:600;margin-top:20px}
+dialog{width:min(96vw,1790px);max-width:96vw;max-height:96dvh;padding:0;background:white;border:0;border-radius:12px;color:var(--ink)}
+dialog::backdrop{background:#071f29db}
+.viewerbar,.viewerbottom{padding:12px 18px;font-size:14px}
+.viewerbar button,.viewerbottom button,.viewerbar a{padding:7px 13px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--teal);font-weight:600;text-decoration:none}
+.viewerbar .actions{margin:0;gap:8px}
+.viewerbottom p{max-width:850px;text-align:center}
+#canvas{display:block;max-width:100%;max-height:71dvh;object-fit:contain;margin:auto}
+.viewerimage{background:#dfe7e6;border-block:1px solid var(--line)}
+@media(max-width:920px){.metrics,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.feature{grid-template-columns:1fr}.links{gap:14px}.filters label:first-child{flex-basis:100%}}
+@media(max-width:640px){body{font-size:15px}.brand{font-size:16px}.links a:not(.pdf){display:none}.links .pdf{padding:9px 12px}.hero{padding-top:32px}.run{font-size:11px;gap:7px}.stat{padding:16px 12px}.stat small{font-size:10px;letter-spacing:.02em}.stat strong{font-size:32px}.stat p{font-size:13px}.grid{grid-template-columns:1fr}.lede{font-size:17px}.filters label{flex:1 1 135px;min-width:0}.filters button{margin-bottom:3px}section{padding:33px 0}.viewerbar,.viewerbottom{padding:10px;gap:8px}.viewerbar a,.viewerbottom button,.viewerbar button{padding:6px 9px;font-size:13px}.viewerbottom{flex-wrap:wrap}.viewerbottom p{order:-1;flex-basis:100%}.viewerbar .actions{flex-wrap:nowrap}#canvas{max-height:53dvh}.tablewrap{border-radius:6px}td,th{padding:12px}.foot{font-size:13px}}
+@media print{.filters,.links,.switch,dialog,#gallery{display:none!important}.hero{padding-top:10px}.feature{break-inside:avoid}body{background:white}h1{font-size:45px}}
+</style>
+</head>
+<body>
+<header id="top"><nav class="wrap" aria-label="Report">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="34" height="34" fill="none"><rect width="40" height="40" rx="10" fill="#0a665b"/><path d="M9 14h21l-5-5m6 17H10l5 5" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5"/><circle cx="10" cy="14" r="3" fill="#a2edce"/><circle cx="30" cy="26" r="3" fill="#a2edce"/></svg>BioAgent × MSCAN</div>
+  <div class="links"><a href="#jobs">Job results</a><a href="#findings">Findings</a><a href="#gallery">48 screenshots</a><a class="pdf" href="report.pdf">Open PDF ↗</a></div>
+</nav></header>
+<main class="wrap">
+<div class="hero">
+  <div class="run"><span class="tag">Partial pass</span>15 DEC 2026 <span>·</span> BRIDGE_53CD97E5</div>
+  <h1>Files arrived.<br><span>Native import failed.</span></h1>
+  <p class="lede">All four software examples delivered their outputs to the correct MSCAN samples. Missing database columns blocked new native QC records and broke result search on the original server.</p>
+  <div class="metrics">
+    <div class="stat"><small>Original backend</small><strong>26 <b>/ 26</b></strong><p>Job files delivered by explicit push or automatic transfer.</p></div>
+    <div class="stat warn"><small>Native QC import</small><strong>0 <b>/ 2</b></strong><p>Valid attempts accepted by the original server.</p></div>
+    <div class="stat"><small>First return attempt</small><strong>39 <b>/ 40</b></strong><p>One interrupted transfer succeeded on retry.</p></div>
+    <div class="stat"><small>After restart</small><strong>40 <b>/ 40</b></strong><p>Files still matched across both systems.</p></div>
+  </div>
+  <p class="note">The 40 files include 30 job outputs, five synthetic display files and five destination markers across both builds. Four of 28 manifests were exercised. Biological workflows remain unverified.</p>
+</div>
+<section id="jobs">
+  <div class="section-head">
+    <div><p class="cap">Original backend · 8 new jobs</p><h2>From job to sample</h2></div>
+    <div class="switch" role="group" aria-label="Delivery method">
+      <button data-route="Automatic" aria-pressed="true">Automatic</button>
+      <button data-route="Explicit push" aria-pressed="false">Explicit push</button>
+    </div>
+  </div>
+  <p class="note" id="route-note">The embedded assistant started these jobs from MSCAN. Each delivery arrived on the first attempt without a manual push.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Job screenshots by delivery method">
+    <table><thead><tr><th>Example</th><th>Session</th><th>Destination sample</th><th>Files received</th><th>Screenshots</th></tr></thead>
+      <tbody>
+            <tr data-route="Automatic"><th scope="row">WDL</th><td>Browser closed</td><td><code>Live_auto_53cd97e5</code></td><td>3 / 3</td><td><a class="action" href="screenshots/agent/stock-automatic-wdl-answer.png" data-index="1">Agent ↗</a> <a class="action" href="screenshots/mscan/stock-automatic-wdl-received.png" data-index="2">MSCAN ↗</a></td></tr>
+            <tr data-route="Explicit push"><th scope="row">WDL</th><td>Standalone chat</td><td><code>Live_wdl_53cd97e5</code></td><td>3 / 3</td><td><a class="action" href="screenshots/agent/wdl-receipt.png" data-index="18">Agent ↗</a> <a class="action" href="screenshots/mscan/wdl-mscan.png" data-index="19">MSCAN ↗</a></td></tr>
+            <tr data-route="Automatic"><th scope="row">Nextflow</th><td>Sample changed</td><td><code>Auto_nextflow_53cd97e5</code></td><td>3 / 3</td><td><a class="action" href="screenshots/agent/stock-automatic-nextflow-answer.png" data-index="3">Agent ↗</a> <a class="action" href="screenshots/mscan/stock-automatic-nextflow-no-reload.png" data-index="4">MSCAN ↗</a></td></tr>
+            <tr data-route="Explicit push"><th scope="row">Nextflow</th><td>Standalone chat</td><td><code>Live_nextflow_53cd97e5</code></td><td>3 / 3</td><td><a class="action" href="screenshots/agent/nextflow-receipt.png" data-index="16">Agent ↗</a> <a class="action" href="screenshots/mscan/nextflow-mscan.png" data-index="17">MSCAN ↗</a></td></tr>
+            <tr data-route="Automatic"><th scope="row">Snakemake</th><td>Page kept open</td><td><code>Auto_snakemake_53cd97e5</code></td><td>3 / 3</td><td><a class="action" href="screenshots/agent/stock-automatic-snakemake-answer.png" data-index="5">Agent ↗</a> <a class="action" href="screenshots/mscan/stock-automatic-snakemake-no-reload.png" data-index="6">MSCAN ↗</a></td></tr>
+            <tr data-route="Explicit push"><th scope="row">Snakemake</th><td>Standalone chat</td><td><code>Live_snakemake_53cd97e5</code></td><td>3 / 3</td><td><a class="action" href="screenshots/agent/snakemake-receipt.png" data-index="14">Agent ↗</a> <a class="action" href="screenshots/mscan/snakemake-mscan.png" data-index="15">MSCAN ↗</a></td></tr>
+            <tr data-route="Automatic"><th scope="row">Shell</th><td>Drawer closed</td><td><code>Auto_shell_53cd97e5</code></td><td>4 / 4</td><td><a class="action" href="screenshots/agent/stock-automatic-shell-answer.png" data-index="7">Agent ↗</a> <a class="action" href="screenshots/mscan/stock-automatic-shell-no-reload.png" data-index="8">MSCAN ↗</a></td></tr>
+            <tr data-route="Explicit push"><th scope="row">Shell</th><td>Standalone chat</td><td><code>Live_shell_53cd97e5</code></td><td>4 / 4</td><td><a class="action" href="screenshots/agent/shell-receipt.png" data-index="12">Agent ↗</a> <a class="action" href="screenshots/mscan/shell-mscan.png" data-index="13">MSCAN ↗</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">Each example produces attachments. The templates have no native importer. <a href="evidence/jobs.json">Job IDs and times</a> · <a href="evidence/cromwell.json">Cromwell status</a></p>
+</section>
+<section class="feature" id="findings">
+  <div>
+    <p class="cap">Controlled comparison</p><h2>What changed the result?</h2>
+    <div class="callout"><h3>Search failed on all four samples</h3><p>The catalog returned HTTP 200 with error code 500 and exposed SQL on the page. A read-only check found four missing timing columns in three tables.</p><a class="action" href="screenshots/mscan/shell-mscan.png" data-index="13">View error ↗</a> <a class="action" href="evidence/backend_comparison.json">Schema check ↗</a></div>
+    <div class="callout alt"><h3>Four display tests worked temporarily</h3><p>A local comparison build omitted the missing mappings. A ninth Shell job supplied three demo labels. The agent counted groups for the display and sent a separate file. MSCAN showed 3, 2 and 1.</p><a class="action" href="screenshots/agent/cmp-automatic-shell-answer.png" data-index="34">BioAgent ↗</a> <a class="action" href="screenshots/mscan/cmp-automatic-shell-cards.png" data-index="36">MSCAN ↗</a></div>
+    <div class="callout"><h3>The original error returned</h3><p>Restoring the original software brought back both failures. Previously saved cards and reports remained usable. No schema change or temporary build was left in place.</p><a class="action" href="screenshots/mscan/restored-multi-chart.png" data-index="41">View chart ↗</a> <a class="action" href="screenshots/agent/return_stock-automatic-snakemake-retry-agent.png" data-index="21">View retry ↗</a></div>
+  </div>
+  <figure><a href="screenshots/mscan/cmp-embed-qc.png" class="focus-shot"><img src="screenshots/mscan/cmp-embed-qc.png" alt="MSCAN cards beside the embedded assistant with matching synthetic values"></a>
+    <figcaption><b>Temporary build.</b> The embedded assistant read the selected table and figure. The three displayed counts and the calculated percentages agreed. Open the image for full detail.</figcaption></figure>
+</section>
+<section id="gallery">
+  <div class="section-head"><div><p class="cap">Browser evidence</p><h2>Screenshot gallery</h2></div><a class="action" href="evidence/screenshots.json">Image hashes ↗</a></div>
+  <p class="note">Original and Original restored use the same JAR. After restart includes a clean development OAuth login. Temporary build marks the diagnostic comparison. All captures are from this test.</p>
+  <div class="filters">
+    <label>Search captures<input type="search" placeholder="Try Nextflow, retry or scatter" id="query"></label>
+    <label>Stage<select id="phase"><option value="">All stages</option><option value="original">Original</option><option value="comparison">Temporary build</option><option value="restored">Original restored</option><option value="restart">After restart</option></select></label>
+    <label>View<select id="app"><option value="">Both apps</option><option>BioAgent</option><option>MSCAN</option></select></label>
+    <label>Test<select id="topic"><option value="">All tests</option><option>Automatic</option><option>Explicit push</option><option>Return</option><option>Viewer</option><option>Failures</option><option>Recovery</option><option>Persistence</option></select></label>
+    <button id="reset" type="button">Clear filters</button>
+  </div>
+  <p id="found" role="status"></p>
+  <div class="grid">
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="MSCAN">
+          <a href="screenshots/mscan/stock-automatic-wdl-launch.png" data-index="0" aria-label="Enlarge The MSCAN assistant starts the WDL demo on Live_auto. The browser then closes.">
+            <div class="frame"><img width="1920" height="1140" alt="The MSCAN assistant starts the WDL demo on Live_auto. The browser then closes." loading="lazy" src="screenshots/mscan/stock-automatic-wdl-launch.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>The MSCAN assistant starts the WDL demo on Live_auto. The browser then closes.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="BioAgent">
+          <a href="screenshots/agent/stock-automatic-wdl-answer.png" data-index="1" aria-label="Enlarge WDL completed in the embedded chat. The same job is visible in standalone BioAgent.">
+            <div class="frame"><img width="1790" height="1060" alt="WDL completed in the embedded chat. The same job is visible in standalone BioAgent." loading="lazy" src="screenshots/agent/stock-automatic-wdl-answer.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase restored">Original restored</span></div><p>WDL completed in the embedded chat. The same job is visible in standalone BioAgent.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="MSCAN">
+          <a href="screenshots/mscan/stock-automatic-wdl-received.png" data-index="2" aria-label="Enlarge WDL delivery. Three files appear alongside the earlier destination marker after reopening.">
+            <div class="frame"><img width="1790" height="1060" alt="WDL delivery. Three files appear alongside the earlier destination marker after reopening." loading="lazy" src="screenshots/mscan/stock-automatic-wdl-received.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>WDL delivery. Three files appear alongside the earlier destination marker after reopening.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="BioAgent">
+          <a href="screenshots/agent/stock-automatic-nextflow-answer.png" data-index="3" aria-label="Enlarge Nextflow completed in the embedded chat. The same job is visible in standalone BioAgent.">
+            <div class="frame"><img width="1790" height="1060" alt="Nextflow completed in the embedded chat. The same job is visible in standalone BioAgent." loading="lazy" src="screenshots/agent/stock-automatic-nextflow-answer.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase restored">Original restored</span></div><p>Nextflow completed in the embedded chat. The same job is visible in standalone BioAgent.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="MSCAN">
+          <a href="screenshots/mscan/stock-automatic-nextflow-no-reload.png" data-index="4" aria-label="Enlarge Nextflow delivery. After switching back, the menu has the three new job outputs and the destination marker.">
+            <div class="frame"><img width="1920" height="1140" alt="Nextflow delivery. After switching back, the menu has the three new job outputs and the destination marker." loading="lazy" src="screenshots/mscan/stock-automatic-nextflow-no-reload.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>Nextflow delivery. After switching back, the menu has the three new job outputs and the destination marker.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="BioAgent">
+          <a href="screenshots/agent/stock-automatic-snakemake-answer.png" data-index="5" aria-label="Enlarge Snakemake completed in the embedded chat. The same job is visible in standalone BioAgent.">
+            <div class="frame"><img width="1790" height="1060" alt="Snakemake completed in the embedded chat. The same job is visible in standalone BioAgent." loading="lazy" src="screenshots/agent/stock-automatic-snakemake-answer.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase restored">Original restored</span></div><p>Snakemake completed in the embedded chat. The same job is visible in standalone BioAgent.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="MSCAN">
+          <a href="screenshots/mscan/stock-automatic-snakemake-no-reload.png" data-index="6" aria-label="Enlarge Snakemake delivery. The page picked up the three new files without a reload.">
+            <div class="frame"><img width="1920" height="1140" alt="Snakemake delivery. The page picked up the three new files without a reload." loading="lazy" src="screenshots/mscan/stock-automatic-snakemake-no-reload.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>Snakemake delivery. The page picked up the three new files without a reload.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="BioAgent">
+          <a href="screenshots/agent/stock-automatic-shell-answer.png" data-index="7" aria-label="Enlarge Shell completed in the embedded chat. The same job is visible in standalone BioAgent.">
+            <div class="frame"><img width="1790" height="1060" alt="Shell completed in the embedded chat. The same job is visible in standalone BioAgent." loading="lazy" src="screenshots/agent/stock-automatic-shell-answer.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase restored">Original restored</span></div><p>Shell completed in the embedded chat. The same job is visible in standalone BioAgent.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="MSCAN">
+          <a href="screenshots/mscan/stock-automatic-shell-no-reload.png" data-index="8" aria-label="Enlarge Shell delivery. The four files appeared while the assistant drawer was closed.">
+            <div class="frame"><img width="1920" height="1140" alt="Shell delivery. The four files appeared while the assistant drawer was closed." loading="lazy" src="screenshots/mscan/stock-automatic-shell-no-reload.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>Shell delivery. The four files appeared while the assistant drawer was closed.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="MSCAN">
+          <a href="screenshots/mscan/stock-automatic-nextflow-control.png" data-index="9" aria-label="Enlarge The other sample kept its 3, 2 and 1 counts during the Nextflow delivery.">
+            <div class="frame"><img width="1920" height="1140" alt="The other sample kept its 3, 2 and 1 counts during the Nextflow delivery." loading="lazy" src="screenshots/mscan/stock-automatic-nextflow-control.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>The other sample kept its 3, 2 and 1 counts during the Nextflow delivery.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Automatic" data-app="MSCAN">
+          <a href="screenshots/mscan/stock-automatic-snakemake-stay.png" data-index="10" aria-label="Enlarge The assistant and sample page stayed open during the Snakemake run.">
+            <div class="frame"><img width="1920" height="1140" alt="The assistant and sample page stayed open during the Snakemake run." loading="lazy" src="screenshots/mscan/stock-automatic-snakemake-stay.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>The assistant and sample page stayed open during the Snakemake run.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Explicit push" data-app="BioAgent">
+          <a href="screenshots/agent/shell-agent.png" data-index="11" aria-label="Enlarge BioAgent shows the approved Shell job and its four outputs.">
+            <div class="frame"><img width="1650" height="1050" alt="BioAgent shows the approved Shell job and its four outputs." loading="lazy" src="screenshots/agent/shell-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase original">Original</span></div><p>BioAgent shows the approved Shell job and its four outputs.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Explicit push" data-app="BioAgent">
+          <a href="screenshots/agent/shell-receipt.png" data-index="12" aria-label="Enlarge Shell completed. BioAgent confirmed the attachment receipt for 4 files.">
+            <div class="frame"><img width="1750" height="1190" alt="Shell completed. BioAgent confirmed the attachment receipt for 4 files." loading="lazy" src="screenshots/agent/shell-receipt.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase original">Original</span></div><p>Shell completed. BioAgent confirmed the attachment receipt for 4 files.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Explicit push" data-app="MSCAN">
+          <a href="screenshots/mscan/shell-mscan.png" data-index="13" aria-label="Enlarge Shell in MSCAN. The menu offers 4 downloads while the catalog error disrupts the layout.">
+            <div class="frame"><img width="1750" height="1020" alt="Shell in MSCAN. The menu offers 4 downloads while the catalog error disrupts the layout." loading="lazy" src="screenshots/mscan/shell-mscan.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase original">Original</span></div><p>Shell in MSCAN. The menu offers 4 downloads while the catalog error disrupts the layout.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Explicit push" data-app="BioAgent">
+          <a href="screenshots/agent/snakemake-receipt.png" data-index="14" aria-label="Enlarge Snakemake completed. BioAgent confirmed the attachment receipt for 3 files.">
+            <div class="frame"><img width="1750" height="1190" alt="Snakemake completed. BioAgent confirmed the attachment receipt for 3 files." loading="lazy" src="screenshots/agent/snakemake-receipt.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase original">Original</span></div><p>Snakemake completed. BioAgent confirmed the attachment receipt for 3 files.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Explicit push" data-app="MSCAN">
+          <a href="screenshots/mscan/snakemake-mscan.png" data-index="15" aria-label="Enlarge Snakemake in MSCAN. The menu offers 3 downloads while the catalog error disrupts the layout.">
+            <div class="frame"><img width="1750" height="1020" alt="Snakemake in MSCAN. The menu offers 3 downloads while the catalog error disrupts the layout." loading="lazy" src="screenshots/mscan/snakemake-mscan.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase original">Original</span></div><p>Snakemake in MSCAN. The menu offers 3 downloads while the catalog error disrupts the layout.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Explicit push" data-app="BioAgent">
+          <a href="screenshots/agent/nextflow-receipt.png" data-index="16" aria-label="Enlarge Nextflow completed. BioAgent confirmed the attachment receipt for 3 files.">
+            <div class="frame"><img width="1750" height="1190" alt="Nextflow completed. BioAgent confirmed the attachment receipt for 3 files." loading="lazy" src="screenshots/agent/nextflow-receipt.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase original">Original</span></div><p>Nextflow completed. BioAgent confirmed the attachment receipt for 3 files.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Explicit push" data-app="MSCAN">
+          <a href="screenshots/mscan/nextflow-mscan.png" data-index="17" aria-label="Enlarge Nextflow in MSCAN. The menu offers 3 downloads while the catalog error disrupts the layout.">
+            <div class="frame"><img width="1750" height="1020" alt="Nextflow in MSCAN. The menu offers 3 downloads while the catalog error disrupts the layout." loading="lazy" src="screenshots/mscan/nextflow-mscan.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase original">Original</span></div><p>Nextflow in MSCAN. The menu offers 3 downloads while the catalog error disrupts the layout.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Explicit push" data-app="BioAgent">
+          <a href="screenshots/agent/wdl-receipt.png" data-index="18" aria-label="Enlarge WDL completed. BioAgent confirmed the attachment receipt for 3 files.">
+            <div class="frame"><img width="1750" height="1190" alt="WDL completed. BioAgent confirmed the attachment receipt for 3 files." loading="lazy" src="screenshots/agent/wdl-receipt.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase original">Original</span></div><p>WDL completed. BioAgent confirmed the attachment receipt for 3 files.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Explicit push" data-app="MSCAN">
+          <a href="screenshots/mscan/wdl-mscan.png" data-index="19" aria-label="Enlarge WDL in MSCAN. The menu offers 3 downloads while the catalog error disrupts the layout.">
+            <div class="frame"><img width="1750" height="1020" alt="WDL in MSCAN. The menu offers 3 downloads while the catalog error disrupts the layout." loading="lazy" src="screenshots/mscan/wdl-mscan.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase original">Original</span></div><p>WDL in MSCAN. The menu offers 3 downloads while the catalog error disrupts the layout.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Return" data-app="BioAgent">
+          <a href="screenshots/agent/return_shell-agent.png" data-index="20" aria-label="Enlarge Four Shell files returned to a separate BioAgent session using their exact resource IDs.">
+            <div class="frame"><img width="1650" height="1050" alt="Four Shell files returned to a separate BioAgent session using their exact resource IDs." loading="lazy" src="screenshots/agent/return_shell-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase original">Original</span></div><p>Four Shell files returned to a separate BioAgent session using their exact resource IDs.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Return" data-app="BioAgent">
+          <a href="screenshots/agent/return_stock-automatic-snakemake-retry-agent.png" data-index="21" aria-label="Enlarge The first pull failed on one file. Retrying the same ID brought back the 590-byte report.">
+            <div class="frame"><img width="1650" height="1050" alt="The first pull failed on one file. Retrying the same ID brought back the 590-byte report." loading="lazy" src="screenshots/agent/return_stock-automatic-snakemake-retry-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase restored">Original restored</span></div><p>The first pull failed on one file. Retrying the same ID brought back the 590-byte report.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Failures" data-app="BioAgent">
+          <a href="screenshots/diagnostics/qc-agent.png" data-index="22" aria-label="Enlarge The first valid synthetic count file failed to import. No receipt persisted for that attempt.">
+            <div class="frame"><img width="1650" height="1050" alt="The first valid synthetic count file failed to import. No receipt persisted for that attempt." loading="lazy" src="screenshots/diagnostics/qc-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase original">Original</span></div><p>The first valid synthetic count file failed to import. No receipt persisted for that attempt.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Recovery" data-app="BioAgent">
+          <a href="screenshots/diagnostics/qc-retry-agent.png" data-index="23" aria-label="Enlarge Retry succeeded with the same ID. The agent rejected another retry after completion.">
+            <div class="frame"><img width="1650" height="1050" alt="Retry succeeded with the same ID. The agent rejected another retry after completion." loading="lazy" src="screenshots/diagnostics/qc-retry-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase comparison">Temporary build</span></div><p>Retry succeeded with the same ID. The agent rejected another retry after completion.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Failures" data-app="BioAgent">
+          <a href="screenshots/diagnostics/qc-recheck-agent.png" data-index="24" aria-label="Enlarge The same valid count file failed again under a new command after the original server returned.">
+            <div class="frame"><img width="1650" height="1050" alt="The same valid count file failed again under a new command after the original server returned." loading="lazy" src="screenshots/diagnostics/qc-recheck-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase restored">Original restored</span></div><p>The same valid count file failed again under a new command after the original server returned.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Failures" data-app="BioAgent">
+          <a href="screenshots/diagnostics/empty-existing-agent.png" data-index="25" aria-label="Enlarge MSCAN rejected the blank replacement. The existing count values stayed intact.">
+            <div class="frame"><img width="1650" height="1050" alt="MSCAN rejected the blank replacement. The existing count values stayed intact." loading="lazy" src="screenshots/diagnostics/empty-existing-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase comparison">Temporary build</span></div><p>MSCAN rejected the blank replacement. The existing count values stayed intact.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="original" data-topic="Failures" data-app="BioAgent">
+          <a href="screenshots/diagnostics/discovery-agent.png" data-index="26" aria-label="Enlarge Searching by the full new sample name failed with the missing-column error.">
+            <div class="frame"><img width="1650" height="1050" alt="Searching by the full new sample name failed with the missing-column error." loading="lazy" src="screenshots/diagnostics/discovery-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase original">Original</span></div><p>Searching by the full new sample name failed with the missing-column error.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Recovery" data-app="MSCAN">
+          <a href="screenshots/mscan/cmp-shell-mscan.png" data-index="27" aria-label="Enlarge The same four Shell attachments now display without the SQL error.">
+            <div class="frame"><img width="1750" height="1020" alt="The same four Shell attachments now display without the SQL error." loading="lazy" src="screenshots/mscan/cmp-shell-mscan.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase comparison">Temporary build</span></div><p>The same four Shell attachments now display without the SQL error.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Recovery" data-app="BioAgent">
+          <a href="screenshots/diagnostics/discovery-retry-agent.png" data-index="28" aria-label="Enlarge The search found four files. The answer mislabeled the search ID and the demo normalization as native QC.">
+            <div class="frame"><img width="1650" height="1050" alt="The search found four files. The answer mislabeled the search ID and the demo normalization as native QC." loading="lazy" src="screenshots/diagnostics/discovery-retry-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase comparison">Temporary build</span></div><p>The search found four files. The answer mislabeled the search ID and the demo normalization as native QC.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Recovery" data-app="MSCAN">
+          <a href="screenshots/mscan/cmp-truth-embed-shell.png" data-index="29" aria-label="Enlarge A direct read of the same sample showed the native fields were empty.">
+            <div class="frame"><img width="1940" height="1050" alt="A direct read of the same sample showed the native fields were empty." loading="lazy" src="screenshots/mscan/cmp-truth-embed-shell.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase comparison">Temporary build</span></div><p>A direct read of the same sample showed the native fields were empty.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Return" data-app="BioAgent">
+          <a href="screenshots/agent/return_shell-flow-agent.png" data-index="30" aria-label="Enlarge BioAgent grouped the returned demonstration rows into simulated counts of 3, 2 and 1.">
+            <div class="frame"><img width="1650" height="1050" alt="BioAgent grouped the returned demonstration rows into simulated counts of 3, 2 and 1." loading="lazy" src="screenshots/agent/return_shell-flow-agent.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase comparison">Temporary build</span></div><p>BioAgent grouped the returned demonstration rows into simulated counts of 3, 2 and 1.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Return" data-app="MSCAN">
+          <a href="screenshots/mscan/cmp-flow-visible.png" data-index="31" aria-label="Enlarge Flow_demo shows the derived values and the rounded shares of 66.667% and 33.333%.">
+            <div class="frame"><img width="1600" height="940" alt="Flow_demo shows the derived values and the rounded shares of 66.667% and 33.333%." loading="lazy" src="screenshots/mscan/cmp-flow-visible.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase comparison">Temporary build</span></div><p>Flow_demo shows the derived values and the rounded shares of 66.667% and 33.333%.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Return" data-app="MSCAN">
+          <a href="screenshots/mscan/cmp-embed-flow.png" data-index="32" aria-label="Enlarge The embedded assistant exported the three current rows as CSV into the agent workspace.">
+            <div class="frame"><img width="1940" height="1050" alt="The embedded assistant exported the three current rows as CSV into the agent workspace." loading="lazy" src="screenshots/mscan/cmp-embed-flow.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase comparison">Temporary build</span></div><p>The embedded assistant exported the three current rows as CSV into the agent workspace.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Return" data-app="MSCAN">
+          <a href="screenshots/mscan/cmp-embed-shell.png" data-index="33" aria-label="Enlarge The assistant imported the 64-byte demo attachment directly from the selected page.">
+            <div class="frame"><img width="1940" height="1050" alt="The assistant imported the 64-byte demo attachment directly from the selected page." loading="lazy" src="screenshots/mscan/cmp-embed-shell.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase comparison">Temporary build</span></div><p>The assistant imported the 64-byte demo attachment directly from the selected page.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Automatic" data-app="BioAgent">
+          <a href="screenshots/agent/cmp-automatic-shell-answer.png" data-index="34" aria-label="Enlarge The new Shell job produced four files. BioAgent added one synthetic display file.">
+            <div class="frame"><img width="1790" height="1060" alt="The new Shell job produced four files. BioAgent added one synthetic display file." loading="lazy" src="screenshots/agent/cmp-automatic-shell-answer.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase comparison">Temporary build</span></div><p>The new Shell job produced four files. BioAgent added one synthetic display file.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Automatic" data-app="MSCAN">
+          <a href="screenshots/mscan/cmp-automatic-shell-received.png" data-index="35" aria-label="Enlarge Automatic delivery brought five new files to Roundtrip. The two counts entries have the same label.">
+            <div class="frame"><img width="1790" height="1060" alt="Automatic delivery brought five new files to Roundtrip. The two counts entries have the same label." loading="lazy" src="screenshots/mscan/cmp-automatic-shell-received.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase comparison">Temporary build</span></div><p>Automatic delivery brought five new files to Roundtrip. The two counts entries have the same label.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Automatic" data-app="MSCAN">
+          <a href="screenshots/mscan/cmp-automatic-shell-cards.png" data-index="36" aria-label="Enlarge The synthetic fifth file populated the cards. This sample gained a single QC tab.">
+            <div class="frame"><img width="1790" height="1060" alt="The synthetic fifth file populated the cards. This sample gained a single QC tab." loading="lazy" src="screenshots/mscan/cmp-automatic-shell-cards.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase comparison">Temporary build</span></div><p>The synthetic fifth file populated the cards. This sample gained a single QC tab.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Viewer" data-app="MSCAN">
+          <a href="screenshots/mscan/cmp-embed-qc.png" data-index="37" aria-label="Enlarge The assistant read both the table and figure without being given the numbers.">
+            <div class="frame"><img width="1940" height="1050" alt="The assistant read both the table and figure without being given the numbers." loading="lazy" src="screenshots/mscan/cmp-embed-qc.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase comparison">Temporary build</span></div><p>The assistant read both the table and figure without being given the numbers.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Viewer" data-app="BioAgent">
+          <a href="screenshots/agent/counts-receipt.png" data-index="38" aria-label="Enlarge The agent sent the freshly rendered HTML report and count file together.">
+            <div class="frame"><img width="1750" height="1190" alt="The agent sent the freshly rendered HTML report and count file together." loading="lazy" src="screenshots/agent/counts-receipt.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase comparison">Temporary build</span></div><p>The agent sent the freshly rendered HTML report and count file together.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="comparison" data-topic="Viewer" data-app="MSCAN">
+          <a href="screenshots/mscan/cmp-counts-visible.png" data-index="39" aria-label="Enlarge MSCAN shows the MultiQC Report button, three numbers and an unavailable fourth field.">
+            <div class="frame"><img width="1600" height="940" alt="MSCAN shows the MultiQC Report button, three numbers and an unavailable fourth field." loading="lazy" src="screenshots/mscan/cmp-counts-visible.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase comparison">Temporary build</span></div><p>MSCAN shows the MultiQC Report button, three numbers and an unavailable fourth field.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Viewer" data-app="MSCAN">
+          <a href="screenshots/mscan/restored-embed-counts.png" data-index="40" aria-label="Enlarge The original backend reads the saved values correctly while still exposing the catalog error.">
+            <div class="frame"><img width="1940" height="1050" alt="The original backend reads the saved values correctly while still exposing the catalog error." loading="lazy" src="screenshots/mscan/restored-embed-counts.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>The original backend reads the saved values correctly while still exposing the catalog error.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Viewer" data-app="MSCAN">
+          <a href="screenshots/mscan/restored-multi-chart.png" data-index="41" aria-label="Enlarge The MultiQC window shows 12 bars, a hover tooltip and the input-sorted data table.">
+            <div class="frame"><img width="1700" height="1050" alt="The MultiQC window shows 12 bars, a hover tooltip and the input-sorted data table." loading="lazy" src="screenshots/mscan/restored-multi-chart.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>The MultiQC window shows 12 bars, a hover tooltip and the input-sorted data table.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restored" data-topic="Viewer" data-app="MSCAN">
+          <a href="screenshots/mscan/restored-multi-toggle.png" data-index="42" aria-label="Enlarge Hiding Stage B leaves eight bars. Selecting it again restored all 12.">
+            <div class="frame"><img width="1700" height="1050" alt="Hiding Stage B leaves eight bars. Selecting it again restored all 12." loading="lazy" src="screenshots/mscan/restored-multi-toggle.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restored">Original restored</span></div><p>Hiding Stage B leaves eight bars. Selecting it again restored all 12.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restart" data-topic="Persistence" data-app="BioAgent">
+          <a href="screenshots/agent/restart-wdl.png" data-index="43" aria-label="Enlarge The original remote WDL job reopened in BioAgent after the four services restarted.">
+            <div class="frame"><img width="1740" height="1050" alt="The original remote WDL job reopened in BioAgent after the four services restarted." loading="lazy" src="screenshots/agent/restart-wdl.png"></div>
+            <div class="cardbody"><div class="meta"><span>BioAgent</span><span class="phase restart">After restart</span></div><p>The original remote WDL job reopened in BioAgent after the four services restarted.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restart" data-topic="Persistence" data-app="MSCAN">
+          <a href="screenshots/mscan/restart-counts.png" data-index="44" aria-label="Enlarge The same test sample and report button survived a new OAuth login and a full service restart.">
+            <div class="frame"><img width="1740" height="1050" alt="The same test sample and report button survived a new OAuth login and a full service restart." loading="lazy" src="screenshots/mscan/restart-counts.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restart">After restart</span></div><p>The same test sample and report button survived a new OAuth login and a full service restart.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restart" data-topic="Persistence" data-app="MSCAN">
+          <a href="screenshots/mscan/restart-export.png" data-index="45" aria-label="Enlarge The Data tab and Comma-separated option exported all four batches and the total.">
+            <div class="frame"><img width="1700" height="1050" alt="The Data tab and Comma-separated option exported all four batches and the total." loading="lazy" src="screenshots/mscan/restart-export.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restart">After restart</span></div><p>The Data tab and Comma-separated option exported all four batches and the total.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restart" data-topic="Viewer" data-app="MSCAN">
+          <a href="screenshots/mscan/after-scatter-full.png" data-index="46" aria-label="Enlarge MultiQC plotted the four simulated batches and the total as five points.">
+            <div class="frame"><img width="1700" height="1050" alt="MultiQC plotted the four simulated batches and the total as five points." loading="lazy" src="screenshots/mscan/after-scatter-full.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restart">After restart</span></div><p>MultiQC plotted the four simulated batches and the total as five points.</p></div>
+          </a>
+        </article>
+        <article class="capture" data-phase="restart" data-topic="Viewer" data-app="MSCAN">
+          <a href="screenshots/mscan/after-violin.png" data-index="47" aria-label="Enlarge The violin chart contains all three columns. Each includes the four simulated batches and the total.">
+            <div class="frame"><img width="1700" height="1050" alt="The violin chart contains all three columns. Each includes the four simulated batches and the total." loading="lazy" src="screenshots/mscan/after-violin.png"></div>
+            <div class="cardbody"><div class="meta"><span>MSCAN</span><span class="phase restart">After restart</span></div><p>The violin chart contains all three columns. Each includes the four simulated batches and the total.</p></div>
+          </a>
+        </article>
+  </div>
+</section>
+</main>
+<footer class="wrap foot">
+  <div><b>Review the evidence</b><p class="fine">Local Chrome and development OAuth with GPT-5.6 Sol (Premium). The data were created for this test. The viewer used synthetic counts. Account controls are masked.</p>
+    <div class="actions"><a href="../mscan_end_to_end_2026-12-15.md">Full report</a><a href="evidence/file_checks.csv">File checks</a><a href="evidence/receipts.csv">Receipts</a><a href="evidence/pipeline_matrix.csv">Scope</a><a href="evidence/after_restart.json">Restart</a><a href="verify.py">Offline verifier</a></div>
+  </div>
+  <a class="action" href="#top">Back to top ↑</a>
+</footer>
+<dialog id="viewer" aria-labelledby="screen-title">
+  <div class="viewerbar"><b id="screen-title"></b><div class="actions"><a id="full" target="_blank" rel="noopener">Full size ↗</a><button id="dismiss">Close</button></div></div>
+  <div class="viewerimage"><img alt="" id="canvas"></div>
+  <div class="viewerbottom"><button id="prev" aria-label="Previous screenshot">← Prev</button><p id="caption" aria-live="polite"></p><button id="next" aria-label="Next screenshot">Next →</button></div>
+</dialog>
+<script>
+const $ = (id) => document.getElementById(id);
+const all = (s) => Array.from(document.querySelectorAll(s));
+const cards = all('.capture');
+const viewer = $('viewer');
+let gallery = [], current = 0;
+function delivery(mode) {
+  all('button[data-route]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.route === mode)));
+  all('tr[data-route]').forEach(row => row.hidden = row.dataset.route !== mode);
+  $('route-note').textContent = mode === 'Automatic'
+    ? 'The embedded assistant started these jobs from MSCAN. Each delivery arrived on the first attempt without a manual push.'
+    : 'These jobs started in standalone BioAgent. A separate request sent their verified files to a new sample under the test project.';
+}
+all('button[data-route]').forEach(b => b.addEventListener('click', () => delivery(b.dataset.route)));
+delivery('Automatic');
+function filter() {
+  const query = $('query').value.toLowerCase().trim();
+  cards.forEach(c => {
+    const ok = ['phase','app','topic'].every(k => !$(k).value || $(k).value === c.dataset[k]);
+    const text = [c.textContent,c.dataset.topic,c.querySelector('a').getAttribute('href')].join(' ').toLowerCase();
+    c.hidden = !(ok && text.includes(query));
+  });
+  const count = cards.filter(c => !c.hidden).length;
+  $('found').textContent = count ? count+' of '+cards.length+' screenshots' : 'No matches. Clear filters to see every screenshot.';
+}
+all('.filters input,.filters select').forEach(el => el.addEventListener('input',filter));
+$('reset').onclick = () => { all('.filters input,.filters select').forEach(el => el.value = '');filter(); };
+filter();
+function render(pos) {
+  current = (pos + gallery.length) % gallery.length;
+  const c = gallery[current];
+  const img = c.querySelector('img');
+  $('canvas').src = img.src; $('canvas').alt = img.alt;
+  $('full').href = img.src;
+  $('screen-title').textContent = (current+1)+' / '+gallery.length+' · '+c.dataset.app;
+  $('caption').textContent = c.querySelector('.phase').textContent+' · '+img.alt;
+  $('prev').disabled = $('next').disabled = gallery.length === 1;
+}
+all('a[data-index],.focus-shot').forEach(a => a.addEventListener('click',e => {
+  if(e.ctrlKey || e.metaKey || e.shiftKey || !viewer.showModal) return;
+  e.preventDefault();
+  const c = a.classList.contains('focus-shot') ? cards.find(c => c.querySelector('a').href === a.href) : cards[Number(a.dataset.index)];
+  gallery = a.closest('.capture') ? cards.filter(c => !c.hidden) : cards;
+  render(gallery.indexOf(c));viewer.showModal();$('dismiss').focus();
+}));
+$('next').onclick = () => render(current+1);
+$('prev').onclick = () => render(current-1);
+$('dismiss').onclick = () => viewer.close();
+viewer.onkeydown = event => {
+  if (event.key === 'ArrowRight') render(current+1);
+  if (event.key === 'ArrowLeft') render(current-1);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+[
+  {
+    "phase": "comparison",
+    "sample": "Counts_demo_53cd97e5",
+    "run_id": "08665c89b8ff49d7937e0c1257b49ffa",
+    "tools": [
+      "website_context",
+      "website_read_table",
+      "website_read_figure"
+    ],
+    "sample_named": true,
+    "page_errors": 0,
+    "new_delivery": false,
+    "counts": [
+      12500,
+      10875,
+      9500
+    ],
+    "pct": [
+      100,
+      87,
+      76
+    ],
+    "test": "table and figure agree"
+  },
+  {
+    "phase": "comparison",
+    "sample": "Flow_demo_53cd97e5",
+    "run_id": "55cbc62441b0469f9962963c417c566c",
+    "tools": [
+      "website_context",
+      "website_read_table",
+      "website_import_data"
+    ],
+    "sample_named": true,
+    "page_errors": 0,
+    "new_delivery": false,
+    "imported_bytes": 81,
+    "sha256": "a41d7150eb4e5e77b47d050af30446d90250c492293b70f430946530834b8eb4",
+    "csv_values": {
+      "inputReads": "3",
+      "readsAfterQC": "2",
+      "readsAfterHostRemoval": "1"
+    },
+    "test": "export table to agent"
+  },
+  {
+    "phase": "comparison",
+    "sample": "Live_shell_53cd97e5",
+    "run_id": "c29f5c9535384b54bf7e26525e36cbc4",
+    "tools": [
+      "website_context",
+      "website_list_resources",
+      "website_import_resource"
+    ],
+    "sample_named": true,
+    "page_errors": 0,
+    "new_delivery": false,
+    "imported_bytes": 64,
+    "sha256": "fd4cf6bb4f6a6a28fda1fa23763bcb73c30e9447391b4d77c935a2933a9ddc97",
+    "matches_new_shell_attachment": true,
+    "test": "import exact attachment"
+  },
+  {
+    "phase": "comparison",
+    "sample": "Live_shell_53cd97e5",
+    "run_id": "c186ec1f6aac4e7a9220fed5af4d6adf",
+    "tools": [
+      "website_context",
+      "website_read_table"
+    ],
+    "sample_named": true,
+    "page_errors": 0,
+    "new_delivery": false,
+    "test": "empty native fields read as missing"
+  },
+  {
+    "phase": "restored",
+    "sample": "QC_report_53cd97e5",
+    "run_id": "3649ba83313141b59e6650aca552f0f0",
+    "tools": [
+      "website_context",
+      "website_read_table",
+      "website_read_figure"
+    ],
+    "sample_named": true,
+    "page_errors": 0,
+    "new_delivery": false,
+    "counts": [
+      12500,
+      10875,
+      9500
+    ],
+    "pct": [
+      100,
+      87,
+      76
+    ],
+    "test": "table and figure agree"
+  }
+]

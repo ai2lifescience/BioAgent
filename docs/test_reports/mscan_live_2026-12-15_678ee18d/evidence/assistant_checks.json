@@ -1,0 +1,283 @@
+[
+  {
+    "engine": "Shell",
+    "single_message": {
+      "sample": "Live_shell_678ee18d",
+      "case": "shell",
+      "session_id": "6de9352a-e18a-4fa7-bf44-1884066196fb",
+      "run_id": "08dfde18bc3c49a39ae47d02f0c0627b",
+      "source_receipt": "844c337ba41349d2a6ef6ef35e63dd95",
+      "metrics_sha256": "a8d973d244259b7922cbf1281bdae12c53952333caada4c89e096d9a2b19b521",
+      "hash_matches": true,
+      "expected": {
+        "line_count": 3,
+        "word_count": 15,
+        "char_count": 161
+      },
+      "displayed": {},
+      "correct": false,
+      "tools": [
+        "website_context",
+        "website_import_resource",
+        "file_inspection"
+      ],
+      "status": "succeeded",
+      "target_correct": true,
+      "no_delivery": true,
+      "import_responses": [
+        [
+          200,
+          200
+        ]
+      ],
+      "browser_errors": 0,
+      "verified": false,
+      "observed_failure": "file_inspection rejected the path listed in the completed workspace.",
+      "path_equals_saved_file": true
+    },
+    "separate_messages": {
+      "case": "shell",
+      "sample": "Live_shell_678ee18d",
+      "session_id": "6de9352a-e18a-4fa7-bf44-1884066196fb",
+      "import_run": "08dfde18bc3c49a39ae47d02f0c0627b",
+      "reading_run": "ad41e8326ca94db1946ceaa202f04e18",
+      "reused_first_attempt_chat": true,
+      "steps_in_same_chat": true,
+      "expected": {
+        "line_count": 3,
+        "word_count": 15,
+        "char_count": 161
+      },
+      "displayed": {
+        "line_count": "3",
+        "word_count": "15",
+        "char_count": "161"
+      },
+      "correct": true,
+      "source_hash_matches": true,
+      "tools": [
+        "website_context",
+        "file_inspection"
+      ],
+      "import_tools": [
+        "website_context",
+        "website_import_resource",
+        "file_inspection"
+      ],
+      "no_additional_outputs": true,
+      "selected_sample_matches": true,
+      "browser_errors": 0,
+      "verified": true
+    }
+  },
+  {
+    "engine": "WDL",
+    "single_message": {
+      "sample": "Live_wdl_678ee18d",
+      "case": "wdl",
+      "session_id": "8066c8d2-3a9f-4882-958e-360b3bb4ad37",
+      "run_id": "2f2a01f6cbe448afbcd203dc9cacd0ac",
+      "source_receipt": "56c3afced5e34e529efaf7c935e98e17",
+      "metrics_sha256": "e48d4025b5381faa99e085e41f2e07f212e4e59024cd1e352c258e5b61badbbe",
+      "hash_matches": true,
+      "expected": {
+        "sequence_length": 70,
+        "min_length": 0,
+        "passes_min_length": true
+      },
+      "displayed": {},
+      "correct": false,
+      "tools": [
+        "website_context",
+        "website_import_resource",
+        "file_inspection"
+      ],
+      "status": "succeeded",
+      "target_correct": true,
+      "no_delivery": true,
+      "import_responses": [
+        [
+          200,
+          200
+        ]
+      ],
+      "browser_errors": 0,
+      "verified": false,
+      "observed_failure": "file_inspection rejected the path listed in the completed workspace.",
+      "path_equals_saved_file": true
+    },
+    "separate_messages": {
+      "case": "wdl",
+      "sample": "Live_wdl_678ee18d",
+      "session_id": "8235911b-fca0-44b4-b6c9-e3eaf58b3f83",
+      "import_run": "1f54e01a88874135aaefaab9bd625820",
+      "reading_run": "f00b1457dd664547b0cf8a1d0b352305",
+      "reused_first_attempt_chat": false,
+      "steps_in_same_chat": true,
+      "expected": {
+        "sequence_length": 70,
+        "min_length": 0,
+        "passes_min_length": true
+      },
+      "displayed": {
+        "sequence_length": "70",
+        "min_length": "0",
+        "passes_min_length": "true"
+      },
+      "correct": true,
+      "source_hash_matches": true,
+      "tools": [
+        "file_inspection",
+        "website_context"
+      ],
+      "import_tools": [
+        "website_context",
+        "website_import_resource"
+      ],
+      "no_additional_outputs": true,
+      "selected_sample_matches": true,
+      "browser_errors": 0,
+      "verified": true
+    }
+  },
+  {
+    "engine": "Snakemake",
+    "single_message": {
+      "sample": "Live_snakemake_678ee18d",
+      "case": "snakemake",
+      "session_id": "c46cba8c-67d6-46b3-bf05-df7d0bbb47cb",
+      "run_id": "25d5a31480ed47888318c4aae923b128",
+      "source_receipt": "312e61c9d7af4c1bb011bfd9d2c90d1b",
+      "metrics_sha256": "d2dc867dac1f5ea9ced421fab21d99bf6cd756ab60881dd1739ecae90f85d2d8",
+      "hash_matches": true,
+      "expected": {
+        "metadata_rows": 2,
+        "sequence_length": 108,
+        "min_length": 0
+      },
+      "displayed": {},
+      "correct": false,
+      "tools": [
+        "website_context",
+        "website_import_resource",
+        "file_inspection"
+      ],
+      "status": "succeeded",
+      "target_correct": true,
+      "no_delivery": true,
+      "import_responses": [
+        [
+          200,
+          200
+        ]
+      ],
+      "browser_errors": 0,
+      "verified": false,
+      "observed_failure": "file_inspection rejected the path listed in the completed workspace.",
+      "path_equals_saved_file": true
+    },
+    "separate_messages": {
+      "case": "snakemake",
+      "sample": "Live_snakemake_678ee18d",
+      "session_id": "d292a0c6-b33a-4d63-8bb5-e11017cf2f78",
+      "import_run": "92ac94c5bd2e49c78fde88a0b81a7e07",
+      "reading_run": "1947a56506a4496c8252d0a1af6e22ee",
+      "reused_first_attempt_chat": false,
+      "steps_in_same_chat": true,
+      "expected": {
+        "metadata_rows": 2,
+        "sequence_length": 108,
+        "min_length": 0
+      },
+      "displayed": {
+        "metadata_rows": "2",
+        "sequence_length": "108",
+        "min_length": "0"
+      },
+      "correct": true,
+      "source_hash_matches": true,
+      "tools": [
+        "file_inspection",
+        "website_context"
+      ],
+      "import_tools": [
+        "website_context",
+        "website_import_resource"
+      ],
+      "no_additional_outputs": true,
+      "selected_sample_matches": true,
+      "browser_errors": 0,
+      "verified": true
+    }
+  },
+  {
+    "engine": "Nextflow",
+    "single_message": {
+      "sample": "Live_nextflow_678ee18d",
+      "case": "nextflow",
+      "session_id": "51ea6a9d-c3ce-4d79-ad84-6fe19d6521a1",
+      "run_id": "b3324ca7d9df4cbfa29f006994b59cd9",
+      "source_receipt": "7d491b96de4f4eaea3b41e3f71627d9e",
+      "metrics_sha256": "ec7e2559fe83b1054fe46a690e42aaa411a5b3017dde856a4fd7afacf7825470",
+      "hash_matches": true,
+      "expected": {
+        "metadata_rows": 1,
+        "sequence_length": 24,
+        "min_length": 0
+      },
+      "displayed": {},
+      "correct": false,
+      "tools": [
+        "website_context",
+        "website_import_resource",
+        "file_inspection"
+      ],
+      "status": "succeeded",
+      "target_correct": true,
+      "no_delivery": true,
+      "import_responses": [
+        [
+          200,
+          200
+        ]
+      ],
+      "browser_errors": 0,
+      "verified": false,
+      "observed_failure": "file_inspection rejected the path listed in the completed workspace.",
+      "path_equals_saved_file": true
+    },
+    "separate_messages": {
+      "case": "nextflow",
+      "sample": "Live_nextflow_678ee18d",
+      "session_id": "c96f8012-1063-4fc0-ba52-05ce0c29f995",
+      "import_run": "a97d9941159243e4985ff22aa053369f",
+      "reading_run": "09667e071e664504a4bfd5bac6192480",
+      "reused_first_attempt_chat": false,
+      "steps_in_same_chat": true,
+      "expected": {
+        "metadata_rows": 1,
+        "sequence_length": 24,
+        "min_length": 0
+      },
+      "displayed": {
+        "metadata_rows": "1",
+        "sequence_length": "24",
+        "min_length": "0"
+      },
+      "correct": true,
+      "source_hash_matches": true,
+      "tools": [
+        "file_inspection",
+        "website_context"
+      ],
+      "import_tools": [
+        "website_context",
+        "website_import_resource"
+      ],
+      "no_additional_outputs": true,
+      "selected_sample_matches": true,
+      "browser_errors": 0,
+      "verified": true
+    }
+  }
+]

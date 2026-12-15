@@ -1,0 +1,99 @@
+{
+  "attempts": [
+    {
+      "case": "qc",
+      "operation": "push",
+      "command_id": "3b1e4710ef954eea9db7cfe89f032853",
+      "original_status": "failed",
+      "attempts_before_retry": 1,
+      "error": "sample_info.run_seconds missing",
+      "status_after_comparison": "succeeded",
+      "bytes": 63,
+      "sha256": "01331d3b04269273d31ef381742c04982d7d05c1377bdae53f6f60b125e2bfe5",
+      "same_payload_after_retry": true
+    },
+    {
+      "case": "discovery",
+      "operation": "search",
+      "command_id": "5ed6ce4476094f9db279d5562836bd48",
+      "original_status": "failed",
+      "attempts_before_retry": 1,
+      "error": "func_reads_result.run_seconds missing",
+      "status_after_comparison": "succeeded",
+      "same_payload_after_retry": true
+    },
+    {
+      "case": "negative",
+      "operation": "push",
+      "command_id": "ad7ae3b393864b4fa2eb78871508896f",
+      "original_status": "failed",
+      "attempts_before_retry": 1,
+      "error": "Invalid counts",
+      "status_after_comparison": "failed",
+      "bytes": 65,
+      "sha256": "347dcc67d7edc130acdace538ee29ee5f65dd0657d73883e720b85984dc1f66a"
+    },
+    {
+      "case": "edge",
+      "operation": "push",
+      "command_id": "3e0dea411bb14daf8a4ee4c808ed1084",
+      "original_status": "failed",
+      "attempts_before_retry": 1,
+      "error": "Invalid counts",
+      "status_after_comparison": "failed",
+      "bytes": 57,
+      "sha256": "cee756d2bf0b181d3aed77248c1fd5269ebce46c984161d47809ea741441ac7d"
+    },
+    {
+      "case": "empty",
+      "operation": "push",
+      "command_id": "82c72066b07b402989e10b53e4c62b2d",
+      "original_status": "failed",
+      "attempts_before_retry": 1,
+      "error": "Invalid counts",
+      "status_after_comparison": "failed",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "case": "invalid replacement",
+      "operation": "push",
+      "command_id": "93395e0282774ddeae1d836b587d2b86",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "status": "failed",
+      "error": "Invalid counts"
+    },
+    {
+      "case": "new push after restoring original",
+      "operation": "push",
+      "command_id": "fe76574441a44c25925eeddd04a29697",
+      "sha256": "01331d3b04269273d31ef381742c04982d7d05c1377bdae53f6f60b125e2bfe5",
+      "status": "failed",
+      "error": "sample_info.run_seconds missing"
+    }
+  ],
+  "retry_completed": "rejected, only failed transfers can be retried",
+  "wdl_template_direct_sync": "rejected, no importer registered",
+  "zero_bytes": {
+    "http": 400,
+    "rejected": true,
+    "files": 0,
+    "message": "File exceeds the 5368709120 byte upload limit."
+  },
+  "search_answer_mislabeled": {
+    "search_command_id": "5ed6ce4476094f9db279d5562836bd48",
+    "actual_shell_receipt_id": "71d96ae590334e029ffa5256c8811c39",
+    "native_counts": null,
+    "native_tabs": 0
+  },
+  "return_retry": {
+    "transfer_id": "1fd7d289c003474e86b8447912362aaf",
+    "sample": "Auto_snakemake_53cd97e5",
+    "file": "report.md",
+    "bytes": 590,
+    "first_error": "HTTP connection closed before response headers",
+    "same_command_and_resource": true,
+    "final": "succeeded",
+    "total_pull_failures_in_receiver_logs": 1
+  }
+}

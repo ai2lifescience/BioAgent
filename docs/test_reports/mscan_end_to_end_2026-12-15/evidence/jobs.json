@@ -1,0 +1,271 @@
+[
+  {
+    "phase": "original",
+    "test": "shell",
+    "pipeline": "template_shell",
+    "execution": "docker",
+    "mode": "separate_push",
+    "destination": "Live_shell_53cd97e5",
+    "status": "succeeded",
+    "run_id": "993f205b299745ae904f5cfa52f21d65",
+    "job_id": "ffaf16c98a3144408bd95d5aeb556345",
+    "receipt_id": "71d96ae590334e029ffa5256c8811c39",
+    "start_local": "2026-12-15T11:56:56.597+08:00",
+    "end_local": "2026-12-15T11:57:01.898+08:00",
+    "elapsed_seconds": 5.301,
+    "close_observed_local": "2026-12-15T11:57:10.856+08:00",
+    "closed_while_running": false,
+    "output_count": 4,
+    "added_test_files": 0,
+    "examples": [
+      {
+        "name": "example_reads.txt",
+        "sha256": "9bafdba3da5f47f80aefa077632e633cc888b99bdab98106043df3df69e33259",
+        "bytes": 161
+      },
+      {
+        "name": "example_metadata.tsv",
+        "sha256": "fd4cf6bb4f6a6a28fda1fa23763bcb73c30e9447391b4d77c935a2933a9ddc97",
+        "bytes": 64
+      }
+    ]
+  },
+  {
+    "phase": "original",
+    "test": "snakemake",
+    "pipeline": "template_snakemake",
+    "execution": "docker",
+    "mode": "separate_push",
+    "destination": "Live_snakemake_53cd97e5",
+    "status": "succeeded",
+    "run_id": "ccbc733d4c29440b907270d68a1e5c04",
+    "job_id": "2835c9704d814b88aa10334d804db7df",
+    "receipt_id": "a31c37754ff94becb7726278dc29dd09",
+    "start_local": "2026-12-15T11:57:35.941+08:00",
+    "end_local": "2026-12-15T11:57:50.450+08:00",
+    "elapsed_seconds": 14.509,
+    "close_observed_local": "2026-12-15T11:57:37.638+08:00",
+    "closed_while_running": true,
+    "output_count": 3,
+    "added_test_files": 0,
+    "examples": [
+      {
+        "name": "sequences_segment1.fasta",
+        "sha256": "b9267f205f091c8ce27ac46ebcdc851334d65d318b4430e2752637db9b85fbb1",
+        "bytes": 154
+      },
+      {
+        "name": "metadata.tsv",
+        "sha256": "e1987302cbff797a420941562dd19c784ded13a27e75b84dcd434bffdf4ea418",
+        "bytes": 91
+      }
+    ]
+  },
+  {
+    "phase": "original",
+    "test": "nextflow",
+    "pipeline": "template_nextflow",
+    "execution": "docker",
+    "mode": "separate_push",
+    "destination": "Live_nextflow_53cd97e5",
+    "status": "succeeded",
+    "run_id": "b458e4fb2dd848b3b55a17752385519e",
+    "job_id": "2f5fceae8c924d739eddbf5a1e9b225c",
+    "receipt_id": "ea2af476fe444fd3ac794c43ac472426",
+    "start_local": "2026-12-15T11:57:40.009+08:00",
+    "end_local": "2026-12-15T11:58:01.010+08:00",
+    "elapsed_seconds": 21.001,
+    "close_observed_local": "2026-12-15T11:57:41.668+08:00",
+    "closed_while_running": true,
+    "output_count": 3,
+    "added_test_files": 0,
+    "examples": [
+      {
+        "name": "sequences_segment1.fasta",
+        "sha256": "b37bc1cc19ec912fca5274e6a9cf2782f9db274d0664ad7c4d06ab30cf2101ed",
+        "bytes": 43
+      },
+      {
+        "name": "metadata.tsv",
+        "sha256": "36ef43d849815a88547be9a8be6444f76feed4c05e847633dcad98db684727f3",
+        "bytes": 61
+      }
+    ]
+  },
+  {
+    "phase": "original",
+    "test": "wdl",
+    "pipeline": "template_wdl",
+    "execution": "Cromwell",
+    "mode": "separate_push",
+    "destination": "Live_wdl_53cd97e5",
+    "status": "succeeded",
+    "run_id": "b084c37c9a3b4b34acda128fc7e5d89c",
+    "job_id": "530f9bf728f5492388b5b08fee4528e2",
+    "receipt_id": "a8c66fa9961b4127a8de06069a252c30",
+    "start_local": "2026-12-15T11:57:13.500+08:00",
+    "end_local": "2026-12-15T11:57:39.126+08:00",
+    "elapsed_seconds": 25.626,
+    "close_observed_local": "2026-12-15T11:57:27.931+08:00",
+    "closed_while_running": true,
+    "output_count": 3,
+    "added_test_files": 0,
+    "examples": [
+      {
+        "name": "example_sequence.fasta",
+        "sha256": "3e1e6d3fc9ce5708c6356156dd8db2bb983628e80a0f2605511c7002beffc6fa",
+        "bytes": 89
+      }
+    ]
+  },
+  {
+    "phase": "restored",
+    "test": "stock-automatic-shell",
+    "pipeline": "template_shell",
+    "execution": "docker",
+    "mode": "drawer_closed",
+    "destination": "Auto_shell_53cd97e5",
+    "status": "succeeded",
+    "run_id": "579aa34df40f485fa24ffbc1fdd45605",
+    "job_id": "81a0dab6fb96416287ccdb58ba8b336e",
+    "receipt_id": "9f45ecd5a48e4a90b974ea770ffaa8da",
+    "start_local": "2026-12-15T12:24:41.096+08:00",
+    "end_local": "2026-12-15T12:24:46.233+08:00",
+    "elapsed_seconds": 5.137,
+    "close_observed_local": "2026-12-15T12:25:02.524+08:00",
+    "closed_while_running": false,
+    "output_count": 4,
+    "added_test_files": 0,
+    "examples": [
+      {
+        "name": "example_reads.txt",
+        "sha256": "9bafdba3da5f47f80aefa077632e633cc888b99bdab98106043df3df69e33259",
+        "bytes": 161
+      },
+      {
+        "name": "example_metadata.tsv",
+        "sha256": "fd4cf6bb4f6a6a28fda1fa23763bcb73c30e9447391b4d77c935a2933a9ddc97",
+        "bytes": 64
+      }
+    ]
+  },
+  {
+    "phase": "restored",
+    "test": "stock-automatic-snakemake",
+    "pipeline": "template_snakemake",
+    "execution": "docker",
+    "mode": "page_open",
+    "destination": "Auto_snakemake_53cd97e5",
+    "status": "succeeded",
+    "run_id": "901eb6da742e4efc8f02df426700697f",
+    "job_id": "75f3ea4036d54873b66f0330bbec63a0",
+    "receipt_id": "90354694f9c0465a9b64fd900209b406",
+    "start_local": "2026-12-15T12:23:18.508+08:00",
+    "end_local": "2026-12-15T12:23:32.385+08:00",
+    "elapsed_seconds": 13.878,
+    "close_observed_local": "2026-12-15T12:23:47.172+08:00",
+    "closed_while_running": false,
+    "output_count": 3,
+    "added_test_files": 0,
+    "examples": [
+      {
+        "name": "sequences_segment1.fasta",
+        "sha256": "b9267f205f091c8ce27ac46ebcdc851334d65d318b4430e2752637db9b85fbb1",
+        "bytes": 154
+      },
+      {
+        "name": "metadata.tsv",
+        "sha256": "e1987302cbff797a420941562dd19c784ded13a27e75b84dcd434bffdf4ea418",
+        "bytes": 91
+      }
+    ]
+  },
+  {
+    "phase": "restored",
+    "test": "stock-automatic-nextflow",
+    "pipeline": "template_nextflow",
+    "execution": "docker",
+    "mode": "switched",
+    "destination": "Auto_nextflow_53cd97e5",
+    "status": "succeeded",
+    "run_id": "40faf491f1684535b854f6e725d6be38",
+    "job_id": "5230863c70f84b7b86075220c9c02498",
+    "receipt_id": "e058be52f1bd4205aa3366b416737748",
+    "start_local": "2026-12-15T12:21:55.098+08:00",
+    "end_local": "2026-12-15T12:22:15.895+08:00",
+    "elapsed_seconds": 20.797,
+    "close_observed_local": "2026-12-15T12:22:25.201+08:00",
+    "closed_while_running": false,
+    "output_count": 3,
+    "added_test_files": 0,
+    "examples": [
+      {
+        "name": "sequences_segment1.fasta",
+        "sha256": "b37bc1cc19ec912fca5274e6a9cf2782f9db274d0664ad7c4d06ab30cf2101ed",
+        "bytes": 43
+      },
+      {
+        "name": "metadata.tsv",
+        "sha256": "36ef43d849815a88547be9a8be6444f76feed4c05e847633dcad98db684727f3",
+        "bytes": 61
+      }
+    ]
+  },
+  {
+    "phase": "restored",
+    "test": "stock-automatic-wdl",
+    "pipeline": "template_wdl",
+    "execution": "Cromwell",
+    "mode": "browser_closed",
+    "destination": "Live_auto_53cd97e5",
+    "status": "succeeded",
+    "run_id": "eeab8ba20da14a48a602385e2fc97f3c",
+    "job_id": "97c861e4d90c4008a54ad77f5fbb75f0",
+    "receipt_id": "447cb573e7104083aa24ea19b650df99",
+    "start_local": "2026-12-15T12:17:49.823+08:00",
+    "end_local": "2026-12-15T12:18:09.112+08:00",
+    "elapsed_seconds": 19.29,
+    "close_observed_local": "2026-12-15T12:17:55.661+08:00",
+    "closed_while_running": true,
+    "output_count": 3,
+    "added_test_files": 0,
+    "examples": [
+      {
+        "name": "example_sequence.fasta",
+        "sha256": "3e1e6d3fc9ce5708c6356156dd8db2bb983628e80a0f2605511c7002beffc6fa",
+        "bytes": 89
+      }
+    ]
+  },
+  {
+    "phase": "comparison",
+    "test": "cmp-automatic-shell",
+    "pipeline": "template_shell",
+    "execution": "docker",
+    "mode": "browser_closed",
+    "destination": "Roundtrip_53cd97e5",
+    "status": "succeeded",
+    "run_id": "b432557702404545961320c4c8e12979",
+    "job_id": "3052901a253b4b54a5858df9f394464f",
+    "receipt_id": "811f904baafb4f4cbe36cba52f7f72c2",
+    "start_local": "2026-12-15T12:14:31.166+08:00",
+    "end_local": "2026-12-15T12:14:36.290+08:00",
+    "elapsed_seconds": 5.124,
+    "close_observed_local": "2026-12-15T12:14:32.321+08:00",
+    "closed_while_running": true,
+    "output_count": 4,
+    "added_test_files": 1,
+    "examples": [
+      {
+        "name": "example_reads.txt",
+        "sha256": "9bafdba3da5f47f80aefa077632e633cc888b99bdab98106043df3df69e33259",
+        "bytes": 161
+      },
+      {
+        "name": "example_metadata.tsv",
+        "sha256": "fd4cf6bb4f6a6a28fda1fa23763bcb73c30e9447391b4d77c935a2933a9ddc97",
+        "bytes": 64
+      }
+    ]
+  }
+]

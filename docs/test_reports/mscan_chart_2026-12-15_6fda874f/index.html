@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BioAgent and MSCAN · Saved chart test</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:#182f40;background:#f3f6f7;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1350px;margin:auto;padding:32px 30px 48px}
+.top{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:#17665f}
+h1{font-size:clamp(25px,3.6vw,40px);line-height:1.15;letter-spacing:-.035em;font-weight:700;margin:10px 0 14px}
+p{max-width:92ch;margin:0 0 10px}a{color:#056764;text-underline-offset:3px}a:hover{color:#884317}
+.links,nav{display:flex;gap:8px 19px;flex-wrap:wrap;align-items:center;font-size:14px}
+.links{margin:16px 0}.call{padding:9px 13px;border-radius:7px;background:#104947;color:white;font-weight:600;text-decoration:none}.call:hover{background:#087567;color:white}
+nav{gap:6px;margin:24px 0 11px;padding-top:18px;border-top:1px solid #c4d1d6}
+button{font:inherit;font-weight:600;padding:8px 14px;border-radius:7px;cursor:pointer;border:1px solid #c4d1d6;background:white;color:#26485b}button[aria-pressed=true]{background:#204659;color:white;border-color:#204659}
+figure{margin:0}figcaption{font-size:15px;margin:0 0 10px}figure a{display:block;border:1px solid #cedadd;border-radius:10px;background:white;overflow:hidden}img{width:100%;display:block}
+footer{font-size:14px;margin-top:20px;color:#39586a}footer strong{color:#11384b}
+@media(max-width:680px){main{padding:22px 15px}button{padding:6px 10px}p,figcaption{font-size:14px}.links{gap:10px 14px}}
+@media print{nav,.links,.top{display:none}figure[hidden],figure{display:block!important;break-inside:avoid;margin:16px 0 24px}main{padding:0}body{background:white}}
+</style></head><body>
+<main>
+<div class="top">BioAgent &nbsp; / &nbsp; MSCAN &nbsp; · &nbsp; 15 December 2026</div>
+<h1>The saved chart reopened in MSCAN</h1>
+<p>GPT-5.6 Sol plotted 480 simulated checkout times in BioAgent. MSCAN’s embedded assistant redrew the chart from the transferred CSV. Both PNGs matched byte for byte.</p>
+<p><strong>Public pipelines run &nbsp; 0 / 23.</strong> This software test used non-biological data. Native pipeline visualization remains unverified.</p>
+<div class="links"><a class="call" href="http://localhost:8848/sample/metagenomic?sampleId=86c23a9c4e9036259dbd10809900743a&amp;program=qc">Open saved sample ↗</a><a href="evidence/distribution.png">Original chart</a><a href="evidence/checkout_6fda874f.csv">Simulated CSV</a><a href="../mscan_chart_2026-12-15_6fda874f.md">Full report</a></div>
+<p>In MSCAN, choose <strong>Ask assistant → Expand to full page</strong>. If the panel shows a more recent chat, open <strong>MSCAN chart · 6fda874f</strong> in <a href="http://localhost:8000/">BioAgent</a>.</p>
+<nav aria-label="Select a screenshot"><button type="button" aria-pressed="true">Saved chart</button><button type="button" aria-pressed="false">Expanded view</button><button type="button" aria-pressed="false">BioAgent</button><button type="button" aria-pressed="false">Transfer</button><button type="button" aria-pressed="false">Downloads</button></nav>
+<section aria-label="Browser evidence" aria-live="polite"><figure><figcaption>MSCAN restored the plotted result in the embedded assistant after a fresh sign-in. The main sample area had zero native result tabs.</figcaption><a href="screenshots/mscan-restored.png"><img src="screenshots/mscan-restored.png" alt="Saved chart" /></a></figure><figure><figcaption>Expand to full page makes the assistant chart easier to read. Open figure downloads a 1120 × 630 PNG.</figcaption><a href="screenshots/mscan-expanded.png"><img src="screenshots/mscan-expanded.png" alt="Expanded view" /></a></figure><figure><figcaption>BioAgent generated the original histogram from a fresh CSV containing 480 simulated checkout times.</figcaption><a href="screenshots/agent-chart.png"><img src="screenshots/agent-chart.png" alt="BioAgent" /></a></figure><figure><figcaption>A single explicit transfer delivered the CSV and PNG to the new sample. The receipt recorded no native import.</figcaption><a href="screenshots/agent-sent.png"><img src="screenshots/agent-sent.png" alt="Transfer" /></a></figure><figure><figcaption>After the assistant redrew the chart, MSCAN stored a second PNG. Both entries have the same name and content. Each download used its own receipt.</figcaption><a href="screenshots/mscan-downloads.png"><img src="screenshots/mscan-downloads.png" alt="Downloads" /></a></figure></section>
+<footer><p>Choose a screenshot to open it at full resolution. Account details and the database warning were masked. The live links require the same local services and OAuth identity.</p>
+<p><strong>Directory error</strong> &nbsp; MSCAN returned application code 500 for the resource directory. This test used the receipt to identify the CSV. Chrome verified all three attachment downloads.</p>
+<div class="links"><a href="evidence/agent_turns.csv">Agent turns</a><a href="evidence/menu_downloads.csv">Receipts and hashes</a><a href="evidence/checks.json">Browser checks</a><a href="../mscan_catalog_2026-12-15/index.html">Pipeline coverage</a></div></footer>
+</main>
+<script>
+const buttons=Array.from(document.querySelectorAll('nav button'))
+const figures=Array.from(document.querySelectorAll('figure'))
+function show(i){
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'))
+ figures.forEach((f,j)=>f.hidden=i!==j)
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>show(i)))
+show(0)
+</script></body></html>

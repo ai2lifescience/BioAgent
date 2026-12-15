@@ -1,0 +1,58 @@
+{
+  "mapping": {
+    "entities_inspected": 12,
+    "tables_seen": 12,
+    "missing": [
+      {
+        "entity": "SampleInfo",
+        "table": "sample_info",
+        "missing": [
+          "kmer_run_seconds",
+          "run_seconds"
+        ],
+        "expected": 19,
+        "exists": true
+      },
+      {
+        "entity": "FuncReadsResult",
+        "table": "func_reads_result",
+        "missing": [
+          "run_seconds"
+        ],
+        "expected": 18,
+        "exists": true
+      },
+      {
+        "entity": "FuncAssemblyResult",
+        "table": "func_assembly_result",
+        "missing": [
+          "run_seconds"
+        ],
+        "expected": 16,
+        "exists": true
+      }
+    ]
+  },
+  "jars": {
+    "original_sha256": "7f3fe6108af07760bf0825f8ab0c67a30a927a483c2bf6266f7c928c67cc476c",
+    "comparison_sha256": "5a63693ba0921705ddd14d813c84860c08e642db483d9c648535c2870b17915a",
+    "only_changed_classes": [
+      "SampleInfo.class",
+      "FuncAssemblyResult.class",
+      "FuncReadsResult.class"
+    ],
+    "omitted_fields": {
+      "FuncReadsResult": [
+        "run_seconds"
+      ],
+      "FuncAssemblyResult": [
+        "run_seconds"
+      ],
+      "SampleInfo": [
+        "kmer_run_seconds",
+        "run_seconds"
+      ]
+    }
+  },
+  "restored_sha256": "7f3fe6108af07760bf0825f8ab0c67a30a927a483c2bf6266f7c928c67cc476c"
+}
