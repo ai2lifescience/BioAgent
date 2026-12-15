@@ -2,7 +2,7 @@
 
 Ask the main agent a database question directly. The same conversation can look up public records, check named sets, analyze a table or save a report. The agent chooses from the tools permitted by the deployment. No additional configuration is required for database questions.
 
-See the [evaluation and limitations](test_report/dbqa_2026-12-15.md) for the scope of the 80% target.
+See the [evaluation and limitations](test_reports/dbqa_2026-12-15.md) for the scope of the 80% target.
 
 ## Run it
 
@@ -98,4 +98,4 @@ python -B -m unittest evals.test_annotation_providers evals.test_database_contra
 python -B -m evals.dbqa_live --repeats 1
 ```
 
-The [evaluation report](test_report/dbqa_2026-12-15.md) records the exact cohort, control, live command, failure accounting and remaining coverage gaps.
+The [evaluation report](test_reports/dbqa_2026-12-15.md) records the exact cohort, control, live command, failure accounting and remaining coverage gaps.

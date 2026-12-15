@@ -489,7 +489,7 @@ snapshot, and the recovered prompt manifest:
 
 ```text
 docs/
-  test_report/
+  test_reports/
     frontend_test_report_2026-09-30.md
     frontend_test_2026-09-30/
       *.png
