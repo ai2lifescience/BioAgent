@@ -190,6 +190,7 @@ Selection should follow the narrowest useful operation:
 | Translate a sequence | sequence_translate |
 | Read an existing structure | structure_inspect |
 | Download a PDB file | pdb_download |
+| Check a database record, archived location or named set | [database_lookup](database_qa.md#database-contract) |
 | Search current sources | web_search or pubmed_search |
 | Read a fetched page | web_fetch |
 | Profile a table | table_profile |
@@ -201,6 +202,12 @@ Selection should follow the narrowest useful operation:
 Tool names and descriptions are routing metadata, not a deterministic classifier.
 When a request is ambiguous, the agent should inspect available files or ask a
 focused clarification. Server-side validation remains authoritative.
+
+For [database questions](database_qa.md), start with `database_lookup` when
+the source and operation are supported. Extend the
+provider registry for new data sources that fit the lookup contract. Keep
+release checks and record normalization in the adapters. The model can inspect
+the retrieval status and source before deciding whether to use a record.
 
 ## Agent-as-tool specialists
 

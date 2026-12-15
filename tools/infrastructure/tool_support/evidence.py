@@ -1,16 +1,39 @@
-"""Evidence collection and bounded result projection for agent outputs."""
+"""Versioned evidence artifacts and compact evidence summaries for a run."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Any
+from typing import Any, Literal
+
+from .results import FunctionContract
+
+
+class EvidenceRecord(FunctionContract):
+    """One bounded source record persisted by search and retrieval tools."""
+
+    id: str
+    title: str
+    url: str
+    source: str
+    text: str
+    pmid: str | None = None
+    year: str | None = None
+    retrieved_at: str
+
+
+class EvidenceArtifact(FunctionContract):
+    """Workspace artifact format passed between evidence tools and report agents."""
+
+    schema_version: Literal[1]
+    sources: list[EvidenceRecord]
+
 
 RESULT_COUNT_KEYS = (
+    "source_count",
     "matched_count",
     "downloaded_count",
     "record_count",
-    "source_count",
     "chunk_count",
     "citation_count",
     "hit_count",
@@ -60,6 +83,13 @@ RESULT_PATH_KEYS = (
     "plot_path",
     "output_dir",
 )
+WEB_RESULT_KEYS = ("retrieval_status", "matched_terms", "missing_terms", "returned", "truncated")
+RETRIEVAL_KEYS = {
+    "database_lookup": ("database", "retrieval_status", "provenance", "warnings"),
+    "web_fetch": WEB_RESULT_KEYS,
+    "web_search": WEB_RESULT_KEYS,
+    "pubmed_search": ("returned", "truncated"),
+}
 COMPACT_RESULT_KEYS = (
     "job_id",
     "workflow_id",
@@ -94,38 +124,10 @@ COMPACT_RESULT_KEYS = (
     "test_result",
     "command",
     "operation",
-    "source_count",
     *RESULT_COUNT_KEYS,
     *RESULT_ID_KEYS,
     *RESULT_PATH_KEYS,
 )
-
-
-def collect_output_paths(value: Any) -> list[str]:
-    """Collect path-like output values for evidence summaries."""
-
-    paths: list[str] = []
-
-    def append(path: str) -> None:
-        if path and path not in paths:
-            paths.append(path)
-
-    def visit(item: Any, key: str = "") -> None:
-        if isinstance(item, dict):
-            for subkey, subitem in item.items():
-                visit(subitem, str(subkey))
-            return
-        if isinstance(item, list):
-            for subitem in item:
-                visit(subitem, key)
-            return
-        if isinstance(item, str) and (
-            key.endswith("_path") or key.endswith("_paths") or key in {"output_dir", "changed_files"}
-        ):
-            append(item)
-
-    visit(value)
-    return paths
 
 QUERY_KEYS = (
     "term",
@@ -147,9 +149,27 @@ def _append_unique(values: list[Any], value: Any) -> None:
         values.append(value)
 
 
-def _collect_file_paths(value: Any, files: list[str]) -> None:
-    for path in collect_output_paths(value):
-        _append_unique(files, path)
+def collect_output_paths(value: Any) -> list[str]:
+    """Collect path-like output values for evidence summaries."""
+
+    paths: list[str] = []
+
+    def visit(item: Any, key: str = "") -> None:
+        if isinstance(item, dict):
+            for subkey, subitem in item.items():
+                visit(subitem, str(subkey))
+            return
+        if isinstance(item, list):
+            for subitem in item:
+                visit(subitem, key)
+            return
+        if isinstance(item, str) and item and (
+            key.endswith("_path") or key.endswith("_paths") or key in {"output_dir", "changed_files"}
+        ):
+            _append_unique(paths, item)
+
+    visit(value)
+    return paths
 
 
 def _collect_urls(value: Any, urls: list[str]) -> None:
@@ -164,7 +184,10 @@ def _collect_urls(value: Any, urls: list[str]) -> None:
             _collect_urls(item, urls)
 
 
-def _collect_query_terms(value: dict[str, Any], evidence: dict[str, Any]) -> None:
+def _collect_metadata(value: dict[str, Any], evidence: dict[str, Any]) -> None:
+    """Extract the fields shared by tool arguments and results."""
+    for path in collect_output_paths(value):
+        _append_unique(evidence["files"], path)
     for key in QUERY_KEYS:
         item = value.get(key)
         if isinstance(item, list):
@@ -173,9 +196,6 @@ def _collect_query_terms(value: dict[str, Any], evidence: dict[str, Any]) -> Non
                     _append_unique(evidence["query_terms"], str(subitem))
         elif item:
             _append_unique(evidence["query_terms"], str(item))
-
-
-def _collect_databases(value: dict[str, Any], evidence: dict[str, Any]) -> None:
     for key in DATABASE_KEYS:
         item = value.get(key)
         if item:
@@ -189,8 +209,7 @@ def _candidate_item(item: dict[str, Any]) -> dict[str, Any]:
     return item
 
 
-def _collect_record_id(item: dict[str, Any], evidence: dict[str, Any]) -> None:
-    candidate = _candidate_item(item)
+def _collect_record_id(candidate: dict[str, Any], evidence: dict[str, Any]) -> None:
     if candidate.get("pmid"):
         _append_unique(evidence["record_ids"], f"PMID:{candidate['pmid']}")
         return
@@ -208,8 +227,7 @@ def _collect_record_id(item: dict[str, Any], evidence: dict[str, Any]) -> None:
         _append_unique(evidence["record_ids"], str(record_id))
 
 
-def _collect_citation(item: dict[str, Any], evidence: dict[str, Any]) -> None:
-    candidate = _candidate_item(item)
+def _collect_citation(candidate: dict[str, Any], evidence: dict[str, Any]) -> None:
     if not any(candidate.get(key) for key in ("title", "name", "source", "url", "pmid", "year")):
         return
     citation = {
@@ -231,79 +249,67 @@ def _collect_evidence_items(result: dict[str, Any], evidence: dict[str, Any]) ->
         for item in items:
             if not isinstance(item, dict):
                 continue
-            _collect_record_id(item, evidence)
-            _collect_citation(item, evidence)
+            candidate = _candidate_item(item)
+            _collect_record_id(candidate, evidence)
+            _collect_citation(candidate, evidence)
             query_translation = item.get("query_translation")
             if query_translation:
                 _append_unique(evidence["query_terms"], str(query_translation))
 
 
-def _output_record(tool: str, arguments: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
-    output = {"tool": tool}
-    for key in COMPACT_RESULT_KEYS:
-        if key in result:
-            output[key] = result[key]
-    if not output.keys() - {"tool"} and arguments:
-        output["arguments"] = arguments
+def _run_output(record: dict[str, Any], fields: dict[str, Any]) -> dict[str, Any]:
+    """Retain the outer status and show arguments when there is no compact result."""
+    output = {"tool": str(record.get("tool") or ""), **fields}
+    if fields.keys() <= {"tool"} and record.get("arguments"):
+        output["arguments"] = record["arguments"]
+    for key in ("status", "error"):
+        if record.get(key):
+            output[key] = record[key]
     return output
 
 
-def _tool_output_record(tool_call: dict[str, Any]) -> dict[str, Any]:
-    output = {
-        "tool": tool_call.get("tool"),
-        "status": tool_call.get("status"),
-        "category": tool_call.get("category"),
-        "risk_level": tool_call.get("risk_level"),
-    }
-    if tool_call.get("error"):
-        output["error"] = tool_call.get("error")
-
-    result = tool_call.get("result")
-    if isinstance(result, dict):
-        for key in COMPACT_RESULT_KEYS:
-            if key in result:
-                output[key] = result[key]
+def _call_output(record: dict[str, Any], fields: dict[str, Any]) -> dict[str, Any]:
+    """Keep nested call metadata, giving explicit result fields precedence."""
+    output = {key: record.get(key) for key in ("tool", "status", "category", "risk_level")}
+    if record.get("error"):
+        output["error"] = record["error"]
+    output.update(fields)
     return {key: value for key, value in output.items() if value not in (None, "", [])}
 
 
-def _collect_tool_call(tool_call: dict[str, Any], evidence: dict[str, Any]) -> None:
-    tool = tool_call.get("tool")
+def _collect_record(record: dict[str, Any], evidence: dict[str, Any], *, nested: bool) -> None:
+    tool = record.get("tool") if nested else str(record.get("tool") or "")
     if tool:
         _append_unique(evidence["tools"], str(tool))
 
-    arguments = tool_call.get("arguments") or {}
-    result = tool_call.get("result") or {}
+    arguments = record.get("arguments")
     if isinstance(arguments, dict):
-        _collect_file_paths(arguments, evidence["files"])
-        _collect_query_terms(arguments, evidence)
-        _collect_databases(arguments, evidence)
+        _collect_metadata(arguments, evidence)
 
-    if isinstance(result, dict):
-        _collect_file_paths(result, evidence["files"])
-        _collect_urls(result, evidence["urls"])
-        _collect_query_terms(result, evidence)
-        _collect_databases(result, evidence)
-        _collect_evidence_items(result, evidence)
+    result = record.get("result") or {}
+    if not isinstance(result, dict):
+        # Only top-level outputs preserve raw values. A nested call can still report an error.
+        if not nested:
+            evidence["outputs"].append({"tool": tool, "result": result})
+            return
+        result = {}
 
-    if tool_call.get("status") in {"error", "blocked"}:
-        _append_unique(
-            evidence["tool_errors"],
-            {
-                "tool": tool,
-                "error": tool_call.get("error"),
-                "error_type": tool_call.get("error_type"),
-            },
-        )
-    evidence["tool_outputs"].append(_tool_output_record(tool_call))
+    _collect_metadata(result, evidence)
+    _collect_urls(result, evidence["urls"])
+    _collect_evidence_items(result, evidence)
+    if record.get("status") in {"error", "blocked"}:
+        _append_unique(evidence["tool_errors"], {
+            "tool": tool,
+            "error": record.get("error"),
+            "error_type": record.get("error_type"),
+        })
 
-
-def _collect_record_tool_calls(record: dict[str, Any], evidence: dict[str, Any]) -> None:
-    tool_calls = record.get("tool_calls") or []
-    if not isinstance(tool_calls, list):
-        return
-    for tool_call in tool_calls:
-        if isinstance(tool_call, dict):
-            _collect_tool_call(tool_call, evidence)
+    keys = COMPACT_RESULT_KEYS + RETRIEVAL_KEYS.get(tool, ())
+    fields = {key: result[key] for key in keys if key in result}
+    if nested:
+        evidence["tool_outputs"].append(_call_output(record, fields))
+    else:
+        evidence["outputs"].append(_run_output(record, fields))
 
 
 @dataclass
@@ -328,40 +334,14 @@ class EvidenceCollector:
         }
 
         for record in tool_results:
-            tool = str(record.get("tool") or "")
-            arguments = record.get("arguments") or {}
-            result = record.get("result") or {}
-            if tool:
-                _append_unique(evidence["tools"], tool)
-            if isinstance(arguments, dict):
-                _collect_file_paths(arguments, evidence["files"])
-                _collect_query_terms(arguments, evidence)
-                _collect_databases(arguments, evidence)
-            if not isinstance(result, dict):
-                evidence["outputs"].append({"tool": tool, "result": result})
-                _collect_record_tool_calls(record, evidence)
-                continue
-
-            _collect_file_paths(result, evidence["files"])
-            _collect_urls(result, evidence["urls"])
-            _collect_query_terms(result, evidence)
-            _collect_databases(result, evidence)
-            _collect_evidence_items(result, evidence)
-            if record.get("status") in {"error", "blocked"}:
-                _append_unique(
-                    evidence["tool_errors"],
-                    {
-                        "tool": tool,
-                        "error": record.get("error"),
-                        "error_type": record.get("error_type"),
-                    },
-                )
-            projected = _output_record(tool, arguments, result)
-            if record.get("status"):
-                projected["status"] = record["status"]
-            if record.get("error"):
-                projected["error"] = record["error"]
-            evidence["outputs"].append(projected)
-            _collect_record_tool_calls(record, evidence)
+            _collect_record(record, evidence, nested=False)
+            calls = record.get("tool_calls")
+            if isinstance(calls, list):
+                for call in calls:
+                    if isinstance(call, dict):
+                        _collect_record(call, evidence, nested=True)
 
         return evidence
+
+
+__all__ = ["EvidenceArtifact", "EvidenceCollector", "EvidenceRecord", "collect_output_paths"]

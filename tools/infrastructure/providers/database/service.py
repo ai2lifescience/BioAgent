@@ -1,15 +1,11 @@
-"""Biological database search implementations."""
+"""Dispatch a validated metadata request and normalize one provider response."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from tools.infrastructure.providers.database.adapters.alphafold import query_alphafold
-from tools.infrastructure.providers.database.adapters.interpro import query_interpro
-from tools.infrastructure.providers.database.adapters.kegg import query_kegg
-from tools.infrastructure.providers.pdb.client import query_pdb
-from tools.infrastructure.providers.database.adapters.quickgo import query_quickgo
-from tools.infrastructure.providers.database.adapters.uniprot import search_uniprot
+from .contracts import LookupPage, UnsupportedQuery
+from .registry import PROVIDERS
 
 
 def search_bio_database_tool(
@@ -18,34 +14,73 @@ def search_bio_database_tool(
     max_results: int = 5,
     operation: str | None = None,
     taxid: int | None = None,
+    *,
+    release: str | None = None,
+    candidates: list[str] | None = None,
 ) -> dict[str, Any]:
-    clean_database = database.strip().lower()
-    clean_query = query.strip()
-    if not clean_query:
-        raise ValueError("query must not be empty.")
-    if clean_database == "uniprot":
-        return search_uniprot(clean_query, max_results=max_results)
-    if clean_database == "interpro":
-        return query_interpro(clean_query, max_results=max_results, operation=operation)
-    if clean_database == "kegg":
-        return query_kegg(clean_query, max_results=max_results, operation=operation)
-    if clean_database == "quickgo":
-        return query_quickgo(
-            clean_query,
-            max_results=max_results,
+    """Search one registered database. Transport and payload errors propagate."""
+    database = database.strip().lower()
+    query = query.strip()
+    operation = (operation or "").strip().lower().replace("-", "_") or None
+    filters = {
+        key: value
+        for key, value in {"taxid": taxid, "release": release, "candidates": candidates}.items()
+        if value is not None
+    }
+    if type(max_results) is not int or not 1 <= max_results <= 25:
+        raise ValueError("max_results must be an integer between 1 and 25.")
+
+    try:
+        provider = PROVIDERS.get(database)
+        if not provider:
+            raise UnsupportedQuery(f"Supported databases are {', '.join(PROVIDERS)}.")
+        if not query:
+            raise UnsupportedQuery("query must not be empty.")
+        operation = provider.validate(operation, filters)
+        if taxid is not None and (type(taxid) is not int or not 1 <= taxid <= 2_147_483_647):
+            raise UnsupportedQuery("taxid must be a positive 32-bit integer.")
+        if release is not None:
+            if not release.strip():
+                raise UnsupportedQuery("release must not be empty.")
+            filters["release"] = release.strip()
+        if candidates is not None:
+            if not 1 <= len(candidates) <= 25 or any(not item.strip() for item in candidates):
+                raise UnsupportedQuery("Provide between 1 and 25 non-empty candidate symbols.")
+            filters["candidates"] = [item.strip() for item in candidates]
+        response = provider.lookup(query, max_results=max_results, operation=operation, **filters)
+    except UnsupportedQuery as exc:
+        return LookupPage(
+            database=database,
+            query=query,
             operation=operation,
-            taxid=taxid,
-        )
-    if clean_database == "pdb":
-        return query_pdb(
-            clean_query,
-            max_results=max_results,
-            operation=operation,
-        )
-    if clean_database == "alphafold":
-        return query_alphafold(
-            clean_query,
-            max_results=max_results,
-        )
-    allowed = "alphafold, interpro, kegg, pdb, quickgo, uniprot"
-    raise ValueError(f"database must be one of: {allowed}.")
+            retrieval_status="unsupported_query",
+            record_count=0,
+            records=[],
+            warnings=[str(exc)],
+            provenance={"operation": operation, "requested_filters": filters},
+        ).model_dump(mode="json")
+
+    # AlphaFold's standalone adapter also supports downloads. This route is metadata-only.
+    if response.get("files"):
+        raise ValueError("Metadata providers cannot return downloaded files.")
+    page = LookupPage.model_validate({key: value for key, value in response.items() if key != "files"})
+    if (
+        page.database != database
+        or page.operation not in provider.operations
+        or (operation and page.operation != operation)
+    ):
+        raise ValueError("The response does not match the requested provider and operation.")
+    if page.record_count > max_results:
+        raise ValueError("The provider exceeded the requested result limit.")
+    if page.retrieval_status != "unsupported_query":
+        endpoint = page.provenance.get("endpoint")
+        retrieved_at = page.provenance.get("retrieved_at")
+        if not isinstance(endpoint, str) or not endpoint.startswith("https://"):
+            raise ValueError("The provider omitted the HTTPS source endpoint.")
+        if not isinstance(retrieved_at, str) or not retrieved_at:
+            raise ValueError("The provider omitted the retrieval timestamp.")
+        if page.provenance.get("operation") != page.operation:
+            raise ValueError("The source operation does not match the returned operation.")
+    if filters:
+        page.provenance["requested_filters"] = filters
+    return page.model_dump(mode="json")

@@ -14,7 +14,6 @@ from urllib.parse import urlsplit
 from auth import Principal, principal_scope, OwnershipStore, AccessDenied
 from isolation import network, WorkspaceAccess, supervisor
 from isolation.provider_policy import validate
-from isolation.network_client import install
 from isolation.embeddings import calculate as embed
 
 
@@ -66,7 +65,7 @@ class CompatibilityTests(unittest.TestCase):
         ]
         writer = io.BytesIO()
         with patch.object(requests.sessions.Session, 'request'):
-            install(None, 'database_lookup', io.BytesIO(b''.join(json.dumps(r).encode() + b'\n' for r in replies)), writer)
+            network.install(None, 'database_lookup', io.BytesIO(b''.join(json.dumps(r).encode() + b'\n' for r in replies)), writer)
             result = requests.get('https://rest.uniprot.org/uniprotkb/search', params={'query': 'one two'}, headers={'Authorization': 'must-not-cross'})
             self.assertEqual(result.json(), {'value': 1})
             self.assertEqual(b''.join(result.iter_content(3)), b'{"value": 1}')
@@ -175,8 +174,35 @@ class ContainerCompatibilityTests(unittest.TestCase):
                 value = self.run_tool('tools.function_tools.biology.database_lookup', 'database_lookup', {'database': source, 'query': query, 'operation': operation, 'max_results': 2, 'taxid': None}, [payload])
                 self.assertEqual(value['data']['database'], source)
 
+    def test_metadata_providers_in_worker_with_evidence_export(self):
+        cases = [
+            (
+                {'database': 'ensembl', 'query': '1p12', 'release': '110', 'candidates': ['Sample']},
+                {'chr1p12': {'collection': 'C1', 'exactSource': 'Ensembl 110 fixture', 'geneSymbols': ['Sample']}},
+            ),
+            (
+                {'database': 'msigdb', 'query': 'DEMO', 'taxid': 9606, 'candidates': ['Sample']},
+                {'DEMO': {'collection': 'C6', 'geneSymbols': ['Other', 'Sample']}},
+            ),
+            (
+                {'database': 'clinvar', 'query': '12'},
+                {'result': {'uids': ['12'], '12': {'uid': '12', 'accession': 'DEMO', 'title': 'Fixture'}}},
+            ),
+        ]
+        for arguments, payload in cases:
+            with self.subTest(source=arguments['database']):
+                envelope = self.run_tool(
+                    'tools.function_tools.biology.database_lookup', 'database_lookup',
+                    dict(arguments, export_evidence=True, max_results=1), [payload],
+                )
+                data = envelope['data']
+                self.assertEqual((data['retrieval_status'], data['record_count']), ('matched', 1))
+                self.assertEqual(data['database'], arguments['database'])
+                evidence = json.loads((self.root / data['evidence_path']).read_text(encoding='utf-8'))
+                self.assertEqual(evidence['sources'][0]['source'], data['database'])
+
     def test_evidence_index_and_retrieval_use_host_embeddings(self):
-        from tools.infrastructure.tool_support.evidence_models import EvidenceRecord
+        from tools.infrastructure.tool_support.evidence import EvidenceRecord
         item = EvidenceRecord(id='fixture-source', source='web', title='Fixture', url='https://example.org/', text='A synthetic document about widgets.', retrieved_at='2026-11-03T00:00:00Z')
         (self.root / 'evidence.json').write_text(json.dumps({'schema_version': 1, 'sources': [item.model_dump(mode='json')]}))
         index = importlib.import_module('tools.function_tools.knowledge.evidence_index')._operation

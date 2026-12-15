@@ -32,8 +32,7 @@ isolation/
   files.py            Streaming snapshots and validated file imports
   limits.py           Shared storage and preview settings
   storage.py          Session/account quotas and disk reservations
-  network.py          Host-side public HTTP broker
-  network_client.py   Worker-side broker client
+  network.py          Public HTTP broker and worker pipe client
   provider_policy.py  Endpoint and method permissions for database adapters
   embeddings.py       Bounded embedding RPC with credentials kept on the server
   pipeline_policy.py  Workflow execution exclusions, separate from engine adapters
@@ -92,8 +91,8 @@ The Dockerfile copies only application code and requirements. Its dedicated
 ignore file excludes runtime data, local environments, resources, and secrets.
 The image has its own Python dependencies; users cannot modify the host's conda
 environment through a tool call. `AGENT_WORKER_IMAGE` can select an administrator-built
-image. It must implement worker protocol 3 and carry the matching image label;
-stale images produce a rebuild error. Images are never pulled
+image. It must implement worker protocol 4 and carry the matching image label.
+Stale images produce a rebuild error. Images are never pulled
 implicitly during a user request.
 
 The web server can start without Docker, so login and file/history access remain
@@ -359,6 +358,9 @@ There is no separate viewer tool. Rebuild the worker image and restart the serve
 after updating the isolated tool adapters.
 `ncbi_retrieval`, `alphafold_download`, `database_lookup`, and `blast_search`
 reuse their existing provider implementations through a restricted HTTP adapter.
+Supported [database lookups](database_qa.md) include named MSigDB JSON sets, selected Broad Institute archives
+and NCBI ClinVar summaries by numeric ID. The broker preserves the result count
+and release headers from UniProt for pagination and source checks.
 Only the required provider endpoints are reachable; POST is limited to RCSB JSON
 search and BLAST form submission. Redirects are revalidated. Arbitrary request
 headers, authentication, cookies, and proxy configuration do not cross the boundary.
@@ -396,22 +398,26 @@ registration is enabled. The default multi-user backend is always `docker`.
 
 ### Network retrieval and detached pipelines
 
-`isolation/network.py` handles bounded public HTTP requests over the worker's
-stdin/stdout protocol. It resolves and validates addresses, connects to the
-validated IP (including through the optional SOCKS5 proxy), checks TLS against the
-original hostname, and validates each redirect. Private/special-purpose addresses,
+`isolation/network.py` contains both ends of the HTTP broker. In a disposable
+worker, `network.install()` routes the selected tool's requests through its
+stdin/stdout pipe. The supervisor calls `network.fetch()` on the host for each
+request and each redirect. Database endpoint and method rules live in
+`isolation/provider_policy.py`.
+
+The host resolves and validates addresses, connects to the validated IP
+(including through the optional SOCKS5 proxy), and checks TLS against the
+original hostname. Private and special-purpose addresses,
 credentials in URLs, and ports other than 80/443 are rejected. With an active
 `AGENT_PROXY`, hostname resolution defaults to Google DNS over HTTPS using a
-fixed public resolver IP and TLS hostname verification; this avoids filtered local
-DNS replies without relaxing address checks. Set `AGENT_PUBLIC_DNS=system` to
+fixed public resolver IP and TLS hostname verification. This avoids filtered
+local DNS replies without relaxing address checks. Set `AGENT_PUBLIC_DNS=system` to
 use system DNS, or `google` to select encrypted DNS explicitly. Direct connections
 default to system DNS. Resolver failures are reported without an unsafe fallback.
-Each invocation
-allows at most 64 broker requests and 4 MiB per HTTP response; provider POST bodies
-are limited to 128 KiB. `web_fetch` retains its
-1.5 MB page limit. Search and PubMed requests have fixed endpoint restrictions.
+Each invocation allows at most 64 broker requests and 4 MiB per HTTP response.
+Provider POST bodies are limited to 128 KiB. `web_fetch` retains its
+1.5 MB page limit for HTML, plain text and UTF-8 JSON. Search and PubMed requests have fixed endpoint restrictions.
 No host credentials, cookies, application workspace mounts, or network interfaces enter containers.
-Search providers can still rate-limit or reject requests; those failures are
+Search providers can still rate-limit or reject requests. Those failures are
 reported without switching to unrestricted networking.
 
 `tools/infrastructure/pipeline_engine/broker.py` accepts the existing `agent-pipeline`

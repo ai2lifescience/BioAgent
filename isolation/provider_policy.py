@@ -6,6 +6,25 @@ from urllib.parse import parse_qs, unquote
 PROVIDER_TOOLS = frozenset({'ncbi_retrieval', 'alphafold_download', 'database_lookup', 'blast_search'})
 
 
+def _annotation_source(host, path, query):
+    """Only read the public catalogue endpoints used by the metadata adapters."""
+    if host == 'www.gsea-msigdb.org' and not query:
+        return bool(re.fullmatch(r'/gsea/msigdb/human/geneset/[A-Z0-9][A-Z0-9_.-]{0,199}\.json', path)
+                    or path == '/gsea/msigdb/no_such_gene_set.jsp')
+    if host == 'data.broadinstitute.org' and not query:
+        return bool(re.fullmatch(
+            r'/gsea-msigdb/msigdb/release/(?P<release>20[0-9]{2}\.[12]\.(?:Hs|Mm))/'
+            r'(?:c1\.all|c6\.all|c3\.mir\.mirdb|c3\.tft\.gtrd|m5\.mpt)\.v(?P=release)\.json',
+            path,
+        ))
+    if host == 'eutils.ncbi.nlm.nih.gov' and path == '/entrez/eutils/esummary.fcgi':
+        fields = parse_qs(query, keep_blank_values=True)
+        return (set(fields) == {'db', 'id', 'retmode'} and fields['db'] == ['clinvar']
+                and fields['retmode'] == ['json'] and len(fields['id']) == 1
+                and bool(re.fullmatch(r'[1-9][0-9]{0,11}', fields['id'][0])))
+    return False
+
+
 def validate(tool, parsed, method, body, content_type):
     host, path = parsed.hostname, parsed.path
     if parsed.scheme != 'https' or (parsed.port or 443) != 443:
@@ -23,7 +42,8 @@ def validate(tool, parsed, method, body, content_type):
             or host == 'ftp.ebi.ac.uk' and path.startswith('/pub/databases/alphafold/') and path.endswith(('.cif', '.pdb')))
     elif tool == 'database_lookup':
         allowed = method == 'GET' and (
-            host == 'rest.uniprot.org' and path == '/uniprotkb/search'
+            _annotation_source(host, path, parsed.query)
+            or host == 'rest.uniprot.org' and path == '/uniprotkb/search'
             or host == 'www.ebi.ac.uk' and (path.startswith('/interpro/api/') or path.startswith('/QuickGO/services/'))
             or host == 'rest.kegg.jp' and path.split('/')[1] in {'find', 'get', 'list', 'link', 'conv', 'info'}
             or host == 'data.rcsb.org' and bool(re.fullmatch(r'/rest/v1/core/entry/[A-Z0-9]{4}', path))

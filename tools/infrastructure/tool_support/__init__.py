@@ -1,7 +1,6 @@
 """Shared SDK FunctionTool boundary helpers."""
 from .decorators import bio_function_tool
-from .evidence import EvidenceCollector
-from .evidence_models import EvidenceArtifact, EvidenceRecord
+from .evidence import EvidenceArtifact, EvidenceCollector, EvidenceRecord
 from .guardrails import TOOL_INPUT_GUARDRAIL, TOOL_OUTPUT_GUARDRAIL
 from .results import FunctionArtifact, FunctionContract, FunctionResult, ToolError, tool_error
 

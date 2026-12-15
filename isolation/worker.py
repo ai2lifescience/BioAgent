@@ -7,9 +7,9 @@ import importlib
 import inspect
 import json
 import os
-from pathlib import Path
 import sys
 
+from . import embeddings, network
 from .protocol import MAX_WIRE
 
 
@@ -21,7 +21,6 @@ def main() -> int:
         if len(wire) > MAX_WIRE:
             raise ValueError("Worker request exceeds its size limit.")
         request = json.loads(wire)
-        root = Path('/workspace')
         if not request.get('staged'):
             raise ValueError('This worker requires disk staging; rebuild the worker image.')
         # Only operator-selected numeric limits are inherited, never host credentials.
@@ -38,11 +37,9 @@ def main() -> int:
         with redirect_stdout(sys.stderr):
             module = importlib.import_module(module)
             if request.get('network'):
-                from .network_client import install
-                install(module, request['name'], reader, writer)
+                network.install(module, request['name'], reader, writer)
             if request.get('embeddings'):
-                from .embeddings import install as install_embeddings
-                install_embeddings(module, reader, writer)
+                embeddings.install(module, reader, writer)
             handler = getattr(module, attribute)
             from tools.infrastructure.tool_support.context import OperationContext
             value = handler(context=OperationContext(request['name'], request['metadata']), **request['arguments'])

@@ -8,6 +8,7 @@ import time
 from typing import Any
 from urllib.parse import quote
 
+from tools.infrastructure.providers.database.contracts import UnsupportedQuery, page_status
 from tools.infrastructure.tool_support.http import request_http, response_provenance
 
 
@@ -27,15 +28,17 @@ def query_kegg(
 ) -> dict[str, Any]:
     clean_query = query.strip().strip("/")
     if not clean_query:
-        raise ValueError("KEGG query must not be empty.")
+        raise UnsupportedQuery("KEGG query must not be empty.")
     clean_operation = (operation or "get").strip().lower()
     if clean_operation not in ALLOWED_OPERATIONS:
         allowed = ", ".join(sorted(ALLOWED_OPERATIONS))
-        raise ValueError(f"KEGG operation must be one of: {allowed}.")
+        raise UnsupportedQuery(f"KEGG operation must be one of {allowed}.")
 
-    components = [part.strip() for part in clean_query.split("/") if part.strip()]
-    if not components or any(not _SAFE_COMPONENT.fullmatch(part) for part in components):
-        raise ValueError("KEGG query contains unsupported characters.")
+    components = [part.strip() for part in clean_query.split("/")]
+    if any(part in {".", ".."} or not _SAFE_COMPONENT.fullmatch(part) for part in components):
+        raise UnsupportedQuery("KEGG query contains unsupported characters.")
+    if clean_operation == "get" and len(components) != 1:
+        raise UnsupportedQuery("KEGG get accepts entry identifiers without file format options.")
     encoded = "/".join(quote(part.replace(" ", "+"), safe="+:._-") for part in components)
     url = f"{KEGG_BASE_URL}/{clean_operation}/{encoded}"
 
@@ -46,16 +49,16 @@ def query_kegg(
         allowed_hosts=KEGG_ALLOWED_HOSTS,
         accept="text/plain",
     )
-    raw_text = response.text
     limit = max(1, min(int(max_results), 100))
-    records = _parse_kegg_response(clean_operation, raw_text, limit)
+    page = _parse_kegg_response(clean_operation, response.text, limit + 1)
+    records = page[:limit]
     return {
         "database": "kegg",
         "query": clean_query,
         "operation": clean_operation,
         "record_count": len(records),
         "records": records,
-        "raw_text": raw_text,
+        "retrieval_status": page_status(records, truncated=len(page) > limit),
         "provenance": response_provenance(url, clean_operation),
         "warnings": [
             "The public KEGG REST API is restricted to academic use and should be called at no more than three requests per second."
@@ -74,21 +77,30 @@ def _throttle() -> None:
 
 
 def _parse_kegg_response(operation: str, text: str, limit: int) -> list[dict[str, Any]]:
+    if not text.strip():
+        return []
+    if text.lstrip()[:5].lower().startswith(("{", "[", "<", "error")):
+        raise ValueError("KEGG returned an unexpected response format.")
     if operation == "get":
-        return _parse_flat_files(text)[:limit]
+        entries = _parse_flat_files(text, limit)
+        if not entries or any(not isinstance(row.get("entry"), str) or not row["entry"] for row in entries):
+            raise ValueError("KEGG did not supply valid entry metadata.")
+        return entries
     records = []
     for line in text.splitlines():
         clean = line.strip()
         if not clean:
             continue
         left, separator, right = clean.partition("\t")
+        if operation != "info" and (not separator or not right):
+            raise ValueError("KEGG did not supply tab-separated metadata.")
         records.append({"id": left, "value": right if separator else ""})
         if len(records) >= limit:
             break
     return records
 
 
-def _parse_flat_files(text: str) -> list[dict[str, Any]]:
+def _parse_flat_files(text: str, limit: int) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     current: dict[str, Any] = {}
     last_key: str | None = None
@@ -96,6 +108,8 @@ def _parse_flat_files(text: str) -> list[dict[str, Any]]:
         if line.strip() == "///":
             if current:
                 records.append(current)
+                if len(records) == limit:
+                    return records
             current = {}
             last_key = None
             continue
@@ -103,6 +117,9 @@ def _parse_flat_files(text: str) -> list[dict[str, Any]]:
         value = line[12:].strip()
         if key:
             last_key = key.lower()
+            if last_key in {"aaseq", "ntseq"}:
+                last_key = None
+                continue
             if last_key in current:
                 previous = current[last_key]
                 current[last_key] = previous + [value] if isinstance(previous, list) else [previous, value]

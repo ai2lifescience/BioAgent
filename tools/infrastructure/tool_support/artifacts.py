@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from tools.infrastructure.workspace import resolve_session_path, workspace_output_path, session_root
 from tools.infrastructure.workspace.artifacts import workspace_file_metadata
-from .evidence_models import EvidenceArtifact, EvidenceRecord
+from .evidence import EvidenceArtifact, EvidenceRecord
 
 
 def input_path(context, path: str, suffixes: tuple[str, ...] = (), max_bytes: int | None = None) -> Path:

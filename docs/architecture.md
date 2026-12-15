@@ -152,7 +152,7 @@ specialists.
 | --- | --- |
 | Sequence biology | `sequence_stats`, `sequence_find_orfs`, `sequence_translate`, and `sequence_reverse_complement` |
 | Genome and structure biology | `genome_read_features`, `genome_render_map`, `structure_inspect`, `blast_search`, `alphafold_download`, and `pdb_download` |
-| Biological databases | `ncbi_retrieval`, `database_lookup`, and provider-backed annotations from NCBI, UniProt, InterPro, KEGG, QuickGO, PDB, and AlphaFold |
+| Biological databases | `ncbi_retrieval`, `database_lookup`, and [database question answering](database_qa.md) for public annotations and archived records |
 | Data analysis | `table_profile`, `table_group`, and `table_plot` for workspace CSV, TSV, and Excel data |
 | Research and sources | `pubmed_search`, `web_search`, and `web_fetch` for run-local source collection |
 | Knowledge base | `knowledge_ingest`, `knowledge_status`, `knowledge_retrieve`, `evidence_index`, and `evidence_retrieve` for durable session-owned knowledge |
@@ -273,6 +273,15 @@ callers, the HTTP API, and both browser clients. The current
 | `artifacts` | Files created or changed by this run, including typed viewer metadata |
 | `evidence` | Tool-derived citations, files, and output references that support the answer |
 
+[`tool_support/evidence.py`](../tools/infrastructure/tool_support/evidence.py)
+defines the saved source format (`EvidenceRecord` and `EvidenceArtifact`) and
+the run summary builder (`EvidenceCollector`). The collector extracts citations,
+identifiers, files, and query terms once per record. It keeps the first occurrence
+of each piece of evidence while preserving repeated calls in order. Top-level
+results appear in `evidence.outputs` and nested calls in `evidence.tool_outputs`.
+[`tool_support/artifacts.py`](../tools/infrastructure/tool_support/artifacts.py)
+handles workspace file access and validates saved evidence when loading it.
+
 `files` remains a compatibility alias for `workspace_files` while older
 integrations migrate. Viewers select from `artifacts` or evidence associated
 with the current run, so a persistent file from an earlier answer does not
@@ -375,7 +384,10 @@ registry that can diverge from the workspace.
 See [tool definitions](tool_definitions.md) for the model-facing FunctionTool,
 Agent-as-tool, website, knowledge, and runtime-tool contracts.
 
-tools/registry.py builds the model-facing tool list:
+[tools/registry.py](../tools/registry.py) assembles one root tool list under
+the deployment's execution policy. The agent can combine [database
+lookups](database_qa.md) with reports, table analysis and specialist work
+in a single request.
 
     FUNCTION_TOOLS + specialist Agent-as-tools
                    + hosted tools
@@ -464,7 +476,11 @@ composable.
 
 tools/infrastructure/providers contains integration clients for external data
 services. Current families include NCBI Entrez, BLAST, PDB, AlphaFold, and
-database adapters for UniProt, InterPro, KEGG, QuickGO, PDB, and AlphaFold.
+database adapters for UniProt, InterPro, KEGG, QuickGO, PDB, AlphaFold, MSigDB,
+Ensembl-derived positional sets and ClinVar catalogue metadata. The
+[provider registry](../tools/infrastructure/providers/database/registry.py)
+declares the available operations and filters for `database_lookup`. The service
+validates each response against the shared `LookupPage` contract.
 
 Providers are implementation dependencies, not model-facing tools. They:
 
@@ -626,9 +642,13 @@ return bounded JSON. The supervisor validates and streams changed files into
 the owned workspace after the container stops. Storage quotas and reservations
 are separate from memory and preview budgets. Model-facing
 tools that lack this boundary are excluded from the isolated profile.
-`isolation/network.py` supplies public GET requests to `web_fetch`, `web_search`,
-and `pubmed_search` over bounded JSON frames on the worker pipes. DNS pinning and
-redirect validation block private addresses; raw network access remains disabled.
+
+[`isolation/network.py`](../isolation/network.py) handles public HTTP for web,
+literature, structure and database tools. The worker calls `network.install()`
+to send requests over its bounded JSON pipe. The supervisor calls
+`network.fetch()` on the host to validate each destination and connect to the
+approved IP. Each redirect goes through the same checks. Database endpoint and
+method permissions live in [`isolation/provider_policy.py`](../isolation/provider_policy.py).
 
 ## Trusted website embedding
 

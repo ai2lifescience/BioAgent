@@ -90,6 +90,23 @@ assert 'tools' not in sys.modules
              patch.object(isolated, '_available', None), patch.object(isolated.shutil, 'which', return_value=None):
             with self.assertRaises(ExecutionUnavailable): require_execution_policy()
 
+    def test_worker_image_must_match_deployed_tool_protocol(self):
+        dockerfile = Path(__file__).resolve().parents[1] / 'isolation/deploy/Dockerfile'
+        label = 'io.bioagent.worker-protocol'
+        declaration, = (line for line in dockerfile.read_text().splitlines() if line.startswith(f'LABEL {label}='))
+        current = json.loads(declaration.split('=', 1)[1])
+        for version in (None, '3', current):
+            metadata = [{'Config': {'Labels': {label: version}}}]
+            response = subprocess.CompletedProcess([], 0, stdout=json.dumps(metadata))
+            with self.subTest(version=version), patch.object(isolated, '_available', None), \
+                    patch.object(isolated.shutil, 'which', return_value='/usr/bin/docker'), \
+                    patch.object(isolated.subprocess, 'run', return_value=response):
+                if version == current:
+                    isolated.ensure_available()
+                else:
+                    with self.assertRaises(ExecutionUnavailable):
+                        isolated.ensure_available()
+
     def test_profile_excludes_execution_bypasses(self):
         from tools.registry import build_all_tools
         with patch.dict(os.environ, {'AGENT_AUTH_MODE': 'multiuser', 'AGENT_WORKER_BACKEND': 'docker'}):

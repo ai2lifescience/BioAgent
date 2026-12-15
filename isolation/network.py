@@ -1,24 +1,28 @@
-"""Credential-free public HTTP broker for isolated evidence tools.
+"""Public HTTP over the isolation pipe.
 
-Resolve once, reject every non-global address, and connect to that exact IP.
-Redirects return to the broker for validation; environment proxies and cookies
-are never inherited. An operator's AGENT_PROXY may transport the pinned IP.
+The host calls fetch() to validate and execute one request at a pinned IP.
+The worker calls install() to route its tool through the pipe, including redirects.
 """
 from __future__ import annotations
 
+import asyncio
+import base64
 import http.client
 import ipaddress
-import base64
 import json
 import os
 import re
 import socket
 import ssl
-from urllib.parse import urlsplit, urlencode
+from typing import BinaryIO
+from urllib.parse import urlencode, urljoin, urlsplit
+
+from .protocol import MAX_WIRE
+from .provider_policy import PROVIDER_TOOLS, validate as validate_provider
 
 MAX_BYTES = 4 * 1024 * 1024
-from .provider_policy import PROVIDER_TOOLS, validate as validate_provider
-NETWORK_TOOLS = frozenset({'web_fetch', 'web_search', 'pubmed_search', 'pdb_download'}) | PROVIDER_TOOLS
+_SEARCH_TOOLS = frozenset({'web_search', 'pubmed_search'})
+NETWORK_TOOLS = PROVIDER_TOOLS | _SEARCH_TOOLS | {'web_fetch', 'pdb_download'}
 
 
 def _proxy():
@@ -74,6 +78,7 @@ def destination(url: str):
 
 
 def fetch(url: str | dict, tool: str) -> dict:
+    """Validate a single hop on the host and return a bounded JSON reply."""
     if tool not in NETWORK_TOOLS:
         raise ValueError('This tool has no network capability.')
     method, body, content_type = 'GET', None, ''
@@ -137,9 +142,120 @@ def _exchange(parsed, host, port, address, *, method='GET', body=None, content_t
         if response.getheader('Content-Encoding', 'identity').lower() != 'identity':
             raise ValueError('Compressed public responses are not supported.')
         # No Set-Cookie, authentication headers, or other ambient capabilities.
+        allowed = ('Content-Type', 'Location')
+        if host == 'rest.uniprot.org':
+            allowed += ('X-Total-Results', 'X-UniProt-Release')
         return {'status': response.status, 'headers': {key: response.getheader(key, '')
-                for key in ('Content-Type', 'Location')}, 'body': base64.b64encode(data).decode('ascii')}
+                for key in allowed}, 'body': base64.b64encode(data).decode('ascii')}
     finally:
         connection.close()
         if sock is not None:
             sock.close()
+
+
+def install(module, name: str, reader: BinaryIO, writer: BinaryIO) -> None:
+    """Route one disposable worker's tool through its supervisor."""
+    client = _WorkerClient(name, reader, writer)
+    if name in PROVIDER_TOOLS:
+        client.install_provider_transport()
+    elif name == 'pdb_download':
+        from tools.infrastructure.providers.pdb import client as pdb_client
+        pdb_client.request_http = client.structure_request
+    elif name == 'web_fetch':
+        module._fetch = client.page
+    elif name in _SEARCH_TOOLS:
+        module.request = client.search
+    else:
+        raise ValueError('This tool has no network capability.')
+
+
+class _WorkerClient:
+    """Send requests over the worker's bounded JSON pipe."""
+
+    def __init__(self, name: str, reader: BinaryIO, writer: BinaryIO):
+        self.name = name
+        self.reader = reader
+        self.writer = writer
+
+    def request(self, payload: str | dict) -> dict:
+        self.writer.write(json.dumps({'network_request': payload}).encode() + b'\n')
+        self.writer.flush()
+        line = self.reader.readline(MAX_WIRE + 1)
+        if len(line) > MAX_WIRE:
+            raise ValueError('Broker response exceeds its limit.')
+        reply = json.loads(line)
+        if 'error' in reply:
+            raise ValueError(reply['error'])
+        reply['body'] = base64.b64decode(reply['body'], validate=True)
+        return reply
+
+    async def search(self, url, params):
+        reply = await asyncio.to_thread(self.request, url + '?' + urlencode(params))
+        body = reply['body'].decode('utf-8', errors='replace')
+        if self.name == 'web_search':
+            from tools.infrastructure.tool_support.web import check_search_response
+            check_search_response(reply['status'], body)
+        elif not 200 <= reply['status'] < 300:
+            raise ValueError(f"Search endpoint returned HTTP {reply['status']}.")
+        return body
+
+    async def page(self, url):
+        from tools.infrastructure.tool_support.web import read_page
+        for attempt in range(4):
+            reply = await asyncio.to_thread(self.request, url)
+            if 300 <= reply['status'] < 400:
+                target = reply['headers'].get('Location')
+                if not target or attempt == 3:
+                    raise ValueError('Web source exceeded three redirects or has no redirect target.')
+                url = urljoin(url, target)
+                continue
+            if not 200 <= reply['status'] < 300:
+                raise ValueError(f"Web source returned HTTP {reply['status']}.")
+            return read_page(url, reply['headers'].get('Content-Type', ''), reply['body'])
+        raise ValueError('Web source could not be fetched.')
+
+    def structure_request(self, method, url, **kwargs):
+        import requests
+
+        if method != 'GET':
+            raise ValueError('PDB retrieval permits GET only.')
+        reply = self.request(url)
+        if not 200 <= reply['status'] < 300:
+            raise ValueError(f"PDB download returned HTTP {reply['status']}.")
+        response = requests.Response()
+        response.status_code = reply['status']
+        response.url = url
+        response.headers.update(reply['headers'])
+        response._content = reply['body']
+        return response
+
+    def install_provider_transport(self) -> None:
+        """Adapt requests.Session inside this worker without sending credentials."""
+        import requests
+
+        def provider_request(session, method, url, params=None, data=None, json=None, **kwargs):
+            # PreparedRequest handles the provider's query/form encoding. Ambient
+            # headers, cookies, proxies and authentication never cross the pipe.
+            prepared = requests.Request(method.upper(), url, params=params, data=data, json=json).prepare()
+            body = prepared.body
+            if isinstance(body, bytes):
+                body = body.decode('utf-8')
+            for attempt in range(4):
+                reply = self.request({
+                    'url': prepared.url, 'method': prepared.method, 'body': body,
+                    'content_type': prepared.headers.get('Content-Type', ''),
+                })
+                if 300 <= reply['status'] < 400:
+                    if prepared.method != 'GET' or attempt == 3 or not reply['headers'].get('Location'):
+                        raise ValueError('Provider redirect cannot be followed.')
+                    prepared.url = urljoin(prepared.url, reply['headers']['Location'])
+                    continue  # Each redirect is independently validated by the broker.
+                response = requests.Response()
+                response.status_code, response.url = reply['status'], prepared.url
+                response.headers.update(reply['headers'])
+                response._content, response._content_consumed = reply['body'], True
+                response.encoding = 'utf-8'
+                return response
+            raise ValueError('Provider redirect limit exceeded.')
+
+        requests.sessions.Session.request = provider_request
