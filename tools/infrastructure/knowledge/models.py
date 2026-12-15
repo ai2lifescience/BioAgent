@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 
-from tools.infrastructure.tool_support.evidence_models import EvidenceRecord
+from tools.infrastructure.tool_support.evidence import EvidenceRecord
 
 
 TERMINAL_JOB_STATUSES = frozenset({"succeeded", "failed", "cancelled", "interrupted"})

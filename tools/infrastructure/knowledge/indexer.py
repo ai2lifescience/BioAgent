@@ -5,7 +5,7 @@ import json
 import math
 import re
 
-from tools.infrastructure.tool_support.evidence_models import EvidenceRecord
+from tools.infrastructure.tool_support.evidence import EvidenceRecord
 
 from .models import KnowledgePage, KnowledgeSearchHit
 from .repository import KnowledgeRepository

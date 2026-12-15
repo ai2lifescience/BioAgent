@@ -50,6 +50,13 @@ environment and is never written to session files or output. Model IDs are
 native OpenRouter IDs; configure aliases in `models/config.py` or select a
 different key with `--model-key`.
 
+Ask [database questions](database_qa.md) through the same CLI.
+
+```bash
+python -m interfaces.cli --model-key gpt-5.6-sol \
+  "Which chromosome band contains human HBB in Ensembl release 110?"
+```
+
 ## Registered workflows
 
 Biological workflows are SDK `FunctionTool` objects exported by
@@ -60,7 +67,7 @@ Biological workflows are SDK `FunctionTool` objects exported by
 | --- | --- |
 | `pipeline_specialist` | Pipeline and workflow discovery, planning, execution, status, and results |
 | `ncbi_retrieval` | `ncbi_fetch` |
-| `database_lookup` | database search actions |
+| `database_lookup` | [Public metadata, gene sets and archived locations](database_qa.md#database-contract) |
 | `pdb_download` | `pdb_download` |
 | `alphafold_download` | Download an AlphaFold structure file |
 | `sequence_stats` | Sequence metrics |

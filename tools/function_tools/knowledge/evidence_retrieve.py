@@ -14,7 +14,7 @@ from pydantic import Field
 from harness.context import AgentRunContext
 from tools.infrastructure.tool_support.artifacts import input_path, load_evidence, output, write_json
 from tools.infrastructure.tool_support.decorators import bio_function_tool
-from tools.infrastructure.tool_support.evidence_models import EvidenceRecord
+from tools.infrastructure.tool_support.evidence import EvidenceRecord
 from tools.infrastructure.tool_support.operations import invoke
 from tools.infrastructure.tool_support.results import FunctionContract as Contract, FunctionResult as Result
 

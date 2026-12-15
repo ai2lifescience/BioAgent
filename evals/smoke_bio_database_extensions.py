@@ -41,6 +41,13 @@ class FakeResponse:
     def json(self):
         return self._payload
 
+    def iter_content(self, chunk_size: int):
+        for start in range(0, len(self.content), chunk_size):
+            yield self.content[start:start + chunk_size]
+
+    def close(self) -> None:
+        pass
+
     def raise_for_status(self) -> None:
         if self.status_code >= 400:
             response = requests.Response()
@@ -81,6 +88,7 @@ def main() -> int:
     ):
         kegg = query_kegg("eco:b0002")
     assert kegg["operation"] == "get"
+    assert "raw_text" not in kegg
     assert kegg["records"][0]["entry"] == "eco:b0002"
     assert "academic use" in kegg["warnings"][0]
 

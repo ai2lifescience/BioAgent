@@ -20,6 +20,22 @@ from tools.infrastructure.pipeline_engine.store import JobStore
 
 
 class PublicHTTPTests(unittest.TestCase):
+    def test_only_uniprot_gets_pagination_and_release_headers(self):
+        headers = {'X-Total-Results': '17', 'X-UniProt-Release': 'demo', 'Set-Cookie': 'private'}
+        with patch.dict(os.environ, {'AGENT_DISABLE_PROXY': 'true'}), \
+             patch.object(socket, 'create_connection'), \
+             patch.object(public_http.ssl, 'create_default_context'), \
+             patch.object(public_http.http.client, 'HTTPConnection') as connection:
+            response = connection.return_value.getresponse.return_value
+            response.getheader.side_effect = headers.get
+            response.read.return_value = b'{}'
+            for host in ('example.org', 'rest.uniprot.org'):
+                result = public_http._exchange(public_http.urlsplit('https://' + host), host, 443, '93.184.216.34')
+                forwarded = result['headers']
+                self.assertNotIn('Set-Cookie', forwarded)
+                for key in ('X-Total-Results', 'X-UniProt-Release'):
+                    self.assertEqual(forwarded.get(key), headers[key] if host == 'rest.uniprot.org' else None)
+
     def test_pdb_download_is_limited_to_exact_rcsb_structure_urls(self):
         with patch.object(public_http, '_addresses', return_value=['93.184.216.34']), \
              patch.object(public_http, '_exchange', return_value={'status': 200}) as exchange:
@@ -37,21 +53,20 @@ class PublicHTTPTests(unittest.TestCase):
             exchange.assert_not_called()
 
     def test_pdb_worker_provider_uses_pipe_and_preserves_structure_bytes(self):
-        from isolation.network_client import install
         from tools.infrastructure.providers.pdb import client
         content = b'data_1A3N\n# fixture structure bytes\n'
         reply = {'status': 200, 'headers': {'Content-Type': 'application/octet-stream'}, 'body': base64.b64encode(content).decode()}
         reader, writer = io.BytesIO(json.dumps(reply).encode() + b'\n'), io.BytesIO()
         with tempfile.TemporaryDirectory() as directory, patch.object(client, 'request_http'), \
              patch('requests.request', side_effect=AssertionError('Worker must not use direct HTTP')):
-            install(SimpleNamespace(), 'pdb_download', reader, writer)
+            public_http.install(SimpleNamespace(), 'pdb_download', reader, writer)
             result = client.download_pdb_structure('1a3n', 'cif', directory)
             self.assertEqual(Path(result['structure_path']).read_bytes(), content)
             self.assertEqual(json.loads(writer.getvalue()), {'network_request': 'https://files.rcsb.org/download/1A3N.cif'})
         for status in (302, 404, 503):
             reply['status'] = status
             with patch.object(client, 'request_http'):
-                install(SimpleNamespace(), 'pdb_download', io.BytesIO(json.dumps(reply).encode() + b'\n'), io.BytesIO())
+                public_http.install(SimpleNamespace(), 'pdb_download', io.BytesIO(json.dumps(reply).encode() + b'\n'), io.BytesIO())
                 with self.assertRaisesRegex(ValueError, f'HTTP {status}'):
                     client.download_pdb_structure('1A3N')
 
@@ -77,7 +92,29 @@ class PublicHTTPTests(unittest.TestCase):
             self.assertEqual(connect.call_args.args[0], ('93.184.216.34', 80))
 
     def test_code_tools_cannot_request_network(self):
-        with self.assertRaises(ValueError): public_http.fetch('https://example.org/', 'code_test')
+        with self.assertRaises(ValueError):
+            public_http.fetch('https://example.org/', 'code_test')
+        module = SimpleNamespace()
+        with self.assertRaises(ValueError):
+            public_http.install(module, 'code_test', io.BytesIO(), io.BytesIO())
+        self.assertFalse(hasattr(module, 'request'))
+
+    def test_redirect_returns_to_host_for_validation(self):
+        replies = [
+            {'status': 302, 'headers': {'Location': '/next'}, 'body': ''},
+            {'error': 'Destination rejected by host.'},
+        ]
+        reader = io.BytesIO(b''.join(json.dumps(r).encode() + b'\n' for r in replies))
+        writer = io.BytesIO()
+        module = SimpleNamespace()
+        public_http.install(module, 'web_fetch', reader, writer)
+        with patch.object(public_http, 'fetch', side_effect=AssertionError('Worker called host HTTP directly')), \
+             self.assertRaisesRegex(ValueError, 'Destination rejected by host'):
+            asyncio.run(module._fetch('https://example.org/start'))
+        self.assertEqual([json.loads(line) for line in writer.getvalue().splitlines()], [
+            {'network_request': 'https://example.org/start'},
+            {'network_request': 'https://example.org/next'},
+        ])
 
     def test_proxy_dns_is_pinned_and_private_answers_still_rejected(self):
         reply = {'status': 200, 'body': base64.b64encode(json.dumps({'Answer': [
@@ -89,10 +126,9 @@ class PublicHTTPTests(unittest.TestCase):
         self.assertEqual(exchange.call_args.args[1:], ('dns.google', 443, '8.8.8.8'))
 
     def test_search_challenge_is_an_error_not_empty_evidence(self):
-        from isolation.network_client import install
         reply = {'status': 202, 'headers': {}, 'body': base64.b64encode(b'challenge-form').decode()}
         module = SimpleNamespace()
-        install(module, 'web_search', io.BytesIO(json.dumps(reply).encode() + b'\n'), io.BytesIO())
+        public_http.install(module, 'web_search', io.BytesIO(json.dumps(reply).encode() + b'\n'), io.BytesIO())
         with self.assertRaisesRegex(ValueError, 'browser verification'):
             asyncio.run(module.request('https://html.duckduckgo.com/html/', {'q': 'test'}))
 

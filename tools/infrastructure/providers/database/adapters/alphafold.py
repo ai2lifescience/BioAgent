@@ -9,6 +9,7 @@ from typing import Any
 
 import requests
 
+from tools.infrastructure.providers.database.contracts import UnsupportedQuery, page_status, required_id, response_rows
 from tools.infrastructure.tool_support.http import request_http, response_provenance, validate_https_url
 
 
@@ -28,10 +29,14 @@ def query_alphafold(
     download: bool = False,
     output_dir: str | None = None,
     file_format: str = "cif",
+    *,
+    operation: str | None = None,
 ) -> dict[str, Any]:
+    if operation not in {None, "prediction_lookup"}:
+        raise UnsupportedQuery("AlphaFold metadata supports prediction_lookup.")
     accession = query.strip().upper()
     if not ACCESSION_PATTERN.fullmatch(accession):
-        raise ValueError("AlphaFold lookup requires a UniProt-style accession.")
+        raise UnsupportedQuery("AlphaFold lookup requires a UniProt-style accession.")
     clean_format = file_format.strip().lower().lstrip(".")
     if clean_format == "mmcif":
         clean_format = "cif"
@@ -47,6 +52,7 @@ def query_alphafold(
                 "database": "alphafold",
                 "query": accession,
                 "operation": "prediction_lookup",
+                "retrieval_status": "no_match",
                 "record_count": 0,
                 "records": [],
                 "files": [],
@@ -54,9 +60,9 @@ def query_alphafold(
                 "warnings": ["No AlphaFold Database prediction was found for this accession."],
             }
         raise
-    raw_records = payload if isinstance(payload, list) else [payload]
+    raw_records = response_rows(payload if isinstance(payload, list) else [payload], "AlphaFold")
     limit = max(1, min(int(max_results), 25))
-    records = [_normalize_alphafold_record(item) for item in raw_records[:limit] if isinstance(item, dict)]
+    records = [_normalize_alphafold_record(item, accession) for item in raw_records[:limit]]
     artifacts: list[dict[str, Any]] = []
     if download and records:
         selected_url = records[0].get(f"{clean_format}_url")
@@ -90,6 +96,7 @@ def query_alphafold(
         "query": accession,
         "operation": "prediction_lookup",
         "record_count": len(records),
+        "retrieval_status": page_status(records, truncated=len(raw_records) > len(records)),
         "records": records,
         "files": artifacts,
         "provenance": response_provenance(url, "prediction_lookup"),
@@ -97,9 +104,12 @@ def query_alphafold(
     }
 
 
-def _normalize_alphafold_record(item: dict[str, Any]) -> dict[str, Any]:
+def _normalize_alphafold_record(item: dict[str, Any], accession: str) -> dict[str, Any]:
+    entry_id = required_id(item.get("entryId"), "AlphaFold")
+    if not entry_id.startswith(f"AF-{accession}-") or item.get("uniprotAccession", accession) != accession:
+        raise ValueError("AlphaFold returned a prediction for a different accession.")
     record = {
-        "entry_id": item.get("entryId"),
+        "entry_id": entry_id,
         "uniprot_accession": item.get("uniprotAccession"),
         "uniprot_id": item.get("uniprotId"),
         "gene": item.get("gene"),

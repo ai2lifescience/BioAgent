@@ -13,7 +13,7 @@ from tools.infrastructure.tool_support.decorators import bio_function_tool
 from tools.infrastructure.tool_support.embeddings import embed_texts
 from tools.infrastructure.tool_support.operations import invoke
 from tools.infrastructure.tool_support.results import FunctionContract, FunctionResult
-from tools.infrastructure.tool_support.evidence_models import EvidenceRecord
+from tools.infrastructure.tool_support.evidence import EvidenceRecord
 
 
 class KnowledgeRetrieveResult(FunctionContract):

@@ -7,6 +7,9 @@ import os
 import re
 from typing import Any
 
+import requests
+
+from tools.infrastructure.providers.database.contracts import required_id, response_object, response_rows
 from tools.infrastructure.tool_support.http import request_http, response_provenance
 from tools.infrastructure.workspace.paths import output_file_path
 
@@ -57,23 +60,28 @@ def search_pdb(query: str, max_results: int = 5) -> dict[str, Any]:
         json_data=payload,
         timeout=REQUEST_TIMEOUT,
     )
-    data = response.json()
+    # RCSB returns HTTP 204 for a search with no matches.
+    data = {"result_set": []} if response.status_code == 204 else response_object(response.json(), "PDB")
+    results = response_rows(data.get("result_set"), "PDB")
     records = []
-    for item in data.get("result_set", []):
-        identifier = item.get("identifier", "")
+    limit = payload["request_options"]["paginate"]["rows"]
+    for item in results[:limit]:
+        identifier = required_id(item.get("identifier"), "PDB")
         records.append(
             {
                 "identifier": identifier,
                 "id": identifier,
                 "score": item.get("score"),
-                "url": f"https://www.rcsb.org/structure/{identifier}" if identifier else "",
+                "url": f"https://www.rcsb.org/structure/{identifier}",
             }
         )
+    total_count = data.get("total_count", len(results))
     return {
         "database": "pdb",
         "query": query,
         "record_count": len(records),
         "records": records,
+        **({"retrieval_status": "partial"} if total_count > len(records) else {}),
     }
 
 
@@ -81,10 +89,14 @@ def get_pdb_entry(pdb_id: str) -> dict[str, Any]:
     """Retrieve normalized metadata for one exact PDB identifier."""
     clean_id = normalize_pdb_id(pdb_id)
     url = RCSB_DATA_URL_TEMPLATE.format(pdb_id=clean_id)
-    payload = request_http("GET", url, allowed_hosts=RCSB_ALLOWED_HOSTS).json()
+    payload = response_object(request_http("GET", url, allowed_hosts=RCSB_ALLOWED_HOSTS).json(), "PDB")
+    if "rcsb_id" in payload and required_id(payload["rcsb_id"], "PDB").upper() != clean_id:
+        raise ValueError("PDB returned a different entry.")
     entry_info = payload.get("rcsb_entry_info", {})
     accession_info = payload.get("rcsb_accession_info", {})
     struct = payload.get("struct", {})
+    if not isinstance(struct, dict) or not isinstance(struct.get("title"), str) or not struct["title"].strip():
+        raise ValueError("PDB did not supply entry metadata.")
     exptl = payload.get("exptl", [])
     methods = [item.get("method") for item in exptl if isinstance(item, dict) and item.get("method")]
     record = {
@@ -133,7 +145,21 @@ def query_pdb(
     if not clean_operation and exact_identifier:
         entry_lookup = True
     if entry_lookup:
-        result = get_pdb_entry(clean_query)
+        try:
+            result = get_pdb_entry(clean_query)
+        except requests.HTTPError as exc:
+            if download or exc.response is None or exc.response.status_code != 404:
+                raise
+            identifier = normalize_pdb_id(clean_query)
+            url = RCSB_DATA_URL_TEMPLATE.format(pdb_id=identifier)
+            return {
+                "database": "pdb",
+                "query": identifier,
+                "operation": "entry_details",
+                "record_count": 0,
+                "records": [],
+                "provenance": response_provenance(url, "entry_details"),
+            }
         if download:
             artifact = download_pdb_structure(
                 clean_query,

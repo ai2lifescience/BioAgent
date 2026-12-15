@@ -20,9 +20,8 @@ import time
 from uuid import uuid4
 
 from auth import ExecutionUnavailable, current_principal
+from . import embeddings, network
 from .protocol import MAX_WIRE
-from .network import NETWORK_TOOLS
-from .embeddings import TOOLS as EMBEDDING_TOOLS
 from .files import inventory, stage_files, import_staged, scratch_usage
 from .limits import limits, public_limits, setting
 from .storage import reserve, release, storage_lock, check_quota
@@ -44,8 +43,8 @@ def ensure_available() -> None:
         if result.returncode:
             raise RuntimeError('Worker image or Docker daemon is unavailable.')
         images = json.loads(result.stdout)
-        if not images or (images[0].get('Config', {}).get('Labels') or {}).get('io.bioagent.worker-protocol') != '3':
-            raise RuntimeError('Worker image predates the current tool adapters.')
+        if not images or (images[0].get('Config', {}).get('Labels') or {}).get('io.bioagent.worker-protocol') != '4':
+            raise RuntimeError('Worker image is incompatible with the current tool adapters.')
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         raise ExecutionUnavailable(
             'Isolated workers are unavailable. Build with: docker build -f isolation/deploy/Dockerfile '
@@ -250,8 +249,8 @@ async def calculate(handler, arguments: dict, metadata: dict, name: str, *, acce
                 'metadata': _remap(worker_metadata, str(root), '/workspace'),
                 'staged': True,
                 'limits': public_limits(),
-                'network': name in NETWORK_TOOLS,
-                'embeddings': name in EMBEDDING_TOOLS,
+                'network': name in network.NETWORK_TOOLS,
+                'embeddings': name in embeddings.TOOLS,
             }
             payload = json.dumps(request, allow_nan=False).encode()
             if len(payload) > MAX_WIRE:
@@ -270,10 +269,9 @@ async def calculate(handler, arguments: dict, metadata: dict, name: str, *, acce
             async def feed():
                 process.stdin.write(payload + b'\n')
                 await process.stdin.drain()
-                if name not in NETWORK_TOOLS | EMBEDDING_TOOLS:
+                if name not in network.NETWORK_TOOLS | embeddings.TOOLS:
                     process.stdin.close()
             async def receive():
-                from .network import fetch
                 for count in range(65):
                     line = await process.stdout.readline()
                     if len(line) > MAX_WIRE:
@@ -286,10 +284,9 @@ async def calculate(handler, arguments: dict, metadata: dict, name: str, *, acce
                     access.ownership.require(identifier)
                     try:
                         if 'embedding_request' in reply:
-                            from .embeddings import calculate as embed
-                            result = await asyncio.to_thread(embed, reply['embedding_request'], name)
+                            result = await asyncio.to_thread(embeddings.calculate, reply['embedding_request'], name)
                         else:
-                            result = await asyncio.to_thread(fetch, reply['network_request'], name)
+                            result = await asyncio.to_thread(network.fetch, reply['network_request'], name)
                     except ValueError as exc:
                         result = {'error': str(exc)}
                     except Exception:

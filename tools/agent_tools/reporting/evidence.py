@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 
 from tools.infrastructure.tool_support.artifacts import load_evidence
-from tools.infrastructure.tool_support.evidence_models import EvidenceRecord
+from tools.infrastructure.tool_support.evidence import EvidenceRecord
 
 from .contracts import ReportInput
 
