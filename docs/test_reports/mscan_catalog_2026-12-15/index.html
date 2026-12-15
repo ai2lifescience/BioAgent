@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioAgent × MSCAN | Coverage · 15 Dec 2026</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f3f6f6;color:#172f41;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1296px;margin:auto;padding:36px 28px 50px}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:.2em 0 0;line-height:1.22}p{margin:10px 0;max-width:88ch}a{color:#075e68;text-underline-offset:3px}a:hover{color:#90361a}
+.eyebrow{font-weight:700;color:#12695f;letter-spacing:.09em;text-transform:uppercase;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#d6e0e2;border:1px solid #d6e0e2;border-radius:10px;overflow:hidden;margin:24px 0 14px}
+.stats div{padding:15px 18px;background:white;font-size:14px}.stats b{display:block;font-size:28px;letter-spacing:-.03em}.stats div:first-child{background:#153a49;color:white}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px}h2{font-size:21px;margin:28px 0 6px}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 12px}input,select{border:1px solid #b7c8cc;color:inherit;font:inherit;padding:9px 10px;background:white;border-radius:6px}
+input{min-width:150px;flex:1}output{font-size:14px;font-weight:600;margin-left:auto}
+.wrap{overflow:auto;background:white;border:1px solid #d6e0e2;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:14px;min-width:910px;text-align:left}
+th,td{padding:12px 13px;vertical-align:top;border-bottom:1px solid #e5ebed}thead th{background:#e3eeee;font-size:13px}tbody tr:last-child>*{border:0}tbody tr:hover{background:#f1f8f7}tbody th{width:35%;font-weight:600}small{display:block;color:#486370;font:12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;font-weight:normal;margin-top:3px}.warn{color:#8b400d;font-weight:600}.good{color:#096053;font-weight:600}.note{font-size:14px;color:#476070}
+@media(max-width:780px){main{padding:22px 14px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:12px}select{max-width:100%}output{margin-left:0}.wrap{border:none;background:none;border-radius:0}table,tbody,tr,td,th{display:block;min-width:0}thead{display:none}tbody tr{background:white;padding:10px 12px;border:1px solid #d6e0e2;border-radius:8px;margin-bottom:10px}tbody th{width:auto;padding:3px 0 9px}td{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border:none}td:before{content:attr(data-title);color:#526877;font-weight:400}}
+@media print{main{padding:0}.tools,nav{display:none}thead{display:table-header-group}tbody tr{break-inside:avoid}th,td{padding:5px 6px}table{min-width:0;font-size:10px}small{font-size:9px}.wrap{overflow:visible}}
+</style>
+<main>
+<header><div class="eyebrow">BioAgent × MSCAN &nbsp; / &nbsp; 15 December 2026</div>
+<h1>Which pipelines actually ran?</h1>
+<p>Only four internal demos ran in the original test. This follow-up checked both live catalogs and the saved downloads. It launched no new jobs. Public pipeline execution and native visualization remain unverified.</p></header>
+<div class="stats"><div><b>0 / 23</b>Public pipelines run</div><div><b>4 / 5</b>Internal demos run</div><div><b>28 / 28</b>BioAgent labels displayed</div><div><b>26 / 26</b>Saved demo files verified</div></div>
+<nav aria-label="Report evidence"><a href="../mscan_live_2026-12-15_678ee18d/index.html">Original jobs and screenshots</a><a href="bioagent-catalog.png">BioAgent catalog</a><a href="mscan-catalog.png">MSCAN catalog</a><a href="coverage.csv">All 28 rows as CSV</a></nav>
+<h2>Pipeline coverage</h2>
+<p class="note">“Available” is BioAgent’s configuration badge. “Importer” means MSCAN advertised a matching registration. “Card” describes visibility in Analysis Programs. None of these checks verifies a result view.</p>
+<div class="tools"><input id="q" type="search" aria-label="Search by pipeline name or ID" placeholder="Search by pipeline name or ID"><select id="filter" aria-label="Coverage filter"><option value="all">All pipelines</option><option value="public">Public pipelines</option><option value="internal">Internal demos</option><option value="unrun">Unrun</option><option value="run">Completed demos</option><option value="gap">No visible MSCAN card</option><option value="disabled">Disabled by application</option></select><output aria-live="polite" id="count">28 of 28</output></div>
+<div class="wrap"><table aria-label="Pipeline coverage by application"><thead><tr><th scope="col">Pipeline</th><th scope="col">Scope</th><th scope="col">BioAgent</th><th scope="col">Importer</th><th scope="col">Card</th><th scope="col">Prior execution</th><th scope="col">Prior results</th></tr></thead><tbody><tr data-flags="public unrun"><th scope="row">Bacterial biosynthetic gene clusters<small>bacterial_biosynthetic_gene_clusters</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Bacterial defense system annotation<small>bacterial_defense_system_annotation</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Bacterial secretion system annotation<small>bacterial_secretion_system_annotation</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Bacterial and viral variant analysis<small>bacterial_viral_variant_analysis</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Genomic pathogen identification<small>genomic_pathogen_identification</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Metagenomic de novo assembly<small>metagenomic_de_novo_assembly</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun gap"><th scope="row">Metagenomic growth rate calculation<small>metagenomic_growth_rate_Calculation</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="warn">Hidden</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Metagenomic pathogen identification based alignment<small>metagenomic_pathogen_identification</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Metagenomic pathogen identification based kmer<small>metagenomic_pathogen_identification_kmer</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Metagenomic pathogen identification based marker<small>metagenomic_pathogen_identification_marker</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun gap"><th scope="row">Metagenomic qc UniVec Host<small>metagenomic_qc_UniVec_Host</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="warn">No match</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun gap"><th scope="row">Metagenomic read quality control<small>metagenomic_read_quality_control</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="warn">No match</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">MetaX classification abundance analysis<small>metax_classification_abundance_analysis</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun disabled"><th scope="row">Pathogen variant risk assessment<small>pathogen_variant_risk_assessment</small></th><td>Public</td><td class="warn">Policy disabled</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Pathogen consensus variant risk assessment<small>pathogen_variant_risk_assessment_consensus</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">PHI-base genome annotation<small>phi_annotator_genome</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">PHI-base metagenome read annotation<small>phi_annotator_metagenome</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">ScreenMec biosafety sequence screening<small>risk_screen</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">TCDB genome annotation<small>tcdb_annotator_genome</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">TCDB metagenome read annotation<small>tcdb_annotator_metagenome</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">COVID-19 Traceback<small>traceback_covid19</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Viral genome molecular typing<small>viral_genome_molecular_typing</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="public unrun"><th scope="row">Viral read molecular typing<small>viral_read_molecular_typing</small></th><td>Public</td><td class="">Available</td><td>Yes</td><td class="">Visible</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="internal unrun"><th scope="row">DNA analysis template<small>template_bio</small></th><td>Internal</td><td class="">Available</td><td>No</td><td class="">—</td><td class="">Unrun</td><td>Untested</td></tr>
+<tr data-flags="internal run"><th scope="row">Nextflow pipeline template<small>template_nextflow</small></th><td>Internal</td><td class="">Available</td><td>No</td><td class="">—</td><td class="good">2 demo jobs</td><td>6 files · 0 tabs</td></tr>
+<tr data-flags="internal run"><th scope="row">Shell metadata assignment template<small>template_shell</small></th><td>Internal</td><td class="">Available</td><td>No</td><td class="">—</td><td class="good">2 demo jobs</td><td>8 files · 0 tabs</td></tr>
+<tr data-flags="internal run"><th scope="row">Snakemake pipeline template<small>template_snakemake</small></th><td>Internal</td><td class="">Available</td><td>No</td><td class="">—</td><td class="good">2 demo jobs</td><td>6 files · 0 tabs</td></tr>
+<tr data-flags="internal run"><th scope="row">WDL pipeline template<small>template_wdl</small></th><td>Internal</td><td class="">Available</td><td>No</td><td class="">—</td><td class="good">2 demo jobs</td><td>6 files · 0 tabs</td></tr></tbody></table></div>
+<p id="none" hidden>No pipelines match these filters.</p>
+<h2>Saved results in Review_678ee18d</h2><p>All eight demo jobs had a matching receipt. Every attachment was still downloadable. MSCAN’s result directory returned application error 500 on all eight samples. The original UI check found zero native result tabs.</p>
+<nav aria-label="Retention evidence"><a href="retention.csv">Sample checks</a><a href="file_checks.csv">File hashes</a><a href="summary.json">Observation details</a><a href="../mscan_catalog_2026-12-15.md">Full report</a></nav>
+</main>
+<script>
+const rows=Array.from(document.querySelectorAll('tbody tr')),q=document.querySelector('#q'),filter=document.querySelector('#filter'),count=document.querySelector('#count'),none=document.querySelector('#none'),titles=Array.from(document.querySelectorAll('thead th')).map(x=>x.textContent)
+for(const row of rows) Array.from(row.cells).forEach((cell,i)=>cell.dataset.title=titles[i])
+function applyFilter(){
+ let shown=0
+ const needle=q.value.trim().toLowerCase()
+ for(const row of rows){
+ const keep=(filter.value==='all'||row.dataset.flags.split(' ').includes(filter.value)) && row.cells[0].textContent.toLowerCase().includes(needle)
+ row.hidden=!keep
+ if(keep)shown++
+ }
+ count.textContent=shown+' of '+rows.length
+ none.hidden=shown!==0
+}
+q.addEventListener('input',applyFilter)
+filter.addEventListener('change',applyFilter)
+applyFilter()
+</script></html>

@@ -1,0 +1,202 @@
+{
+  "purpose": "Generic chart transfer and preview using newly generated, non-biological simulated checkout times",
+  "model": "gpt-5.6-sol",
+  "test_started": "2026-12-15T17:11:06+08:00",
+  "test_finished": "2026-12-15T17:17:25+08:00",
+  "timezone": "Asia/Shanghai",
+  "chrome": "155.0.8059.39",
+  "git_heads": {
+    "agent": "f228e462970b0d64d34690448de33daad82f3738",
+    "mscan_frontend": "948df823224a4dd320fba93a94d47ae8265e6bd2",
+    "mscan_backend": "29ec9e9baec962a9ca5823053009063fc8b5e022"
+  },
+  "executed_public_pipelines": 0,
+  "pipeline_jobs": 0,
+  "agent_turns": 4,
+  "same_development_oauth_identity": true,
+  "project": "ChartTest_6fda874f",
+  "sample": "Simulated_6fda874f",
+  "sample_url": "http://localhost:8848/sample/metagenomic?sampleId=86c23a9c4e9036259dbd10809900743a&program=qc",
+  "chat_titles": [
+    "Checkout chart · 6fda874f",
+    "MSCAN chart · 6fda874f"
+  ],
+  "csv_input": {
+    "rows": 480,
+    "min": 22,
+    "median": 47.0,
+    "max": 112,
+    "bytes": 1487,
+    "sha256": "16763d1b00ca5ed1bd1235f303e51d18d3315d9ccae94ab9a0299fb6400863a4"
+  },
+  "agent_plot": {
+    "name": "distribution.png",
+    "sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+    "width": 1120,
+    "height": 630,
+    "bytes": 28194
+  },
+  "explicit_receipt": "8df8adaeafb549649a0b3adafeda5b26",
+  "explicit_delivery_attempts": 1,
+  "initial_downloads": [
+    {
+      "name": "cfe5ce257f154246a0642fb0a5249f07_checkout_6fda874f.csv",
+      "sha256": "16763d1b00ca5ed1bd1235f303e51d18d3315d9ccae94ab9a0299fb6400863a4",
+      "bytes": 1487,
+      "name_matches": true,
+      "matches_receipt": true
+    },
+    {
+      "name": "distribution.png",
+      "sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+      "bytes": 28194,
+      "name_matches": true,
+      "matches_receipt": true
+    }
+  ],
+  "initial_view": {
+    "http": 200,
+    "code": 200,
+    "receipts": 1,
+    "receipt_matches": 1,
+    "native_count": 0,
+    "native_applied": false,
+    "directory_http": 200,
+    "directory_code": 500,
+    "directory_missing_duration": true,
+    "when": "2026-12-15T17:13:14+08:00",
+    "files_match_original_receipt": true,
+    "correct_sample": true,
+    "visible_program_tabs": 0,
+    "duration_error_in_page": true
+  },
+  "returned_csv": {
+    "bytes": 1487,
+    "sha256": "16763d1b00ca5ed1bd1235f303e51d18d3315d9ccae94ab9a0299fb6400863a4",
+    "time": "2026-12-15T17:14:12+08:00"
+  },
+  "return_lookup": "Explicit attachment ID from the transfer receipt, followed by a separate request to plot",
+  "http_and_application_codes_for_import": [
+    200,
+    200
+  ],
+  "new_plot_sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+  "automatic_delivery": {
+    "id": "f3900d9aacc04524a31694f229c7adb6",
+    "state": "delivered",
+    "attempts": 1,
+    "same_sample": true,
+    "no_outputs": false
+  },
+  "receipts_after_fresh_login": [
+    {
+      "id": "f3900d9aacc04524a31694f229c7adb6",
+      "files": [
+        {
+          "name": "distribution.png",
+          "sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+          "bytes": 28194
+        }
+      ],
+      "native_count": 0,
+      "from_sample": "Simulated_6fda874f"
+    },
+    {
+      "id": "8df8adaeafb549649a0b3adafeda5b26",
+      "files": [
+        {
+          "name": "cfe5ce257f154246a0642fb0a5249f07_checkout_6fda874f.csv",
+          "sha256": "16763d1b00ca5ed1bd1235f303e51d18d3315d9ccae94ab9a0299fb6400863a4",
+          "bytes": 1487
+        },
+        {
+          "name": "distribution.png",
+          "sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+          "bytes": 28194
+        }
+      ],
+      "native_count": 0,
+      "from_sample": "Simulated_6fda874f"
+    }
+  ],
+  "download_menu_labels": [
+    "distribution.png",
+    "cfe5ce257f154246a0642fb0a5249f07_checkout_6fda874f.csv",
+    "distribution.png"
+  ],
+  "previews": {
+    "bioagent": {
+      "natural_width": 1120,
+      "natural_height": 630,
+      "display_width": 737,
+      "display_height": 300,
+      "fully_inside_frame": true,
+      "center_clear": true,
+      "sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+      "bytes": 28194
+    },
+    "mscan_live": {
+      "natural_width": 1120,
+      "natural_height": 630,
+      "display_width": 357,
+      "display_height": 268,
+      "fully_inside_frame": true,
+      "center_clear": true,
+      "sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+      "bytes": 28194
+    },
+    "mscan_restored": {
+      "natural_width": 1120,
+      "natural_height": 630,
+      "display_width": 357,
+      "display_height": 268,
+      "fully_inside_frame": true,
+      "center_clear": true,
+      "sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+      "bytes": 28194
+    },
+    "mscan_expanded": {
+      "natural_width": 1120,
+      "natural_height": 630,
+      "display_width": 881,
+      "display_height": 300,
+      "fully_inside_frame": true,
+      "center_clear": true,
+      "sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+      "bytes": 28194
+    }
+  },
+  "reopened_with_mscan_only": true,
+  "new_runs_when_reopened": 0,
+  "reopened_view": {
+    "http": 200,
+    "code": 200,
+    "receipts": 2,
+    "receipt_matches": 1,
+    "native_count": 0,
+    "native_applied": false,
+    "directory_http": 200,
+    "directory_code": 500,
+    "directory_missing_duration": true,
+    "when": "2026-12-15T17:16:01+08:00",
+    "files_match_original_receipt": true,
+    "correct_sample": true,
+    "visible_program_tabs": 0
+  },
+  "open_figure": {
+    "when": "2026-12-15T17:17:13+08:00",
+    "downloaded": true,
+    "filename_matches": true,
+    "extension_png": true,
+    "bytes": 28194,
+    "sha256": "5c86077ed74e74d5ac15f69a21b342ec6088a5f555c748054279004a7fe9ad6b",
+    "matches_original": true,
+    "unaided_new_tab": false
+  },
+  "reopened_bioagent": {
+    "when": "2026-12-15T17:17:25+08:00",
+    "titles_match": true,
+    "successful_turns": 4,
+    "view_session_chart_matches": true
+  }
+}
