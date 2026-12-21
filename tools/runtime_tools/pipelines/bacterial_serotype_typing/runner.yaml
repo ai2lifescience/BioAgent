@@ -1,0 +1,124 @@
+name: serotype-typing
+display_name: Bacterial serotype typing
+description: Perform single-sample serotype analysis with the selected SeqSero2 or ECTyper backend from FASTQ reads or an assembled genome FASTA.
+visibility: public
+use_when:
+- the user wants serotype and O/H antigen results using SeqSero2 or ECTyper
+- the user has single-end or paired-end FASTQ reads, or one assembled genome FASTA
+avoid_when:
+- the user wants MLST sequence types, genome assembly, or phylogenetic tree construction
+- the user wants gene functional annotation or growth-rate estimation
+input_summary: Read 1 with optional read 2, or an assembly FASTA, plus an explicitly selected serotyping tool and sample settings.
+output_summary: One normalized serotype summary and the selected tool's raw results and log.
+limitations: Provide one input mode. Read 2 requires read 1. The original tool tasks prioritize assembly when it is supplied. Tool selection is explicit and is not inferred from sample_id. The image must contain the selected tool and its reference resources.
+examples:
+- Run the selected serotyping tool on this paired-end sample.
+- Analyze this assembled genome with ECTyper and both FASTQ inputs unset.
+engine: wdl
+cromwell_api_version: v1
+cromwell_poll_interval: 5
+cromwell_visibility_timeout: 300
+workflow: workflow.wdl
+inputs_json: inputs.json
+options_json: options.json
+timeout: 86400
+resources:
+  max_cores: 4
+  max_memory_mb: 16384
+fallback_input_slot: assembly
+inputs:
+  read1:
+    label: Read 1 FASTQ
+    wdl_key: SerotypeTyping.fastq_r1
+    required: false
+    accepts:
+    - .fastq
+    - .fq
+    - .fastq.gz
+    - .fq.gz
+    description: Single-end reads or paired-end read 1. Provide reads or assembly as the sample input.
+  read2:
+    label: Read 2 FASTQ
+    wdl_key: SerotypeTyping.fastq_r2
+    required: false
+    accepts:
+    - .fastq
+    - .fq
+    - .fastq.gz
+    - .fq.gz
+    description: Optional paired-end read 2 used with read 1.
+  assembly:
+    label: Assembled genome FASTA
+    wdl_key: SerotypeTyping.assembly
+    required: false
+    accepts:
+    - .fasta
+    - .fa
+    - .fna
+    - .fas
+    description: Uncompressed assembled nucleotide FASTA.
+param_overrides:
+  sample_id:
+    wdl_key: SerotypeTyping.sample_id
+    default: "Ecoli"
+    description: Sample label only; it does not select a serotyping backend.
+  tool:
+    wdl_key: SerotypeTyping.tool
+    default: "seqsero2"
+    choices:
+    - seqsero2
+    - ectyper
+    description: Run exactly the selected backend; the original input JSON defaults to seqsero2.
+  docker_image:
+    wdl_key: SerotypeTyping.docker_image
+    default: "cncb/serotype-typing:v1.1"
+    description: Preserves v1.1 from the original input JSON, which overrides the v1.0 fallback declared in the unchanged WDL.
+  cpu:
+    wdl_key: SerotypeTyping.cpu
+    default: 4
+  memory_gb:
+    wdl_key: SerotypeTyping.memory_gb
+    default: 16
+  disk_gb:
+    wdl_key: SerotypeTyping.disk_gb
+    default: 50
+outputs:
+  serotype_summary_tsv:
+    label: Serotype summary
+    wdl_output: SerotypeTyping.serotype_summary_tsv
+    target: data/output/serotype.summary.tsv
+    kind: table
+    required: true
+    description: Normalized summary containing sample_id, tool, serotype, o_antigen, and h_antigen.
+  seqsero2_result_tsv:
+    label: SeqSero2 raw results
+    wdl_output: SerotypeTyping.seqsero2_result_tsv
+    target: data/output/seqsero2.result.tsv
+    kind: table
+    required: false
+    description: Raw SeqSero2 result table, present when tool is seqsero2.
+  seqsero2_log:
+    label: SeqSero2 log
+    wdl_output: SerotypeTyping.seqsero2_log
+    target: data/output/seqsero2.log
+    kind: text
+    required: false
+    description: SeqSero2 log, present when tool is seqsero2.
+  ectyper_result_tsv:
+    label: ECTyper raw results
+    wdl_output: SerotypeTyping.ectyper_result_tsv
+    target: data/output/ectyper.result.tsv
+    kind: table
+    required: false
+    description: Raw ECTyper result table, present when tool is ectyper.
+  ectyper_log:
+    label: ECTyper log
+    wdl_output: SerotypeTyping.ectyper_log
+    target: data/output/ectyper.log
+    kind: text
+    required: false
+    description: ECTyper log, present when tool is ectyper.
+execution:
+  boundary: container
+  dependency_scope: pipeline
+  engine: wdl

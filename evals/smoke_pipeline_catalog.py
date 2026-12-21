@@ -15,7 +15,9 @@ from tools.infrastructure.pipeline_engine import service
 EXPECTED_PIPELINES = {
     "bacterial_biosynthetic_gene_clusters",
     "bacterial_defense_system_annotation",
+    "bacterial_mlst_typing",
     "bacterial_secretion_system_annotation",
+    "bacterial_serotype_typing",
     "bacterial_viral_variant_analysis",
     "genomic_pathogen_identification",
     "metagenomic_de_novo_assembly",
@@ -25,6 +27,8 @@ EXPECTED_PIPELINES = {
     "metagenomic_pathogen_identification_marker",
     "metagenomic_qc_UniVec_Host",
     "metagenomic_read_quality_control",
+    "metagenomic_strain_phylogenetic_analysis",
+    "metatranscriptome_growth_rate_Calculation",
     "metax_classification_abundance_analysis",
     "pathogen_variant_risk_assessment",
     "pathogen_variant_risk_assessment_consensus",

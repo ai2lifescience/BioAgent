@@ -1,0 +1,98 @@
+name: strain-phlan
+display_name: Metagenomic strain phylogenetic analysis
+description: Build per-clade StrainPhlAn4 phylogenies from multiple samples' consensus markers using the configured MetaPhlAn database.
+visibility: public
+use_when:
+- the user has consensus marker files from multiple MetaPhlAn samples and wants StrainPhlAn phylogenetic analysis
+- the configured MetaPhlAn database is available inside the Cromwell task container
+avoid_when:
+- the user only has raw FASTQ reads and has not generated consensus markers
+- the user wants single-sample taxonomic profiling or growth-rate estimation
+input_summary: A consensus marker file array, optional sample profile file array and reference genome, a task name, and MetaPhlAn database settings.
+output_summary: Available clades TSV and an archive containing all available per-clade tree, mutation, polymorphic, info, and profile files.
+limitations: Marker and profile inputs are arrays of workspace files. Database resources must be visible in the task container. No available clades is a valid outcome and produces no trees. Marker and profile paths must not contain spaces because the original analysis command expands them as a space-separated list.
+examples:
+- Build StrainPhlAn phylogenies from these samples' consensus marker files.
+- Run StrainPhlAn for a selected clade with the configured MetaPhlAn database.
+engine: wdl
+cromwell_api_version: v1
+cromwell_poll_interval: 5
+cromwell_visibility_timeout: 300
+workflow: workflow.wdl
+inputs_json: strain_phlan.input.json
+options_json: options.json
+timeout: 86400
+resources:
+  max_cores: 16
+  max_memory_mb: 65536
+inputs:
+  consensus_markers:
+    label: Consensus marker files
+    wdl_key: StrainPhlAn.consensus_markers
+    required: true
+    multiple: true
+    description: Supply the marker files from the current workspace as a nonempty array.
+  sample_profiles:
+    label: Sample profile files
+    wdl_key: StrainPhlAn.sample_profiles
+    required: false
+    multiple: true
+    description: Optional array of workspace files.
+  reference_genome:
+    label: Optional reference genome FASTA
+    wdl_key: StrainPhlAn.reference_genome
+    required: false
+    accepts:
+    - .fasta
+    - .fa
+    - .fna
+    - .fas
+    description: Optional reference genome passed to the original run_strainphlan.sh script as --ref.
+param_overrides:
+  task_name:
+    wdl_key: StrainPhlAn.task_name
+    default: test20260630
+  clade:
+    wdl_key: StrainPhlAn.clade
+    description: Optional clade to analyze. Leave unset to process all available clades reported by the original workflow.
+  metaphlan_db_dir:
+    wdl_key: StrainPhlAn.metaphlan_db_dir
+    default: /data/zhaomh/program/database/strain_database/metaphlan
+    description: Mounted MetaPhlAn database directory.
+  metaphlan_db_index:
+    wdl_key: StrainPhlAn.metaphlan_db_index
+    default: mpa_vJan25_CHOCOPhlAnSGB_202503
+  threads:
+    wdl_key: StrainPhlAn.threads
+    default: 16
+  phlan_docker_image:
+    wdl_key: StrainPhlAn.phlan_docker_image
+    default: cncb/strain-phlan:v1.0
+  cpu:
+    wdl_key: StrainPhlAn.cpu
+    default: 16
+  memory_gb:
+    wdl_key: StrainPhlAn.memory_gb
+    default: 64
+  disk_gb:
+    wdl_key: StrainPhlAn.disk_gb
+    default: 500
+outputs:
+  print_clades_only_tsv:
+    label: Available clades
+    wdl_output: StrainPhlAn.print_clades_only_tsv
+    target: data/output/print_clades_only.tsv
+    kind: table
+    required: true
+    description: Available clades and participating samples; a header-only table is valid when no clades are found.
+  results_archive:
+    label: StrainPhlAn result archive
+    wdl_output: StrainPhlAn.results_archive
+    target: data/output/strainphlan_results.tar.gz
+    kind: file
+    required: true
+    description: Archive of the clade list and all available files from the five original per-clade output arrays. Also produced when no clades are available.
+execution:
+  boundary: container
+  dependency_scope: pipeline
+  engine: wdl

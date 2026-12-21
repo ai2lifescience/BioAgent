@@ -1,0 +1,110 @@
+name: mlst-typing
+display_name: Bacterial MLST typing
+description: Perform single-sample multilocus sequence typing from FASTQ reads with stringMLST or from an assembled genome FASTA with mlst.
+visibility: public
+use_when:
+- the user wants MLST sequence type and allele results for one bacterial sample
+- the user has single-end or paired-end FASTQ reads, or one assembled genome FASTA
+avoid_when:
+- the user wants serotyping, genome assembly, or a multi-sample phylogenetic tree
+- the user wants gene functional annotation or growth-rate estimation
+input_summary: Either read 1 with optional read 2, or an assembly FASTA. FASTQ mode also requires species and a mounted stringMLST database directory.
+output_summary: Raw MLST results, a normalized summary TSV, and the tool log.
+limitations: Provide exactly one input mode. Read 2 requires read 1. FASTQ mode uses species to select the database. The sample ID is only a label. The workflow performs typing without upstream read QC or assembly.
+examples:
+- Type this paired-end bacterial sample with the configured stringMLST species database.
+- Type this assembled genome FASTA with both FASTQ inputs unset.
+engine: wdl
+cromwell_api_version: v1
+cromwell_poll_interval: 5
+cromwell_visibility_timeout: 300
+workflow: workflow.wdl
+inputs_json: inputs.json
+options_json: options.json
+timeout: 86400
+resources:
+  max_cores: 4
+  max_memory_mb: 8192
+fallback_input_slot: assembly
+inputs:
+  read1:
+    label: Read 1 FASTQ
+    wdl_key: MlstTyping.fastq_r1
+    required: false
+    accepts:
+    - .fastq
+    - .fq
+    - .fastq.gz
+    - .fq.gz
+    description: Single-end reads or paired-end read 1. Use this mode or assembly, and provide species and database_dir for FASTQ mode.
+  read2:
+    label: Read 2 FASTQ
+    wdl_key: MlstTyping.fastq_r2
+    required: false
+    accepts:
+    - .fastq
+    - .fq
+    - .fastq.gz
+    - .fq.gz
+    description: Optional paired-end read 2; fastq_r1 must also be provided.
+  assembly:
+    label: Assembled genome FASTA
+    wdl_key: MlstTyping.assembly
+    required: false
+    accepts:
+    - .fasta
+    - .fa
+    - .fna
+    - .fas
+    description: Assembled nucleotide FASTA for mlst.
+param_overrides:
+  sample_id:
+    wdl_key: MlstTyping.sample_id
+    default: "Ecoli"
+    description: Output label; this value does not determine the FASTQ species database.
+  species:
+    wdl_key: MlstTyping.species
+    default: "Salmonella_enterica"
+    description: Required in FASTQ mode. Selects database_dir/species/db. In assembly mode it is only passed to the summary, not as an mlst scheme constraint.
+  database_dir:
+    wdl_key: MlstTyping.database_dir
+    default: "/data/zhaomh39/program/database/mlst_database/stringMLST"
+    description: Mounted stringMLST database root. FASTQ mode requires species/db_35.txt and species/db_profile.txt under this directory.
+  docker_image:
+    wdl_key: MlstTyping.docker_image
+    default: "cncb/mlst-typing:v1.0"
+  cpu:
+    wdl_key: MlstTyping.cpu
+    default: 4
+  memory_gb:
+    wdl_key: MlstTyping.memory_gb
+    default: 8
+  disk_gb:
+    wdl_key: MlstTyping.disk_gb
+    default: 30
+outputs:
+  mlst_result_tsv:
+    label: Raw MLST results
+    wdl_output: MlstTyping.mlst_result_tsv
+    target: data/output/mlst.raw.tsv
+    kind: table
+    required: true
+    description: Raw output from stringMLST or mlst, depending on the selected input mode.
+  mlst_summary_tsv:
+    label: MLST summary
+    wdl_output: MlstTyping.mlst_summary_tsv
+    target: data/output/mlst.summary.tsv
+    kind: table
+    required: true
+    description: Normalized summary containing sample_id, input_type, species, scheme, sequence_type, and alleles.
+  mlst_log:
+    label: MLST log
+    wdl_output: MlstTyping.mlst_log
+    target: data/output/mlst.log
+    kind: text
+    required: true
+    description: Log produced by the selected MLST task.
+execution:
+  boundary: container
+  dependency_scope: pipeline
+  engine: wdl
