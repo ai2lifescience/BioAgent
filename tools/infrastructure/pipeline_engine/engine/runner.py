@@ -133,6 +133,12 @@ def prepare_pipeline_context(
         or raw_config.get(default_config_key)
         or raw_config.get("input_path")
     )
+    # Only an explicitly declared alternative may stand in for the primary file.
+    if not input_value and (fallback := runner_config.get("fallback_input_slot")):
+        if not isinstance(fallback, str) or fallback not in input_specs:
+            raise ValueError("fallback_input_slot must name a declared input.")
+        default_config_key = input_specs[fallback]["config_key"]
+        input_value = resolved_input_overrides.get(default_config_key)
     if not input_value:
         raise ValueError(
             f"Pipeline {resolved_pipeline_name} requires request input_path or "

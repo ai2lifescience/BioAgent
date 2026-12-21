@@ -208,6 +208,24 @@ class PipelineConfigChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "must stay inside"):
                 load_pipeline_config(self.root)
 
+    def test_alternate_primary_file_keeps_its_own_slot(self) -> None:
+        source = self.root / "fixture.fasta"
+        source.write_text("offline file fixture\n", encoding="utf-8")
+        second = self.root / "second.fastq"
+        second.touch()
+        for name in ("bacterial_mlst_typing", "bacterial_serotype_typing"):
+            with self.subTest(pipeline=name):
+                args = {"pipeline_name": name, "artifact_dir": str(self.root / name)}
+                context = prepare_pipeline_context(
+                    **args, input_overrides={"assembly": str(source)}, stage_input=True,
+                )
+                self.assertEqual(context.original_input_path, source)
+                self.assertEqual(context.input_path.read_bytes(), source.read_bytes())
+                key = context.runner_config["inputs"]["assembly"]["wdl_key"]
+                self.assertEqual(context.resolved_input_overrides, {key: context.input_path})
+                with self.assertRaisesRegex(ValueError, "requires request input_path"):
+                    prepare_pipeline_context(**args, input_overrides={"read2": str(second)})
+
     def test_wdl_native_files_preserved_during_runtime_generation(self) -> None:
         bundle = PROJECT_ROOT / "tools/runtime_tools/pipelines/template_wdl"
         before = {name: (bundle / name).read_bytes() for name in ("inputs.json", "options.json")}
