@@ -1,0 +1,46 @@
+{
+  "FuncReads.sample_id": "SRR3405414",
+
+  "FuncReads.do_qc": true,
+  "FuncReads.do_function": true,
+  "FuncReads.do_arg": true,
+  "FuncReads.do_vf": true,
+  "FuncReads.do_mge_family": true,
+  "FuncReads.do_humann": false,
+  "FuncReads.mge_family_level": "family",
+
+  "FuncReads.db_eggnog": "/data/zhaomh/program/database/funcAssemblyReads/eggnog",
+  "FuncReads.db_mobileog": "/data/zhaomh/program/database/funcflow_database/mobileog",
+  "FuncReads.db_mobileog_dmnd": "/data/zhaomh/program/database/funcflow_database/mobileog/mobileog.dmnd",
+  "FuncReads.db_mobileog_metadata": "/data/zhaomh/program/database/funcflow_database/mobileog/beatrix-1-6/mobileOG-db-beatrix-1.6-All.csv",
+
+  "FuncReads.abricate_arg_datadir": "/data/zhaomh/program/database/funcAssemblyReads/bacarg/abricate",
+  "FuncReads.abricate_arg_metadata": "/data/zhaomh/program/database/funcAssemblyReads/bacarg/abricate/megares_v3/metadata.normalized.tsv",
+  "FuncReads.abricate_vf_datadir": "/data/zhaomh/program/database/funcAssemblyReads/bacvf/abricate",
+  "FuncReads.abricate_vf_metadata": "/data/zhaomh/program/database/funcAssemblyReads/bacvf/abricate/vfdb_core/metadata.normalized.tsv",
+  "FuncReads.abricate_vf_manifest": "/data/zhaomh/program/database/funcAssemblyReads/bacvf/abricate/vfdb_core/database_manifest.json",
+
+  "FuncReads.db_humann": "/data/zhaomh/program/database/funcflow_database/humann",
+  "FuncReads.db_metaphlan": "/data/zhaomh/program/database/funcflow_database/metaphlan",
+
+  "FuncReads.trimmomatic_xmx": "-Xmx8G",
+  "FuncReads.diamond_evalue": "1.0e-5",
+  "FuncReads.diamond_min_identity": 30,
+  "FuncReads.mapper_min_identity": 80,
+
+  "FuncReads.threads": 8,
+  "FuncReads.docker_python": "cncb/funcreads-python:v1",
+  "FuncReads.docker_trimmomatic": "cncb/funcreads-trimmomatic:v1",
+  "FuncReads.docker_eggnog": "cncb/funcreads-eggnog:v1",
+  "FuncReads.docker_align": "cncb/funcreads-align:v1",
+  "FuncReads.docker_humann": "cncb/funcreads-humann:v1",
+  "FuncReads.cpu_qc": 8,
+  "FuncReads.mem_qc_gb": 16,
+  "FuncReads.cpu_function": 8,
+  "FuncReads.mem_function_gb": 64,
+  "FuncReads.cpu_map": 8,
+  "FuncReads.mem_map_gb": 32,
+  "FuncReads.cpu_humann": 16,
+  "FuncReads.mem_humann_gb": 64,
+  "FuncReads.disk_gb": 300
+}
