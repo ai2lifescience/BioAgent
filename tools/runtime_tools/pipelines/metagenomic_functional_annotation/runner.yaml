@@ -1,0 +1,304 @@
+name: funcreads
+display_name: Metagenomic read functional annotation
+description: Analyze one single-end or paired-end metagenomic sample with the configured read QC, functional annotation, resistance, virulence, mobileOG, and optional HUMAnN modules.
+visibility: public
+use_when:
+- the user has metagenomic FASTQ reads and wants functional annotation with the configured read analysis modules
+- the required databases and task images are available to Cromwell
+avoid_when:
+- the user has an assembled genome FASTA and needs the FuncAssembly workflow
+- the user wants de novo assembly, phylogenetic trees, or cross-sample mobile genetic element tracking
+input_summary: Required read 1 FASTQ, optional read 2, sample settings, module switches, and mounted databases.
+output_summary: Configuration YAML, the original collected results archive, and up to eight module-specific annotation tables.
+limitations: Disabled modules produce no corresponding optional tables. HUMAnN uses the original input reads, independently of the QC path used by the other analysis modules. Database and script paths must be readable inside the corresponding task containers.
+examples:
+- Analyze the functional content of this paired-end metagenomic sample.
+- Run the selected FuncReads modules on this single-end FASTQ sample.
+engine: wdl
+cromwell_api_version: v1
+cromwell_poll_interval: 5
+cromwell_visibility_timeout: 300
+workflow: workflow.wdl
+inputs_json: inputs.json
+options_json: options.json
+timeout: 86400
+inputs:
+  read1:
+    label: Read 1 FASTQ
+    wdl_key: FuncReads.fastq_r1
+    required: true
+    accepts:
+    - .fastq
+    - .fq
+    - .fastq.gz
+    - .fq.gz
+    description: Required single-end metagenomic reads or paired-end read 1.
+  read2:
+    label: Read 2 FASTQ
+    wdl_key: FuncReads.fastq_r2
+    required: false
+    accepts:
+    - .fastq
+    - .fq
+    - .fastq.gz
+    - .fq.gz
+    description: Optional paired-end read 2.
+param_overrides:
+  sample_id:
+    wdl_key: FuncReads.sample_id
+    default: "SRR3405414"
+  do_qc:
+    wdl_key: FuncReads.do_qc
+    default: true
+    description: Run Trimmomatic before the Function, Arg, Vf, and MgeFamily modules; otherwise these modules use the original reads.
+  do_function:
+    wdl_key: FuncReads.do_function
+    default: true
+  do_arg:
+    wdl_key: FuncReads.do_arg
+    default: true
+  do_vf:
+    wdl_key: FuncReads.do_vf
+    default: true
+  do_mge_family:
+    wdl_key: FuncReads.do_mge_family
+    default: true
+  do_humann:
+    wdl_key: FuncReads.do_humann
+    default: false
+    description: Disabled by default. When enabled, HUMAnN receives the original reads and requires the configured HUMAnN and MetaPhlAn resources.
+  mge_family_level:
+    wdl_key: FuncReads.mge_family_level
+    default: "family"
+  db_eggnog:
+    wdl_key: FuncReads.db_eggnog
+    default: "/data/zhaomh/program/database/funcAssemblyReads/eggnog"
+    description: Mounted eggNOG database directory.
+  db_mobileog:
+    wdl_key: FuncReads.db_mobileog
+    default: "/data/zhaomh/program/database/funcflow_database/mobileog"
+    description: Mounted mobileOG database directory.
+  db_mobileog_dmnd:
+    wdl_key: FuncReads.db_mobileog_dmnd
+    default: "/data/zhaomh/program/database/funcflow_database/mobileog/mobileog.dmnd"
+    description: Mounted mobileOG DIAMOND database.
+  db_mobileog_metadata:
+    wdl_key: FuncReads.db_mobileog_metadata
+    default: "/data/zhaomh/program/database/funcflow_database/mobileog/beatrix-1-6/mobileOG-db-beatrix-1.6-All.csv"
+    description: Mounted mobileOG metadata CSV.
+  mobileog_field_accession:
+    wdl_key: FuncReads.mobileog_field_accession
+    default: "mobileOG Entry Name"
+  mobileog_field_major:
+    wdl_key: FuncReads.mobileog_field_major
+    default: "Major mobileOG Category"
+  mobileog_field_minor:
+    wdl_key: FuncReads.mobileog_field_minor
+    default: "Minor mobileOG Categories"
+  mobileog_field_function:
+    wdl_key: FuncReads.mobileog_field_function
+    default: "Manual Annotation"
+  abricate_arg_datadir:
+    wdl_key: FuncReads.abricate_arg_datadir
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacarg/abricate"
+    description: Mounted ARG database directory used by the original read mapping module.
+  abricate_arg_metadata:
+    wdl_key: FuncReads.abricate_arg_metadata
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacarg/abricate/megares_v3/metadata.normalized.tsv"
+    description: Mounted ARG metadata TSV.
+  abricate_vf_datadir:
+    wdl_key: FuncReads.abricate_vf_datadir
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacvf/abricate"
+    description: Mounted VF database directory used by the original read mapping module.
+  abricate_vf_metadata:
+    wdl_key: FuncReads.abricate_vf_metadata
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacvf/abricate/vfdb_core/metadata.normalized.tsv"
+    description: Mounted VF metadata TSV.
+  abricate_vf_manifest:
+    wdl_key: FuncReads.abricate_vf_manifest
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacvf/abricate/vfdb_core/database_manifest.json"
+    description: Mounted VF database manifest JSON.
+  db_humann:
+    wdl_key: FuncReads.db_humann
+    default: "/data/zhaomh/program/database/funcflow_database/humann"
+    description: Mounted HUMAnN database resources, required when enabling do_humann.
+  db_metaphlan:
+    wdl_key: FuncReads.db_metaphlan
+    default: "/data/zhaomh/program/database/funcflow_database/metaphlan"
+    description: Mounted MetaPhlAn resources used by the HUMAnN module.
+  trimmomatic_xmx:
+    wdl_key: FuncReads.trimmomatic_xmx
+    default: "-Xmx8G"
+  trimmomatic_options:
+    wdl_key: FuncReads.trimmomatic_options
+    default: "LEADING:3,TRAILING:3,SLIDINGWINDOW:4:15,MINLEN:36"
+  diamond_evalue:
+    wdl_key: FuncReads.diamond_evalue
+    default: "1.0e-5"
+  diamond_min_identity:
+    wdl_key: FuncReads.diamond_min_identity
+    default: 30
+  diamond_min_query_coverage:
+    wdl_key: FuncReads.diamond_min_query_coverage
+    default: 60
+  diamond_options:
+    wdl_key: FuncReads.diamond_options
+    default: "--sensitive"
+  minimap2_options:
+    wdl_key: FuncReads.minimap2_options
+    default: "-x,sr,--secondary=no"
+  mapper_min_identity:
+    wdl_key: FuncReads.mapper_min_identity
+    default: 80
+  mapper_min_coverage:
+    wdl_key: FuncReads.mapper_min_coverage
+    default: "0"
+  mapper_min_mapq:
+    wdl_key: FuncReads.mapper_min_mapq
+    default: 10
+  mapper_min_alignment_length:
+    wdl_key: FuncReads.mapper_min_alignment_length
+    default: 30
+  mapper_min_supporting_reads:
+    wdl_key: FuncReads.mapper_min_supporting_reads
+    default: 2
+  abricate_arg_database_name:
+    wdl_key: FuncReads.abricate_arg_database_name
+    default: "megares_v3"
+  abricate_arg_database_version:
+    wdl_key: FuncReads.abricate_arg_database_version
+    default: "3.0"
+  abricate_vf_database_name:
+    wdl_key: FuncReads.abricate_vf_database_name
+    default: "vfdb_core"
+  abricate_vf_database_version:
+    wdl_key: FuncReads.abricate_vf_database_version
+    default: "core"
+  threads:
+    wdl_key: FuncReads.threads
+    default: 8
+  pipeline_dir:
+    wdl_key: FuncReads.pipeline_dir
+    default: "/opt/funcreads"
+    description: Pipeline code directory inside the task containers.
+  scripts_dir:
+    wdl_key: FuncReads.scripts_dir
+    default: "/app/scripts"
+    description: Helper script directory inside the task containers.
+  docker_python:
+    wdl_key: FuncReads.docker_python
+    default: "cncb/funcreads-python:v1"
+  docker_trimmomatic:
+    wdl_key: FuncReads.docker_trimmomatic
+    default: "cncb/funcreads-trimmomatic:v1"
+  docker_eggnog:
+    wdl_key: FuncReads.docker_eggnog
+    default: "cncb/funcreads-eggnog:v1"
+  docker_align:
+    wdl_key: FuncReads.docker_align
+    default: "cncb/funcreads-align:v1"
+  docker_humann:
+    wdl_key: FuncReads.docker_humann
+    default: "cncb/funcreads-humann:v1"
+  cpu_qc:
+    wdl_key: FuncReads.cpu_qc
+    default: 8
+  mem_qc_gb:
+    wdl_key: FuncReads.mem_qc_gb
+    default: 16
+  cpu_function:
+    wdl_key: FuncReads.cpu_function
+    default: 8
+  mem_function_gb:
+    wdl_key: FuncReads.mem_function_gb
+    default: 64
+  cpu_map:
+    wdl_key: FuncReads.cpu_map
+    default: 8
+  mem_map_gb:
+    wdl_key: FuncReads.mem_map_gb
+    default: 32
+  cpu_humann:
+    wdl_key: FuncReads.cpu_humann
+    default: 16
+  mem_humann_gb:
+    wdl_key: FuncReads.mem_humann_gb
+    default: 64
+  disk_gb:
+    wdl_key: FuncReads.disk_gb
+    default: 300
+outputs:
+  config_yaml:
+    label: Generated analysis configuration
+    wdl_output: FuncReads.config_yaml
+    target: data/output/config.yaml
+    kind: file
+    required: true
+    description: Configuration YAML generated by the original WriteConfig task.
+  results_tar:
+    label: Collected FuncReads results
+    wdl_output: FuncReads.results_tar
+    target: data/output/results.tar.gz
+    kind: file
+    required: true
+    description: Original results archive generated by Collect, including the available module outputs and collected QC information.
+  gene_annotations_tsv:
+    label: Gene functional annotations
+    wdl_output: FuncReads.gene_annotations_tsv
+    target: data/output/gene_annotations.tsv
+    kind: table
+    required: false
+    description: Functional annotation table when do_function is enabled.
+  annotation_terms_tsv:
+    label: Functional annotation terms
+    wdl_output: FuncReads.annotation_terms_tsv
+    target: data/output/annotation_terms.tsv
+    kind: table
+    required: false
+    description: Functional annotation terms when do_function is enabled.
+  arg_hits_tsv:
+    label: Resistance gene hits
+    wdl_output: FuncReads.arg_hits_tsv
+    target: data/output/arg_hits.tsv
+    kind: table
+    required: false
+    description: Resistance gene read mapping results when do_arg is enabled.
+  vf_hits_tsv:
+    label: Virulence factor hits
+    wdl_output: FuncReads.vf_hits_tsv
+    target: data/output/vf_hits.tsv
+    kind: table
+    required: false
+    description: Virulence factor read mapping results when do_vf is enabled.
+  mge_family_tsv:
+    label: Mobile genetic element family abundance
+    wdl_output: FuncReads.mge_family_tsv
+    target: data/output/mge_family_abundance.tsv
+    kind: table
+    required: false
+    description: mobileOG family abundance table when do_mge_family is enabled.
+  humann_genefamilies_tsv:
+    label: HUMAnN gene families
+    wdl_output: FuncReads.humann_genefamilies_tsv
+    target: data/output/humann_genefamilies.tsv
+    kind: table
+    required: false
+    description: HUMAnN gene family table when do_humann is enabled.
+  humann_pathabundance_tsv:
+    label: HUMAnN pathway abundance
+    wdl_output: FuncReads.humann_pathabundance_tsv
+    target: data/output/humann_pathabundance.tsv
+    kind: table
+    required: false
+    description: HUMAnN pathway abundance table when do_humann is enabled.
+  metaphlan_profile_tsv:
+    label: MetaPhlAn profile
+    wdl_output: FuncReads.metaphlan_profile_tsv
+    target: data/output/metaphlan_profile.tsv
+    kind: table
+    required: false
+    description: MetaPhlAn profile from the HUMAnN module when do_humann is enabled.
+execution:
+  boundary: container
+  dependency_scope: pipeline
+  engine: wdl

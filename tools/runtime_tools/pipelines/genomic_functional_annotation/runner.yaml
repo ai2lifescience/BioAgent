@@ -1,0 +1,315 @@
+name: funcassembly
+display_name: Genome functional annotation
+description: Annotate an assembled genome with Bakta, eggNOG-mapper, ABRicate, and the configured mobile genetic element tools.
+visibility: public
+use_when:
+- the user has an assembled genome FASTA and wants gene, function, resistance, virulence, or mobile genetic element annotation
+- the configured databases and task images are available to Cromwell
+avoid_when:
+- the user has raw reads that still require quality control or assembly
+- the user wants cross-sample mobile genetic element tracking or phylogenetic tree construction
+input_summary: One assembled genome FASTA, sample settings, module switches, and mounted database resources.
+output_summary: Up to four main annotation TSV tables and an optional Bakta SVG plot.
+limitations: Functional annotation requires both do_annotation and do_function. Outputs may be absent when their module is disabled; the SVG can also be absent after successful annotation. Database and script paths must be readable inside the corresponding task containers.
+examples:
+- Annotate this assembled genome and return the configured functional analysis tables.
+- Run the selected annotation modules on this genome FASTA.
+engine: wdl
+cromwell_api_version: v1
+cromwell_poll_interval: 5
+cromwell_visibility_timeout: 300
+workflow: workflow.wdl
+inputs_json: inputs.json
+options_json: options.json
+timeout: 86400
+inputs:
+  genome_fasta:
+    label: Assembled genome FASTA
+    wdl_key: FuncAssembly.genome_fasta
+    required: true
+    accepts:
+    - .fasta
+    - .fa
+    - .fna
+    - .fas
+    description: Assembled nucleotide FASTA; the original example uses an uncompressed .fna file.
+param_overrides:
+  sample_id:
+    wdl_key: FuncAssembly.sample_id
+    default: "example"
+  do_annotation:
+    wdl_key: FuncAssembly.do_annotation
+    default: true
+  do_function:
+    wdl_key: FuncAssembly.do_function
+    default: true
+    description: Runs only when do_annotation is also true.
+  do_arg:
+    wdl_key: FuncAssembly.do_arg
+    default: true
+  do_vf:
+    wdl_key: FuncAssembly.do_vf
+    default: true
+  do_mge_identify:
+    wdl_key: FuncAssembly.do_mge_identify
+    default: true
+  db_bakta:
+    wdl_key: FuncAssembly.db_bakta
+    default: "/data/zhaomh/program/database/funcflow_database/bakta/db"
+    description: Mounted Bakta database directory.
+  db_eggnog:
+    wdl_key: FuncAssembly.db_eggnog
+    default: "/data/zhaomh/program/database/funcAssemblyReads/eggnog"
+    description: Mounted eggNOG-mapper database directory.
+  db_genomad:
+    wdl_key: FuncAssembly.db_genomad
+    default: "/data/zhaomh/program/database/funcflow_database/genomad/genomad_db"
+    description: Mounted geNomad database directory.
+  db_checkv:
+    wdl_key: FuncAssembly.db_checkv
+    default: "/data/zhaomh/program/database/funcflow_database/checkv/checkv-db-v1.5"
+    description: Mounted CheckV database directory.
+  abricate_arg_datadir:
+    wdl_key: FuncAssembly.abricate_arg_datadir
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacarg/abricate"
+    description: Mounted ABRicate resistance database root.
+  abricate_arg_metadata:
+    wdl_key: FuncAssembly.abricate_arg_metadata
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacarg/abricate/megares_v3/metadata.normalized.tsv"
+    description: Mounted resistance database metadata TSV.
+  abricate_arg_manifest:
+    wdl_key: FuncAssembly.abricate_arg_manifest
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacarg/abricate/megares_v3/database_manifest.json"
+    description: Mounted resistance database manifest JSON.
+  abricate_vf_datadir:
+    wdl_key: FuncAssembly.abricate_vf_datadir
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacvf/abricate"
+    description: Mounted ABRicate virulence database root.
+  abricate_vf_metadata:
+    wdl_key: FuncAssembly.abricate_vf_metadata
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacvf/abricate/vfdb_core/metadata.normalized.tsv"
+    description: Mounted virulence database metadata TSV.
+  abricate_vf_manifest:
+    wdl_key: FuncAssembly.abricate_vf_manifest
+    default: "/data/zhaomh/program/database/funcAssemblyReads/bacvf/abricate/vfdb_core/database_manifest.json"
+    description: Mounted virulence database manifest JSON.
+  bakta_complete:
+    wdl_key: FuncAssembly.bakta_complete
+    default: false
+  bakta_gram:
+    wdl_key: FuncAssembly.bakta_gram
+    default: ""
+  bakta_genus:
+    wdl_key: FuncAssembly.bakta_genus
+    default: ""
+  bakta_species:
+    wdl_key: FuncAssembly.bakta_species
+    default: ""
+  bakta_min_contig_length:
+    wdl_key: FuncAssembly.bakta_min_contig_length
+    default: 1
+  bakta_skip_amr:
+    wdl_key: FuncAssembly.bakta_skip_amr
+    default: false
+  eggnog_search_mode:
+    wdl_key: FuncAssembly.eggnog_search_mode
+    default: "diamond"
+  abricate_min_identity:
+    wdl_key: FuncAssembly.abricate_min_identity
+    default: 80
+  abricate_min_coverage:
+    wdl_key: FuncAssembly.abricate_min_coverage
+    default: 60
+  abricate_arg_database_name:
+    wdl_key: FuncAssembly.abricate_arg_database_name
+    default: "megares_v3"
+  abricate_arg_database_version:
+    wdl_key: FuncAssembly.abricate_arg_database_version
+    default: "3.0"
+  abricate_vf_database_name:
+    wdl_key: FuncAssembly.abricate_vf_database_name
+    default: "vfdb_core"
+  abricate_vf_database_version:
+    wdl_key: FuncAssembly.abricate_vf_database_version
+    default: "core"
+  genomad_enabled:
+    wdl_key: FuncAssembly.genomad_enabled
+    default: true
+  genomad_preset:
+    wdl_key: FuncAssembly.genomad_preset
+    default: "default"
+  genomad_enable_score_calibration:
+    wdl_key: FuncAssembly.genomad_enable_score_calibration
+    default: false
+  genomad_splits:
+    wdl_key: FuncAssembly.genomad_splits
+    default: 1
+  isescan_enabled:
+    wdl_key: FuncAssembly.isescan_enabled
+    default: true
+  isescan_remove_short_is:
+    wdl_key: FuncAssembly.isescan_remove_short_is
+    default: false
+  integronfinder_enabled:
+    wdl_key: FuncAssembly.integronfinder_enabled
+    default: true
+  integronfinder_local_max:
+    wdl_key: FuncAssembly.integronfinder_local_max
+    default: true
+  integronfinder_func_annot:
+    wdl_key: FuncAssembly.integronfinder_func_annot
+    default: true
+  integronfinder_calin_threshold:
+    wdl_key: FuncAssembly.integronfinder_calin_threshold
+    default: 2
+  checkv_enabled:
+    wdl_key: FuncAssembly.checkv_enabled
+    default: true
+  colocalization_distance_bp:
+    wdl_key: FuncAssembly.colocalization_distance_bp
+    default: 500
+  mash_kmer_size:
+    wdl_key: FuncAssembly.mash_kmer_size
+    default: 21
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  mash_sketch_size:
+    wdl_key: FuncAssembly.mash_sketch_size
+    default: 2000
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  max_mash_distance:
+    wdl_key: FuncAssembly.max_mash_distance
+    default: 0.05
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  min_length_ratio:
+    wdl_key: FuncAssembly.min_length_ratio
+    default: 0.8
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  minimap2_preset:
+    wdl_key: FuncAssembly.minimap2_preset
+    default: "asm10"
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  mge_min_identity:
+    wdl_key: FuncAssembly.mge_min_identity
+    default: 0.95
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  mge_min_coverage:
+    wdl_key: FuncAssembly.mge_min_coverage
+    default: 0.8
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  min_flank_length:
+    wdl_key: FuncAssembly.min_flank_length
+    default: 500
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  min_informative_flanks:
+    wdl_key: FuncAssembly.min_informative_flanks
+    default: 2
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  shared_context_min_similarity:
+    wdl_key: FuncAssembly.shared_context_min_similarity
+    default: 0.8
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  transfer_context_max_similarity:
+    wdl_key: FuncAssembly.transfer_context_max_similarity
+    default: 0.3
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  flank_size:
+    wdl_key: FuncAssembly.flank_size
+    default: 5000
+    description: Retained source configuration; cross-sample tracking is disabled in this workflow.
+  threads:
+    wdl_key: FuncAssembly.threads
+    default: 8
+  pipeline_dir:
+    wdl_key: FuncAssembly.pipeline_dir
+    default: "/opt/funcassembly"
+    description: Pipeline code directory inside the task containers.
+  scripts_dir:
+    wdl_key: FuncAssembly.scripts_dir
+    default: "/app/scripts"
+    description: Helper script directory inside the task containers.
+  docker_python:
+    wdl_key: FuncAssembly.docker_python
+    default: "cncb/funcassembly-python:v1"
+  docker_bakta:
+    wdl_key: FuncAssembly.docker_bakta
+    default: "cncb/funcassembly-bakta:v1"
+  docker_eggnog:
+    wdl_key: FuncAssembly.docker_eggnog
+    default: "cncb/funcassembly-eggnog:v1"
+  docker_abricate:
+    wdl_key: FuncAssembly.docker_abricate
+    default: "cncb/funcassembly-abricate:v1"
+  docker_mge:
+    wdl_key: FuncAssembly.docker_mge
+    default: "cncb/funcassembly-mge:v1"
+  docker_align:
+    wdl_key: FuncAssembly.docker_align
+    default: "cncb/funcassembly-align:v1"
+    description: Retained source setting; the current workflow does not call the MgeTracking task.
+  cpu_annotation:
+    wdl_key: FuncAssembly.cpu_annotation
+    default: 8
+  mem_annotation_gb:
+    wdl_key: FuncAssembly.mem_annotation_gb
+    default: 64
+  cpu_function:
+    wdl_key: FuncAssembly.cpu_function
+    default: 8
+  mem_function_gb:
+    wdl_key: FuncAssembly.mem_function_gb
+    default: 64
+  cpu_abricate:
+    wdl_key: FuncAssembly.cpu_abricate
+    default: 8
+  mem_abricate_gb:
+    wdl_key: FuncAssembly.mem_abricate_gb
+    default: 16
+  cpu_mge:
+    wdl_key: FuncAssembly.cpu_mge
+    default: 8
+  mem_mge_gb:
+    wdl_key: FuncAssembly.mem_mge_gb
+    default: 64
+  disk_gb:
+    wdl_key: FuncAssembly.disk_gb
+    default: 200
+outputs:
+  vf_hits_tsv:
+    label: Virulence factor hits
+    wdl_output: FuncAssembly.vf_hits_tsv
+    target: data/output/vf_hits.tsv
+    kind: table
+    required: false
+    description: ABRicate VFDB-core hits when do_vf is enabled.
+  arg_hits_tsv:
+    label: Resistance gene hits
+    wdl_output: FuncAssembly.arg_hits_tsv
+    target: data/output/arg_hits.tsv
+    kind: table
+    required: false
+    description: ABRicate MEGARes hits when do_arg is enabled.
+  gene_annotations_tsv:
+    label: Gene functional annotations
+    wdl_output: FuncAssembly.gene_annotations_tsv
+    target: data/output/gene_annotations.tsv
+    kind: table
+    required: false
+    description: Functional annotations when both do_annotation and do_function are enabled.
+  mge_calls_tsv:
+    label: Mobile genetic element calls
+    wdl_output: FuncAssembly.mge_calls_tsv
+    target: data/output/all_mge_calls.tsv
+    kind: table
+    required: false
+    description: Mobile genetic element calls when do_mge_identify is enabled.
+  annotation_svg:
+    label: Bakta annotation plot
+    wdl_output: FuncAssembly.annotation_svg
+    target: data/output/annotation.svg
+    kind: file
+    required: false
+    description: Optional Bakta SVG plot; some successfully annotated inputs do not produce it.
+execution:
+  boundary: container
+  dependency_scope: pipeline
+  engine: wdl
