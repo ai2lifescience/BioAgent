@@ -1,0 +1,516 @@
+{
+  "agent": [
+    {
+      "name": "agent_home_sessions",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/agent/agent_home_sessions.png",
+      "info": {
+        "url": "http://127.0.0.1:8000/",
+        "title": "Pipeline2Agent · Bioinformatics workspace",
+        "text_len": 7331,
+        "text_snippet": "bioagent\nSign out\nPipeline2Agent\nBioinformatics workspace\nNew chat\nCONVERSATIONS\n93 saved\nE2E · Bidirectional Interop Check\nRunning\nDec 25, 06:52 PM · 0 messages\nE2E · metagenomic_de_novo_assembly\nRunning\nDec 25, 06:50 PM · 3 messages\nE2E · bacterial_secretion_system_annotation (retry 2)\nDec 25, 06:50 PM · 17 messages\nE2E · metagenomic_strain_phylogenetic_analysis\nDec 25, 06:49 PM · 4 messages\nE2E · metagenomic_functional_annotation\nDec 25, 06:48 PM · 11 messages\nE2E · metatranscriptome_growth_r",
+        "canvas_count": 0,
+        "svg_count": 112,
+        "table_count": 0,
+        "error_banners": [],
+        "has_download_btn": false,
+        "has_assistant_btn": false,
+        "has_sql_error": false
+      }
+    },
+    {
+      "name": "agent_session_genomic_detection",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/agent/agent_session_genomic_detection.png",
+      "info": {
+        "url": "http://127.0.0.1:8000/",
+        "title": "Pipeline2Agent · Bioinformatics workspace",
+        "text_len": 9261,
+        "text_snippet": "bioagent\nSign out\nPipeline2Agent\nBioinformatics workspace\nNew chat\nCONVERSATIONS\n93 saved\nE2E · Bidirectional Interop Check\nRunning\nDec 25, 06:52 PM · 0 messages\nE2E · metagenomic_de_novo_assembly\nRunning\nDec 25, 06:50 PM · 3 messages\nE2E · bacterial_secretion_system_annotation (retry 2)\nDec 25, 06:50 PM · 17 messages\nE2E · metagenomic_strain_phylogenetic_analysis\nDec 25, 06:49 PM · 4 messages\nE2E · metagenomic_functional_annotation\nDec 25, 06:48 PM · 11 messages\nE2E · metatranscriptome_growth_r",
+        "canvas_count": 0,
+        "svg_count": 119,
+        "table_count": 0,
+        "error_banners": [],
+        "has_download_btn": false,
+        "has_assistant_btn": false,
+        "has_sql_error": false
+      }
+    }
+  ],
+  "mscan": [
+    {
+      "name": "mscan_home",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_home.png",
+      "info": {
+        "url": "http://127.0.0.1:8848/",
+        "title": "Home - CNCB",
+        "text_len": 1457,
+        "text_snippet": "Home\nAnalysis programs\nlogin\nMscan\nA One-Stop Platform for Microbiome Scan\nStart analysis\nLearn more\nIntroduction\n\nMscan is a one-stop platform for pathogen analysis across metagenomic, genomic, and synthetic sequences, offering tools for taxonomic identification, de novo assembly, strain-level detection, replication rate estimation, molecular typing, functional and genetic element profiling, source tracking, and risk assessment.\n\nAnalysis\n\nUpload metagenomic or metatranscriptomic samples to exe",
+        "canvas_count": 0,
+        "svg_count": 17,
+        "table_count": 0,
+        "error_banners": [],
+        "has_download_btn": false,
+        "has_assistant_btn": false,
+        "has_sql_error": false
+      }
+    },
+    {
+      "name": "mscan_metax",
+      "pipeline": "metax_classification_abundance_analysis",
+      "route": "/sample/metagenomic?sampleId=61e0e3fab2bb38f1abc24d8bee55370e&program=metax",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_metax.png",
+      "download_menu_text": [
+        "results.zip\nprofile.txt"
+      ],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/metagenomic?sampleId=61e0e3fab2bb38f1abc24d8bee55370e&program=metax",
+        "title": "Metagenomic - CNCB",
+        "text_len": 2783,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nMetagenomic\nSamples\n36\nBridge_53cd97e5\nReview_678ee18d\nChartTest_6fda874f\nPipeline_E2E_20261225\ne2e_meta_qc_univec\ne2e_meta_marker\ne2e_meta_growth_rate\ne2e_meta_func_annot\ne2e_metax_abundance\ne2e_meta_kmer\ne2e_meta_read_qc\ne2e_tcdb_metagenome\ne2e_meta_pathogen_id\ne2e_viral_read_typing\ne2e_phi_metagenome\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\n",
+        "canvas_count": 0,
+        "svg_count": 71,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_strain_meta",
+      "pipeline": "metagenomic_pathogen_identification_marker",
+      "route": "/sample/metagenomic?sampleId=221f1042061830a79ea8f37f664a014d&program=strain_meta",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_strain_meta.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/metagenomic?sampleId=221f1042061830a79ea8f37f664a014d&program=strain_meta",
+        "title": "Metagenomic - CNCB",
+        "text_len": 1758,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nMetagenomic\nSamples\n36\nBridge_53cd97e5\nReview_678ee18d\nChartTest_6fda874f\nPipeline_E2E_20261225\ne2e_meta_qc_univec\ne2e_meta_marker\ne2e_meta_growth_rate\ne2e_meta_func_annot\ne2e_metax_abundance\ne2e_meta_kmer\ne2e_meta_read_qc\ne2e_tcdb_metagenome\ne2e_meta_pathogen_id\ne2e_viral_read_typing\ne2e_phi_metagenome\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\n",
+        "canvas_count": 0,
+        "svg_count": 72,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_growth",
+      "pipeline": "metagenomic_growth_rate_Calculation",
+      "route": "/sample/metagenomic?sampleId=48ea670588ca38b19457cf1cc8be94d2&program=growth",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_growth.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/metagenomic?sampleId=48ea670588ca38b19457cf1cc8be94d2&program=growth",
+        "title": "Metagenomic - CNCB",
+        "text_len": 1623,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nMetagenomic\nSamples\n36\nBridge_53cd97e5\nReview_678ee18d\nChartTest_6fda874f\nPipeline_E2E_20261225\ne2e_meta_qc_univec\ne2e_meta_marker\ne2e_meta_growth_rate\ne2e_meta_func_annot\ne2e_metax_abundance\ne2e_meta_kmer\ne2e_meta_read_qc\ne2e_tcdb_metagenome\ne2e_meta_pathogen_id\ne2e_viral_read_typing\ne2e_phi_metagenome\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\n",
+        "canvas_count": 0,
+        "svg_count": 71,
+        "table_count": 0,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_meta_funcflow",
+      "pipeline": "metagenomic_functional_annotation",
+      "route": "/sample/metagenomic?sampleId=550be9a0a03d3e9eb4e2ca4141486376&program=funcflow",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_meta_funcflow.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/metagenomic?sampleId=550be9a0a03d3e9eb4e2ca4141486376&program=funcflow",
+        "title": "Metagenomic - CNCB",
+        "text_len": 1664,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nMetagenomic\nSamples\n36\nBridge_53cd97e5\nReview_678ee18d\nChartTest_6fda874f\nPipeline_E2E_20261225\ne2e_meta_qc_univec\ne2e_meta_marker\ne2e_meta_growth_rate\ne2e_meta_func_annot\ne2e_metax_abundance\ne2e_meta_kmer\ne2e_meta_read_qc\ne2e_tcdb_metagenome\ne2e_meta_pathogen_id\ne2e_viral_read_typing\ne2e_phi_metagenome\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\n",
+        "canvas_count": 0,
+        "svg_count": 74,
+        "table_count": 0,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_bacdef",
+      "pipeline": "bacterial_defense_system_annotation",
+      "route": "/sample/genomic?sampleId=a0bd4a433e303efda22d53ebde40b5de&program=bacdef",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_bacdef.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=a0bd4a433e303efda22d53ebde40b5de&program=bacdef",
+        "title": "Genomic - CNCB",
+        "text_len": 3698,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_bac_defense\n\nDown",
+        "canvas_count": 0,
+        "svg_count": 74,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_bacsec",
+      "pipeline": "bacterial_secretion_system_annotation",
+      "route": "/sample/genomic?sampleId=b6eebfa31b373a5db430f260e8c8a6b6&program=bacsec",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_bacsec.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=b6eebfa31b373a5db430f260e8c8a6b6&program=bacsec",
+        "title": "Genomic - CNCB",
+        "text_len": 4340,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_bac_secretion\n\nDo",
+        "canvas_count": 0,
+        "svg_count": 84,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_bacbgc",
+      "pipeline": "bacterial_biosynthetic_gene_clusters",
+      "route": "/sample/genomic?sampleId=4cbb5a9da26c37c4a1aa20696a667370&program=bacbgc",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_bacbgc.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=4cbb5a9da26c37c4a1aa20696a667370&program=bacbgc",
+        "title": "Genomic - CNCB",
+        "text_len": 6572,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_bac_bgc\n\nDownload",
+        "canvas_count": 0,
+        "svg_count": 71,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_snp",
+      "pipeline": "bacterial_viral_variant_analysis",
+      "route": "/sample/genomic?sampleId=9fba2a69434833f3abfd8d73b14df845&program=snp",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_snp.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=9fba2a69434833f3abfd8d73b14df845&program=snp",
+        "title": "Genomic - CNCB",
+        "text_len": 1631,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_bac_vir_variant\n\n",
+        "canvas_count": 0,
+        "svg_count": 69,
+        "table_count": 0,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_risk_consensus",
+      "pipeline": "pathogen_variant_risk_assessment_consensus",
+      "route": "/sample/genomic?sampleId=2b00abcb65b23fbab63d40faede9df3a&program=risk",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_risk_consensus.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=2b00abcb65b23fbab63d40faede9df3a&program=risk",
+        "title": "Genomic - CNCB",
+        "text_len": 4210,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_variant_risk_cons",
+        "canvas_count": 1,
+        "svg_count": 76,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_phi_genome",
+      "pipeline": "phi_annotator_genome",
+      "route": "/sample/genomic?sampleId=8bade055994339af8e9e127692406e2d&program=phi",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_phi_genome.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=8bade055994339af8e9e127692406e2d&program=phi",
+        "title": "Genomic - CNCB",
+        "text_len": 1571,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_phi_genome\n\nDownl",
+        "canvas_count": 0,
+        "svg_count": 73,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_phi_metagenome",
+      "pipeline": "phi_annotator_metagenome",
+      "route": "/sample/metagenomic?sampleId=fca32534d2293d15b10abbc5deba3ac0&program=phi",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_phi_metagenome.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/metagenomic?sampleId=fca32534d2293d15b10abbc5deba3ac0&program=phi",
+        "title": "Metagenomic - CNCB",
+        "text_len": 1832,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nMetagenomic\nSamples\n36\nBridge_53cd97e5\nReview_678ee18d\nChartTest_6fda874f\nPipeline_E2E_20261225\ne2e_meta_qc_univec\ne2e_meta_marker\ne2e_meta_growth_rate\ne2e_meta_func_annot\ne2e_metax_abundance\ne2e_meta_kmer\ne2e_meta_read_qc\ne2e_tcdb_metagenome\ne2e_meta_pathogen_id\ne2e_viral_read_typing\ne2e_phi_metagenome\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\n",
+        "canvas_count": 0,
+        "svg_count": 80,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_tcdb_genome",
+      "pipeline": "tcdb_annotator_genome",
+      "route": "/sample/genomic?sampleId=e7d96dc8deee3a0ba171887bf0934040&program=tcdb",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_tcdb_genome.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=e7d96dc8deee3a0ba171887bf0934040&program=tcdb",
+        "title": "Genomic - CNCB",
+        "text_len": 2074,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_tcdb_genome\n\nDown",
+        "canvas_count": 0,
+        "svg_count": 75,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_tcdb_metagenome",
+      "pipeline": "tcdb_annotator_metagenome",
+      "route": "/sample/metagenomic?sampleId=bb64622aeb913e7c89161d15e5100612&program=tcdb",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_tcdb_metagenome.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/metagenomic?sampleId=bb64622aeb913e7c89161d15e5100612&program=tcdb",
+        "title": "Metagenomic - CNCB",
+        "text_len": 2111,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nMetagenomic\nSamples\n36\nBridge_53cd97e5\nReview_678ee18d\nChartTest_6fda874f\nPipeline_E2E_20261225\ne2e_meta_qc_univec\ne2e_meta_marker\ne2e_meta_growth_rate\ne2e_meta_func_annot\ne2e_metax_abundance\ne2e_meta_kmer\ne2e_meta_read_qc\ne2e_tcdb_metagenome\ne2e_meta_pathogen_id\ne2e_viral_read_typing\ne2e_phi_metagenome\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\n",
+        "canvas_count": 0,
+        "svg_count": 82,
+        "table_count": 3,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_risk_screen",
+      "pipeline": "risk_screen",
+      "route": "/sample/synthetic?sampleId=6d4b03c2293f3316a05fbbb655c96c2f&program=screenmec",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_risk_screen.png",
+      "download_menu_text": [
+        "results.zip\nscreenmec.tsv"
+      ],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/synthetic?sampleId=6d4b03c2293f3316a05fbbb655c96c2f&program=screenmec",
+        "title": "Synthetic - CNCB",
+        "text_len": 1302,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nSynthetic\nSamples\n1\nPipeline_E2E_20261225\ne2e_risk_screen\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_risk_screen\n\nDownload files\n### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncA",
+        "canvas_count": 0,
+        "svg_count": 56,
+        "table_count": 0,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_mlst_generic",
+      "pipeline": "bacterial_mlst_typing",
+      "route": "/sample/genomic?sampleId=3582e48b06343626a37e44361783e188",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_mlst_generic.png",
+      "download_menu_text": [
+        "results.zip\nmlst.raw.tsv\nmlst.summary.tsv\nmlst.log"
+      ],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=3582e48b06343626a37e44361783e188",
+        "title": "Genomic - CNCB",
+        "text_len": 1484,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_bac_mlst\n\nDownloa",
+        "canvas_count": 0,
+        "svg_count": 77,
+        "table_count": 0,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_serotype_generic",
+      "pipeline": "bacterial_serotype_typing",
+      "route": "/sample/genomic?sampleId=3abb3f8b723033b58d7974d92984c39b",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_serotype_generic.png",
+      "download_menu_text": [
+        "results.zip\nserotype.summary.tsv\nectyper.result.tsv\nectyper.log"
+      ],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=3abb3f8b723033b58d7974d92984c39b",
+        "title": "Genomic - CNCB",
+        "text_len": 1488,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_bac_serotype\n\nDow",
+        "canvas_count": 0,
+        "svg_count": 78,
+        "table_count": 0,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_viral_genome_typing",
+      "pipeline": "viral_genome_molecular_typing",
+      "route": "/sample/genomic?sampleId=ef075667bc5b34e5badbdd592c43c72f&program=molecular",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_viral_genome_typing.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=ef075667bc5b34e5badbdd592c43c72f&program=molecular",
+        "title": "Genomic - CNCB",
+        "text_len": 1495,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n11\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_pathogen_id\ne2e_bac_secretion\ne2e_tcdb_genome\ne2e_viral_genome_typing\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\nSynthetic\nAll programs\n\nSelected sample: e2e_viral_genome_typi",
+        "canvas_count": 0,
+        "svg_count": 79,
+        "table_count": 0,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_meta_detection",
+      "pipeline": "metagenomic_pathogen_identification",
+      "route": "/sample/metagenomic?sampleId=d3cee02a080e3e49818caa4e87cb79c7&program=detection",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_meta_detection.png",
+      "download_menu_text": [],
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/metagenomic?sampleId=d3cee02a080e3e49818caa4e87cb79c7&program=detection",
+        "title": "Metagenomic - CNCB",
+        "text_len": 1554,
+        "text_snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nMetagenomic\nSamples\n36\nBridge_53cd97e5\nReview_678ee18d\nChartTest_6fda874f\nPipeline_E2E_20261225\ne2e_meta_qc_univec\ne2e_meta_marker\ne2e_meta_growth_rate\ne2e_meta_func_annot\ne2e_metax_abundance\ne2e_meta_kmer\ne2e_meta_read_qc\ne2e_tcdb_metagenome\ne2e_meta_pathogen_id\ne2e_viral_read_typing\ne2e_phi_metagenome\nAnalysis Results\nMetagenomic\nIsolate\nGenomic\n",
+        "canvas_count": 0,
+        "svg_count": 86,
+        "table_count": 0,
+        "error_banners": [
+          "### Error querying database. Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess) ### The error may involve defaultParameterMap ### The error occurred while setting parameters ### SQL: SELECT id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag FROM func_assembly_result WHERE func_assembly_result.create_by = 'bioagent-fixed' AND func_assembly_result.del_flag = 0 AND del_flag='0' AND (sample_id IN (?)) ### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list' ; bad SQL grammar []"
+        ],
+        "has_download_btn": true,
+        "has_assistant_btn": false,
+        "has_sql_error": true
+      }
+    },
+    {
+      "name": "mscan_genomic_detection",
+      "pipeline": "genomic_pathogen_identification",
+      "route": "/sample/genomic?sampleId=aca3e95237cc37f4abd5e2bf0710292a&program=detection",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_genomic_detection.png",
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=aca3e95237cc37f4abd5e2bf0710292a&program=detection",
+        "text_len": 2392,
+        "canvas_count": 0,
+        "svg_count": 70,
+        "table_count": 4,
+        "has_download_btn": true,
+        "has_sql_error": true,
+        "snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n12\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_genomic_func_annot\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_path"
+      }
+    },
+    {
+      "name": "mscan_meta_assembly",
+      "pipeline": "metagenomic_de_novo_assembly",
+      "route": "/sample/metagenomic?sampleId=4eb9332efac5372788676e8bb7a75432&program=assembly",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_meta_assembly.png",
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/metagenomic?sampleId=4eb9332efac5372788676e8bb7a75432&program=assembly",
+        "text_len": 1626,
+        "canvas_count": 0,
+        "svg_count": 73,
+        "table_count": 0,
+        "has_download_btn": true,
+        "has_sql_error": true,
+        "snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nMetagenomic\nSamples\n37\nBridge_53cd97e5\nReview_678ee18d\nChartTest_6fda874f\nPipeline_E2E_20261225\ne2e_meta_qc_univec\ne2e_meta_marker\ne2e_meta_growth_rate\ne2e_meta_assembly\ne2e_meta_func_annot\ne2e_metax_"
+      }
+    },
+    {
+      "name": "mscan_genomic_funcflow",
+      "pipeline": "genomic_functional_annotation",
+      "route": "/sample/genomic?sampleId=6e339709e2173a0fb3da8fb6792d6aa4&program=funcflow",
+      "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_genomic_funcflow.png",
+      "info": {
+        "url": "http://127.0.0.1:8848/sample/genomic?sampleId=6e339709e2173a0fb3da8fb6792d6aa4&program=funcflow",
+        "text_len": 1621,
+        "canvas_count": 0,
+        "svg_count": 70,
+        "table_count": 0,
+        "has_download_btn": true,
+        "has_sql_error": true,
+        "snippet": "Home\nAnalysis programs\nUpload\nWorkspace\nAnalysis Results\nDatabase\nbioagent\nMscan —— A One-Stop Platform for Microbiome Scanning\nHome\nAnalysis Results\nGenomic\nSamples\n12\nPipeline_E2E_20261225\ne2e_variant_risk_consensus\ne2e_bac_mlst\ne2e_bac_serotype\ne2e_bac_bgc\ne2e_genomic_func_annot\ne2e_phi_genome\ne2e_bac_vir_variant\ne2e_bac_defense\ne2e_genomic_path"
+      }
+    }
+  ],
+  "embedded_assistant": {
+    "ok": true,
+    "file": "docs/test_reports/pipeline_mscan_e2e_2026-12-25/screenshots/mscan/mscan_embedded_assistant.png",
+    "iframe_text_snippet": "New chat\nSample: 61e0e3fab2bb38f1abc24d8bee55370e\nProject: c1e9ff6d2ab1397dae2413e2f301de69\nSample: e2e_metax_abundance\nTab: metax\nPage: Metagenomic - CNCB\nURL: http://127.0.0.1:8848/sample/metagenomic?sampleId=61e0e3fab2bb38f1abc24d8bee55370e&program=metax\nYou\n\nWhat sample and analysis program am I currently viewing on MSCAN? Briefly summarize the visible results.\n\nView activity · 2 updates\n\nYou’re viewing sample `e2e_metax_abundance` with the Metax program.\n\nSix species-level viral taxa are reported.\nTop abundance: Chaphamavirus galliform3 (38.08%), followed by Aveparvovirus galliform1 (22.93%).\nEach taxon has 1–2 reads, with presence likelihood shown as 1.0.\nA database error about a missing run_seconds column is also visible.\nReady\nLogs\nMessage assistant\nModel\nNemotron (Free)\nGPT-OSS (Low-cost)\nDeepSeek V4 Flash (Standard)\nGPT-5.6 Luna (Low-cost)\nGPT-5.6 Sol (Premium)\nGemini 3.8 Flash (Standard)\nQwen 3.8 Max (Premium)\nAttach\nSend ↑",
+    "mentions_sample": true
+  },
+  "console_errors": []
+}

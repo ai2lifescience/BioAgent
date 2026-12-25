@@ -1,0 +1,9 @@
+
+=== ATTEMPT 1 ===
+Session: dfa09e80-312c-4e4e-a32c-9a04377aa008
+[  28.3s] APPROVING 17f7771020e946eda1326338b0e28446 tool=pipeline_shell
+[  28.4s] APPROVE_RESP 202: {"run_id": "c632f8a6f7484b8ebb3812a71861bd03", "session_id": "dfa09e80-312c-4e4e-a32c-9a04377aa008", "status": "running", "model_key": "gpt-5.6-sol", "max_turns": 20, "created_at": "2026-12-25T10:00:17.097013+00:00", "updated_at": "2026-12-25T10:00:45.521938+00:00", "error": null, "cancel_requested"
+
+[FOLLOWUP] Complete the missing MSCAN transfer step(s) for the succeeded pipeline job and wait for final `website_transfer_status`:
+Call `website_result_sync` for the completed pipeline job to MSCAN with destination `{"project": "Pipeline_E2E_20261225", "sample": "e2e_variant_risk_consensus", "data_type": "genomic"}` and `create_missing=true`.
+Call `website_push` to push the pipeline result bundle (`results.zip`) to MSCAN with destination `{"project": "Pipeline_E2E_20261225", "sample": "e2e_variant_risk_consensus", "data_type": "genomic"}` and `create_missing=true`.
