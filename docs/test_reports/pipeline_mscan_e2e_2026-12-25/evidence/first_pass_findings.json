@@ -1,0 +1,800 @@
+{
+  "genomic_pathogen_identification": {
+    "pipeline": "genomic_pathogen_identification",
+    "sample_name": "e2e_genomic_pathogen_id",
+    "data_type": "genomic",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [
+      "tools/runtime_tools/pipelines/genomic_pathogen_identification/data/input/mash_identify_demo_sars_cov2.fasta"
+    ],
+    "session_id": "fc9ea2bb-341b-45a4-a8a3-79c6df757fd3",
+    "run_ids": [
+      "2eb0a3690eef43edba8cbd4fd73ee27f"
+    ],
+    "agent_status": "succeeded",
+    "duration_sec": 105.1,
+    "answer": "Verified final statuses:\n\n- Pipeline job_id: `7d56b5123e13438bad2fbe4098af9650`\n- Cromwell remote_id: `9a3e82c6-c4b9-43b2-b4b5-e35a1eacc9ff`\n- Pipeline status: `succeeded`\n- Result sync `b0399269b0264af8b4f911b086d0e4c3`: `succeeded`; native state `imported`\n- File push `e11bc669ad584adabb24ddda742c0b70`: `succeeded`; `file_delivery: delivered`\n- Push delivered `results.zip` plus all seven pipeline artifacts. Its generic import succeeded with seven artifacts; native import reported `unsupported` due to duplicate output roles.",
+    "pipeline_jobs": [],
+    "bridge_commands": [
+      {
+        "id": "b0399269b0264af8b4f911b086d0e4c3",
+        "site": "mscan",
+        "owner": "bioagent-fixed",
+        "subject": "bioagent-fixed",
+        "session_id": "fc9ea2bb-341b-45a4-a8a3-79c6df757fd3",
+        "operation": "result_sync",
+        "payload": {
+          "cromwell_task_id": "9a3e82c6-c4b9-43b2-b4b5-e35a1eacc9ff",
+          "pipeline_name": "genomic_pathogen_identification",
+          "result_sync_protocol_version": 1,
+          "pipeline_contract_version": 1,
+          "execution_engine": "cromwell",
+          "destination": {
+            "project": "Pipeline_E2E_20261225",
+            "sample": "e2e_genomic_pathogen_id",
+            "data_type": "genomic"
+          },
+          "create_missing": true
+        },
+        "state": "succeeded",
+        "lease": "yCwy69F8p3t-KIk1mJoCxmvwx2vu8e3J81GKjohSJtA",
+        "expires": 1798191412.5320528,
+        "result": {
+          "program": "detection",
+          "state": "imported",
+          "target": {
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "sample_name": "e2e_genomic_pathogen_id",
+            "project_name": "Pipeline_E2E_20261225",
+            "data_type": "genomic"
+          },
+          "pipeline_name": "genomic_pathogen_identification",
+          "cromwell_task_id": "9a3e82c6-c4b9-43b2-b4b5-e35a1eacc9ff"
+        },
+        "created": 1798191290.952119,
+        "attempts": 1
+      },
+      {
+        "id": "e11bc669ad584adabb24ddda742c0b70",
+        "site": "mscan",
+        "owner": "bioagent-fixed",
+        "subject": "bioagent-fixed",
+        "session_id": "fc9ea2bb-341b-45a4-a8a3-79c6df757fd3",
+        "operation": "push",
+        "payload": {
+          "destination": {
+            "project": "Pipeline_E2E_20261225",
+            "sample": "e2e_genomic_pathogen_id",
+            "data_type": "genomic"
+          },
+          "create_missing": true,
+          "files": [
+            {
+              "path": "pipeline-bundles/7d56b5123e13438bad2fbe4098af9650/results.zip",
+              "workspace_path": "pipeline-bundles/7d56b5123e13438bad2fbe4098af9650/results.zip",
+              "name": "results.zip",
+              "content_type": "application/zip",
+              "virtual": true,
+              "kind": "pipeline_bundle"
+            },
+            {
+              "name": "summary.tsv",
+              "path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/0/summary.tsv",
+              "workspace_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/0/summary.tsv",
+              "size": 356,
+              "remote": true,
+              "artifact_id": "7d56b5123e13438bad2fbe4098af9650:0",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.summary_tsv",
+                "output_name": "summary_tsv",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "kind": "pipeline_output"
+            },
+            {
+              "name": "per_contig_call.tsv",
+              "path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/1/per_contig_call.tsv",
+              "workspace_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/1/per_contig_call.tsv",
+              "size": 478,
+              "remote": true,
+              "artifact_id": "7d56b5123e13438bad2fbe4098af9650:1",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.per_contig_call_tsv",
+                "output_name": "per_contig_call_tsv",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "kind": "pipeline_output"
+            },
+            {
+              "name": "annotated_hits.tsv",
+              "path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/2/annotated_hits.tsv",
+              "workspace_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/2/annotated_hits.tsv",
+              "size": 714115,
+              "remote": true,
+              "artifact_id": "7d56b5123e13438bad2fbe4098af9650:2",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.annotated_hits_tsv",
+                "output_name": "annotated_hits_tsv",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "kind": "pipeline_output"
+            },
+            {
+              "name": "0-mash_dist",
+              "path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/3/0-mash_dist",
+              "workspace_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/3/0-mash_dist",
+              "size": 633027,
+              "remote": true,
+              "artifact_id": "7d56b5123e13438bad2fbe4098af9650:3",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.mash_dist_tsv",
+                "output_name": "mash_dist_tsv[0]",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "kind": "pipeline_output"
+            },
+            {
+              "name": "1-mash_dist",
+              "path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/4/1-mash_dist",
+              "workspace_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/4/1-mash_dist",
+              "size": 55302,
+              "remote": true,
+              "artifact_id": "7d56b5123e13438bad2fbe4098af9650:4",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.mash_dist_tsv",
+                "output_name": "mash_dist_tsv[1]",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "kind": "pipeline_output"
+            },
+            {
+              "name": "2-mash_dist",
+              "path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/5/2-mash_dist",
+              "workspace_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/5/2-mash_dist",
+              "size": 17080,
+              "remote": true,
+              "artifact_id": "7d56b5123e13438bad2fbe4098af9650:5",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.mash_dist_tsv",
+                "output_name": "mash_dist_tsv[2]",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "kind": "pipeline_output"
+            },
+            {
+              "name": "3-mash_dist",
+              "path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/6/3-mash_dist",
+              "workspace_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/6/3-mash_dist",
+              "size": 24196824,
+              "remote": true,
+              "artifact_id": "7d56b5123e13438bad2fbe4098af9650:6",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.mash_dist_tsv",
+                "output_name": "mash_dist_tsv[3]",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "kind": "pipeline_output"
+            }
+          ]
+        },
+        "state": "succeeded",
+        "lease": "pLtzD3jqtHapDxCADGjHLFUjpXZZ4GsWPB_LYw-qyZE",
+        "expires": 1798191412.566164,
+        "result": {
+          "file_delivery": "delivered",
+          "native_qc_applied": false,
+          "files": [
+            {
+              "name": "results.zip",
+              "id": "24252fe53bf8c42d39e64e8b837dcf10f3d72dd353c56931bd4b6764edba6302",
+              "source_path": "pipeline-bundles/7d56b5123e13438bad2fbe4098af9650/results.zip",
+              "size": 2884397,
+              "sha256": "25a90882818c0a2f10a63e51c5b10e2a347e622b0a07135f1a180025d3171876",
+              "content": {
+                "preview_available": false,
+                "kind": "file"
+              }
+            },
+            {
+              "size": 356,
+              "sha256": "fd508a55b23a7ebebbcc326f63a78e7af22637aed5543cf36e416f612a736516",
+              "name": "summary.tsv",
+              "id": "64f41f38357997a85c73802f886d0ceee9c184a58c344d65a95137b188a20b1a",
+              "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/0/summary.tsv",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.summary_tsv",
+                "output_name": "summary_tsv",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "content": {
+                "kind": "table",
+                "preview_available": true,
+                "preview_only": true,
+                "delimiter": "tab",
+                "columns": [
+                  "sample",
+                  "primary_category",
+                  "primary_lca_rank",
+                  "primary_lca_name",
+                  "family",
+                  "genus",
+                  "species",
+                  "strain",
+                  "taxonomy",
+                  "best_supported_taxon",
+                  "virus_subtype",
+                  "segments_detected",
+                  "num_contigs_supporting"
+                ],
+                "preview_rows": [
+                  [
+                    "mash_identify_demo_sars_cov2",
+                    "virus",
+                    "species",
+                    "Betacoronavirus pandemicum",
+                    "Coronaviridae",
+                    "Betacoronavirus",
+                    "Betacoronavirus pandemicum",
+                    "",
+                    "",
+                    "Severe acute respiratory syndrome coronavirus 2",
+                    "",
+                    "MP",
+                    "1"
+                  ]
+                ]
+              }
+            },
+            {
+              "size": 478,
+              "sha256": "3c249dc361d345f9cc6f96d927369205450c7527c56ceaf747873aee1c2b78e8",
+              "name": "per_contig_call.tsv",
+              "id": "63fa2e8284e334df7c13274d6f02735a22546ea5ba319ab8c659b3f8e35de23b",
+              "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/1/per_contig_call.tsv",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.per_contig_call_tsv",
+                "output_name": "per_contig_call_tsv",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "content": {
+                "kind": "table",
+                "preview_available": true,
+                "preview_only": true,
+                "delimiter": "tab",
+                "columns": [
+                  "query",
+                  "best_category",
+                  "lca_rank",
+                  "lca_name",
+                  "lca_taxid",
+                  "family",
+                  "genus",
+                  "species",
+                  "strain",
+                  "taxonomy",
+                  "best_supported_rank",
+                  "best_supported_name",
+                  "best_supported_taxid",
+                  "best_hit",
+                  "best_distance",
+                  "best_pvalue",
+                  "shared_hashes",
+                  "shared_frac",
+                  "subtype",
+                  "segment",
+                  "support_hits",
+                  "score"
+                ],
+                "preview_rows": [
+                  [
+                    "NC_045512.2",
+                    "virus",
+                    "species",
+                    "Betacoronavirus pandemicum",
+                    "3418604",
+                    "Coronaviridae",
+                    "Betacoronavirus",
+                    "Betacoronavirus pandemicum",
+                    "",
+                    "",
+                    "taxonomy",
+                    "Severe acute respiratory syndrome coronavirus 2",
+                    "2697049",
+                    "NC_045512.2",
+                    "0",
+                    "0",
+                    "5000/5000",
+                    "1",
+                    "",
+                    "MP",
+                    "1545",
+                    "7.17019e+06"
+                  ]
+                ]
+              }
+            },
+            {
+              "size": 714115,
+              "sha256": "fb2323bafa78aa7f559f08ba63495ab274009860fc38b9a1714f55c941346f49",
+              "name": "annotated_hits.tsv",
+              "id": "c2bce896b5517240d602e18b0c4fc92b9233d7baad5b85f089ee60f26b088f75",
+              "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/2/annotated_hits.tsv",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.annotated_hits_tsv",
+                "output_name": "annotated_hits_tsv",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "content": {
+                "kind": "table",
+                "preview_available": true,
+                "preview_only": true,
+                "delimiter": "tab",
+                "columns": [
+                  "category",
+                  "query",
+                  "reference",
+                  "distance",
+                  "pvalue",
+                  "shared_hashes",
+                  "shared_frac",
+                  "description",
+                  "lineage"
+                ],
+                "preview_rows": [
+                  [
+                    "virus",
+                    "NC_045512.2",
+                    "NC_045512.2",
+                    "0",
+                    "0",
+                    "5000/5000",
+                    "1",
+                    "Severe acute respiratory syndrome coronavirus 2 isolate Wuhan-Hu-1, complete genome",
+                    "realm:Riboviria(2559587);kingdom:Orthornavirae(2732396);phylum:Pisuviricota(2732408);class:Pisoniviricetes(2732506);order:Nidovirales(76804);family:Coronaviridae(11118);genus:Betacoronavirus(694002);species:Betacoronavirus pandemicum(3418604);taxonomy:Seve…"
+                  ],
+                  [
+                    "virus",
+                    "NC_045512.2",
+                    "OZ204570.1",
+                    "4.3796e-05",
+                    "0",
+                    "4993/5000",
+                    "0.9986",
+                    "Severe acute respiratory syndrome-related coronavirus genome assembly, chromosome: 1",
+                    "realm:Riboviria(2559587);kingdom:Orthornavirae(2732396);phylum:Pisuviricota(2732408);class:Pisoniviricetes(2732506);order:Nidovirales(76804);family:Coronaviridae(11118);genus:Betacoronavirus(694002);species:Betacoronavirus pandemicum(3418604);taxonomy:Seve…"
+                  ],
+                  [
+                    "virus",
+                    "NC_045512.2",
+                    "OU471411.1",
+                    "0.000289498",
+                    "0",
+                    "4954/5000",
+                    "0.9908",
+                    "Severe acute respiratory syndrome coronavirus 2 genome assembly, chromosome: 1",
+                    "realm:Riboviria(2559587);kingdom:Orthornavirae(2732396);phylum:Pisuviricota(2732408);class:Pisoniviricetes(2732506);order:Nidovirales(76804);family:Coronaviridae(11118);genus:Betacoronavirus(694002);species:Betacoronavirus pandemicum(3418604);taxonomy:Seve…"
+                  ]
+                ]
+              }
+            },
+            {
+              "size": 633027,
+              "sha256": "7fc904f9cc579e83e2600ad13a06ecafe4ee6b9787a85caae551649d4e1329c5",
+              "name": "0-mash_dist",
+              "id": "710ce7adc9cbed0ce30bbb5e50e5ac6986ab51cdb20ad1e6cd3ef8358e1607d2",
+              "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/3/0-mash_dist",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.mash_dist_tsv",
+                "output_name": "mash_dist_tsv[0]",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "content": {
+                "kind": "text",
+                "preview_only": true,
+                "preview_available": true,
+                "preview": "GCF_900476375\tNC_045512.2\t1\t1\t0/5000\nGCF_000024325\tNC_045512.2\t1\t1\t0/5000\nGCF_019704135\tNC_045512.2\t1\t1\t0/5000\nGCF_030813365\tNC_045512.2\t1\t1\t0/5000\nGCF_000242595\tNC_045512.2\t1\t1\t0/5000\nGCF_000169155\tNC_045512.2\t1\t1\t0/5000\nGCF_900102435\tNC_045512.2\t1\t1\t0/5000\nGCF_000746025\tNC_045512.2\t1\t1\t0/5000\nGCF_003668575\tNC_045512.2\t1\t1\t0/5000\nGCF_003350505\tNC_045512.2\t1\t1\t0/5000\nGCF_001049895\tNC_045512.2\t1\t1\t0/5000\nGCF_002207765\tNC_045512.2\t1\t1\t0/5000\nGCF_000020485\tNC_045512.2\t1\t1\t0/5000\nGCF_900086705\tNC_045512.2\t1\t1\t0/5000\nGCF_005938195\tNC_045512.2\t1\t1\t0/5000\nGCF_001278055\tNC_045512.2\t1\t1\t0/5000\nGCF_014384795\tNC_045512.2\t1\t1\t0/5000\nGCF_000384135\tNC_045512.2\t1\t1\t0/5000\nGCF_000376385\tNC_045512.2\t1\t1\t0/5000\nGCF_000384115\tNC_045512.2\t1\t1\t0/5000\nGCF_014646935\tNC_045512.2\t1\t1\t0/5000\nGCF_003594885\tNC_045512.2\t1\t1\t0/5000\nGCF_003634695\tNC_045512.2\t1\t1\t0/5000\nGCF_004216915\tNC_045512.2\t1\t1\t0/5000\nGCF_011250645\tNC_045512.2\t1\t1\t0/5000\nGCF_011250635\tNC_045512.2\t1\t1\t0/5000\nGCF_003751635\tNC_045512.2\t1\t1\t0/5000\nGCF_023525255\tNC_045512.2…"
+              }
+            },
+            {
+              "size": 55302,
+              "sha256": "504798e35552050a6028aa4792841a6797c5aa0a560b77f56bc0a1fc294a99fc",
+              "name": "1-mash_dist",
+              "id": "585a7ef039c33b2ec98cff318c6c4e8732fd03f4a9af5d78435f4bcb6432abf7",
+              "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/4/1-mash_dist",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.mash_dist_tsv",
+                "output_name": "mash_dist_tsv[1]",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "content": {
+                "kind": "text",
+                "preview_only": true,
+                "preview_available": true,
+                "preview": "GCA_010093815.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002117355.1\tNC_045512.2\t1\t1\t0/5000\nGCA_046056185.1\tNC_045512.2\t1\t1\t0/5000\nGCA_043229245.1\tNC_045512.2\t1\t1\t0/5000\nGCA_043229185.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002572885.1\tNC_045512.2\t1\t1\t0/5000\nGCA_018296065.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001014755.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001660665.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002110485.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001883825.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002573585.1\tNC_045512.2\t1\t1\t0/5000\nGCA_017310585.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001713695.1\tNC_045512.2\t1\t1\t0/5000\nGCA_000150705.2\tNC_045512.2\t1\t1\t0/5000\nGCA_001008285.1\tNC_045512.2\t1\t1\t0/5000\nGCA_003019875.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002940785.1\tNC_045512.2\t1\t1\t0/5000\nGCA_000827205.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001566745.1\tNC_045512.2\t1\t1\t0/5000\nGCA_000697335.1\tNC_045512.2\t1\t1\t0/5000\nGCA_025603075.1\tNC_045512.2\t1\t1\t0/5000\nGCA_006508115.1\tNC_045512.2\t1\t1\t0/5000\nGCA_006503535.1\tNC_045512.2\t1\t1\t0/5000\nGCA_022414665.1\tNC_045512.2\t1\t1\t0/5000\nGCA_022829195.1\tNC_045512.2\t1\t1\t0/5000\nGCA_010093…"
+              }
+            },
+            {
+              "size": 17080,
+              "sha256": "ba3197d5df15b96531ab2e98d423d98fd704c3c012018818f03b112db2c88ab8",
+              "name": "2-mash_dist",
+              "id": "e06c15cf66b29ff07953a7264ba30b5b8251341c3ddf6304b04cef39dc1fba11",
+              "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/5/2-mash_dist",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.mash_dist_tsv",
+                "output_name": "mash_dist_tsv[2]",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "content": {
+                "kind": "text",
+                "preview_only": true,
+                "preview_available": true,
+                "preview": "GCA_000826245.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000313135.1\tNC_045512.2\t1\t1\t0/10000\nGCA_002025285.2\tNC_045512.2\t1\t1\t0/10000\nGCA_000826265.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826405.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826305.1\tNC_045512.2\t1\t1\t0/10000\nGCA_002105255.2\tNC_045512.2\t1\t1\t0/10000\nGCA_000826425.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826465.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826505.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826345.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826445.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826385.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826365.1\tNC_045512.2\t1\t1\t0/10000\nGCA_902749335.1\tNC_045512.2\t1\t1\t0/10000\nGCA_020283525.1\tNC_045512.2\t1\t1\t0/10000\nGCA_902706625.1\tNC_045512.2\t1\t1\t0/10000\nGCA_024678965.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000944355.1\tNC_045512.2\t1\t1\t0/10000\nGCA_037903475.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000402015.1\tNC_045512.2\t1\t1\t0/10000\nGCA_050947105.1\tNC_045512.2\t1\t1\t0/10000\nGCA_031761385.1\tNC_045512.2\t1\t1\t0/10000\nGCA_022814895.1\tNC_045512.2\t1\t1\t0/10000\nGCA_004194705.1\tNC_045512.2\t1\t1\t0/10000\nGCA_900576815.1\tNC_04551…"
+              }
+            },
+            {
+              "size": 24196824,
+              "sha256": "d23f609021654f9e12350747cd7ea2b8931582ef307e09abd867005748b73fa7",
+              "name": "3-mash_dist",
+              "id": "691c8cb84daa137f42a65355a9b7d1fcf41dab26360f9113fd76ca20b5954a0f",
+              "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/6/3-mash_dist",
+              "pipeline_result": {
+                "job_id": "7d56b5123e13438bad2fbe4098af9650",
+                "pipeline_name": "genomic_pathogen_identification",
+                "output_key": "MashIdentify.mash_dist_tsv",
+                "output_name": "mash_dist_tsv[3]",
+                "output_kind": "table",
+                "completed_at": "2026-12-25T09:34:33.907833+00:00"
+              },
+              "content": {
+                "kind": "text",
+                "preview_only": true,
+                "preview_available": true,
+                "preview": "KC750088.1\tNC_045512.2\t1\t1\t0/5000\nKC750096.1\tNC_045512.2\t1\t1\t0/5000\nKR067677.1\tNC_045512.2\t1\t1\t0/5000\nKR067692.1\tNC_045512.2\t1\t1\t0/5000\nKR067698.1\tNC_045512.2\t1\t1\t0/5000\nKR067674.1\tNC_045512.2\t1\t1\t0/5000\nKR067679.1\tNC_045512.2\t1\t1\t0/5000\nKR067680.1\tNC_045512.2\t1\t1\t0/5000\nKR067683.1\tNC_045512.2\t1\t1\t0/5000\nKR067684.1\tNC_045512.2\t1\t1\t0/5000\nKR067689.1\tNC_045512.2\t1\t1\t0/5000\nKR067696.1\tNC_045512.2\t1\t1\t0/5000\nKR067700.1\tNC_045512.2\t1\t1\t0/5000\nKR067685.1\tNC_045512.2\t1\t1\t0/5000\nKR067701.1\tNC_045512.2\t1\t1\t0/5000\nKR067673.1\tNC_045512.2\t1\t1\t0/5000\nKR067690.1\tNC_045512.2\t1\t1\t0/5000\nKR067697.1\tNC_045512.2\t1\t1\t0/5000\nKR067686.1\tNC_045512.2\t1\t1\t0/5000\nKR067688.1\tNC_045512.2\t1\t1\t0/5000\nKR067691.1\tNC_045512.2\t1\t1\t0/5000\nKR067678.1\tNC_045512.2\t1\t1\t0/5000\nKR067693.1\tNC_045512.2\t1\t1\t0/5000\nKR067699.1\tNC_045512.2\t1\t1\t0/5000\nJX861637.1\tNC_045512.2\t1\t1\t0/5000\nKM819469.1\tNC_045512.2\t1\t1\t0/5000\nHG003324.1\tNC_045512.2\t1\t1\t0/5000\nHG003325.1\tNC_045512.2\t1\t1\t0/5000\nHG003338.1\tNC_045512.2\t1\t1\t0/5000\nHG003339.1\tNC_045512.2\t1\t1\t0/5000\nHG00…"
+              }
+            }
+          ],
+          "native_imports": [
+            {
+              "job_id": "7d56b5123e13438bad2fbe4098af9650",
+              "files_delivered": true,
+              "generic_import": {
+                "access": "Search or pull the attached sample files; native records are a separate outcome.",
+                "state": "imported",
+                "artifact_count": 7
+              },
+              "pipeline": "genomic_pathogen_identification",
+              "state": "unsupported",
+              "message": "Duplicate output roles; select one complete job."
+            }
+          ],
+          "qc": {},
+          "receipt_id": "e11bc669ad584adabb24ddda742c0b70",
+          "target": {
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "sample_name": "e2e_genomic_pathogen_id",
+            "project_name": "Pipeline_E2E_20261225",
+            "data_type": "genomic"
+          },
+          "source_registration": {
+            "status": "results_only",
+            "message": "Files attached as results. Provide source_slots to register multiple sequence files as sample inputs."
+          }
+        },
+        "created": 1798191291.0383642,
+        "attempts": 1
+      }
+    ]
+  },
+  "metagenomic_pathogen_identification": {
+    "pipeline": "metagenomic_pathogen_identification",
+    "sample_name": "e2e_meta_pathogen_id",
+    "data_type": "meta",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "3628c224-7f27-4c72-8d0e-23fca036da76",
+    "run_ids": [
+      "660bf207a5554e328fa567df5927bbef",
+      "660bf207a5554e328fa567df5927bbef"
+    ],
+    "agent_status": "failed",
+    "duration_sec": 41.8,
+    "answer": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "error": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "metagenomic_read_quality_control": {
+    "pipeline": "metagenomic_read_quality_control",
+    "sample_name": "e2e_meta_read_qc",
+    "data_type": "meta",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "39122353-e8d7-446c-be28-a9dfad9b9856",
+    "run_ids": [
+      "baa0ce280d4f49a7ba3609ca52dec089",
+      "baa0ce280d4f49a7ba3609ca52dec089"
+    ],
+    "agent_status": "failed",
+    "duration_sec": 44.3,
+    "answer": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "error": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "viral_genome_molecular_typing": {
+    "pipeline": "viral_genome_molecular_typing",
+    "sample_name": "e2e_viral_genome_typing",
+    "data_type": "genomic",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "916fd729-2e00-4f29-a84f-d362c85a3d2c",
+    "run_ids": [
+      "5f7ed404e06e454e84f2c38f407ab0be",
+      "5f7ed404e06e454e84f2c38f407ab0be"
+    ],
+    "agent_status": "failed",
+    "duration_sec": 46.6,
+    "answer": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "error": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "pathogen_variant_risk_assessment_consensus": {
+    "pipeline": "pathogen_variant_risk_assessment_consensus",
+    "sample_name": "e2e_variant_risk_consensus",
+    "data_type": "genomic",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "ef866ad9-f52b-418c-87d5-2728da122969",
+    "run_ids": [
+      "d04fe2e11ab2496dbf70059efcc5a5e4",
+      "d04fe2e11ab2496dbf70059efcc5a5e4",
+      "762efb72eeec4cbe97eea33a381fc3c8"
+    ],
+    "agent_status": "succeeded",
+    "duration_sec": 56.1,
+    "answer": "Pipeline submission was blocked before Cromwell accepted it.\n\n- Pipeline job_id: `9db7a20e0aa94b96a1f74e75044de010`\n- Cromwell remote_id: `not assigned`\n- Pipeline status: `planned`\n- Error: `Remote job limit reached (2 per account, 16 server-wide).`\n- Output files: none\n- MSCAN transfers: not initiated because the pipeline did not succeed\n\n--- Follow-up Transfer ---\nCannot complete the MSCAN transfers: no succeeded matching pipeline job exists in this session.\n\n- Existing job: `9db7a20e0aa94b96a1f74e75044de010`\n- Status: `planned`\n- Cromwell remote_id: unavailable\n- `results.zip`: unavailable\n- MSCAN transfer commands: not submitted because both require a succeeded job/result bundle",
+    "error": null,
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "bacterial_viral_variant_analysis": {
+    "pipeline": "bacterial_viral_variant_analysis",
+    "sample_name": "e2e_bac_vir_variant",
+    "data_type": "genomic",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "1b866350-d39d-4c3b-91c0-7a6c115d5d50",
+    "run_ids": [
+      "816664d8c3af47e8ac8359e1219095ea",
+      "816664d8c3af47e8ac8359e1219095ea"
+    ],
+    "agent_status": "failed",
+    "duration_sec": 43.8,
+    "answer": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "error": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "traceback_covid19": {
+    "pipeline": "traceback_covid19",
+    "sample_name": "e2e_traceback_covid19",
+    "data_type": "genomic",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "db21a636-1322-44d4-ac14-b10196e0d3e4",
+    "run_ids": [
+      "02e2e75299394ecdade844d899062e23",
+      "02e2e75299394ecdade844d899062e23",
+      "107007bfc34e4741876965f0a48362be"
+    ],
+    "agent_status": "succeeded",
+    "duration_sec": 52.5,
+    "answer": "Pipeline submission was blocked before Cromwell accepted it:\n\n- Pipeline job_id: `03bd90a9d0a94c12ac2a45fbea9c6da6`\n- Cromwell remote_id: `not assigned`\n- Pipeline status: `planned` (not submitted)\n- Error: `Remote job limit reached (2 per account, 16 server-wide).`\n- Output files: none\n- MSCAN transfers: not started because the pipeline did not succeed; no command IDs or statuses.\n\n--- Follow-up Transfer ---\nCannot complete the transfers: no succeeded `traceback_covid19` job exists in this session.\n\n- Only job: `03bd90a9d0a94c12ac2a45fbea9c6da6`\n- Status: `planned` (never submitted)\n- Cromwell remote_id: none\n- `results.zip`: none\n- MSCAN transfer commands: not created because both require a succeeded job/result bundle.",
+    "error": null,
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "phi_annotator_genome": {
+    "pipeline": "phi_annotator_genome",
+    "sample_name": "e2e_phi_genome",
+    "data_type": "genomic",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "f9b67963-6ca7-4585-81c1-d4535dae35bf",
+    "run_ids": [
+      "65f6c2c3ee584e07940569345699ffe1",
+      "65f6c2c3ee584e07940569345699ffe1"
+    ],
+    "agent_status": "succeeded",
+    "duration_sec": 34.3,
+    "answer": "- Pipeline `job_id`: `3fda370592c64332af5ed6adf12b745d`\n- Cromwell `remote_id`: not assigned\n- Status: `planned` (submission failed)\n- Error: `Remote job limit reached (2 per account, 16 server-wide).`\n- Output files: none; `results.zip` not created\n- MSCAN transfers: not initiated because the pipeline did not succeed",
+    "error": null,
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "tcdb_annotator_genome": {
+    "pipeline": "tcdb_annotator_genome",
+    "sample_name": "e2e_tcdb_genome",
+    "data_type": "genomic",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "2fd58a0c-db0d-4406-b33d-6ac65bb48df1",
+    "run_ids": [
+      "e4c9da640a0e417a91b2c8c91f1e014a",
+      "e4c9da640a0e417a91b2c8c91f1e014a",
+      "72f1a0da9eea4d2786ab122c6a4eb7b0"
+    ],
+    "agent_status": "succeeded",
+    "duration_sec": 56.2,
+    "answer": "- Pipeline job_id: `bd5d17a6bb93470f9d79bc2c357f62ba`\n- Cromwell remote_id: `unavailable`\n- Pipeline status: `not submitted`\n- Error: `Remote job limit reached (2 per account, 16 server-wide).`\n- Output files: none\n- MSCAN transfers: none; pipeline did not succeed, so synchronization and push were not attempted.\n\n--- Follow-up Transfer ---\nCannot complete the MSCAN transfers: no succeeded `tcdb_annotator_genome` job exists in this session.\n\n- Job `bd5d17a6bb93470f9d79bc2c357f62ba` remains `planned`\n- Cromwell remote ID: none\n- `results.zip`: unavailable\n- No transfer commands were submitted, avoiding invalid or duplicate transfers.",
+    "error": null,
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "pathogen_variant_risk_assessment": {
+    "pipeline": "pathogen_variant_risk_assessment",
+    "sample_name": "e2e_variant_risk_reads",
+    "data_type": "meta",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "d46910bf-fcda-42b3-b8d2-0e89aa026258",
+    "run_ids": [
+      "b02fd43ad1e24de69de25982ed4cd505"
+    ],
+    "agent_status": "succeeded",
+    "duration_sec": 28.0,
+    "answer": "Pipeline not submitted: `pathogen_variant_risk_assessment` is unavailable in the complete 33-pipeline catalog.\n\n- Pipeline job_id: none\n- Cromwell remote_id: none\n- Pipeline status: not submitted\n- Output files: none\n- MSCAN transfers: none; synchronization requires a succeeded job and `results.zip`",
+    "error": null,
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "viral_read_molecular_typing": {
+    "pipeline": "viral_read_molecular_typing",
+    "sample_name": "e2e_viral_read_typing",
+    "data_type": "meta",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "6b214de3-4cb3-4157-bb33-cb8a1b8b0ddd",
+    "run_ids": [
+      "676414e19d474640be57f672a9a429c0",
+      "676414e19d474640be57f672a9a429c0"
+    ],
+    "agent_status": "succeeded",
+    "duration_sec": 31.2,
+    "answer": "- Pipeline job_id: `cd2240602ab4435e903d6f2e58e43d05`\n- Cromwell remote_id: `unavailable`\n- Pipeline status: `submission failed; job remains planned`\n- Failure error: `Remote job limit reached (2 per account, 16 server-wide).`\n- Output files: `none`\n- MSCAN transfers: `none` — pipeline did not succeed, so synchronization and push were not performed.",
+    "error": null,
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "metagenomic_qc_UniVec_Host": {
+    "pipeline": "metagenomic_qc_UniVec_Host",
+    "sample_name": "e2e_meta_qc_univec",
+    "data_type": "meta",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "a6e6ecd9-0f45-44f1-ac8a-1c08ad9c8fca",
+    "run_ids": [
+      "0a7c4c080c274f3c8727f1167e3f2c9c",
+      "0a7c4c080c274f3c8727f1167e3f2c9c",
+      "c89b449ec3144f67bbe906093472010b"
+    ],
+    "agent_status": "succeeded",
+    "duration_sec": 58.8,
+    "answer": "- Pipeline job_id: `4c779b6bdba34769bc819a7e3b4a84f9`\n- Cromwell remote_id: `not assigned`\n- Pipeline status: `planned`\n- Error: `Remote job limit reached (2 per account, 16 server-wide).`\n- Output files: none\n- MSCAN transfer command IDs/statuses: none; pipeline did not succeed, so synchronization and push were not performed.\n\n--- Follow-up Transfer ---\nCannot perform the MSCAN transfers: no succeeded pipeline job or `results.zip` exists in this session.\n\n- Job `4c779b6bdba34769bc819a7e3b4a84f9` remains `planned`\n- Cromwell remote_id: none\n- `website_result_sync` requires a succeeded job\n- `website_push` requires an existing `results.zip`\n- No transfer commands were submitted",
+    "error": null,
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "metagenomic_pathogen_identification_kmer": {
+    "pipeline": "metagenomic_pathogen_identification_kmer",
+    "sample_name": "e2e_meta_kmer",
+    "data_type": "meta",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "390c2476-f666-40a5-b342-c74c4343572f",
+    "run_ids": [
+      "938dda15e02247a09d52aa47aed4d5e1",
+      "938dda15e02247a09d52aa47aed4d5e1"
+    ],
+    "agent_status": "failed",
+    "duration_sec": 62.0,
+    "answer": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "error": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "metax_classification_abundance_analysis": {
+    "pipeline": "metax_classification_abundance_analysis",
+    "sample_name": "e2e_metax_abundance",
+    "data_type": "meta",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "36ba2ff1-254f-46ec-921e-4e60701facc7",
+    "run_ids": [
+      "fa6c0bf5e89747d2bf1b4d725162a9c8",
+      "fa6c0bf5e89747d2bf1b4d725162a9c8",
+      "3b9b5d44a9934b3489307e53226c3699"
+    ],
+    "agent_status": "succeeded",
+    "duration_sec": 50.1,
+    "answer": "- Pipeline job_id: `7845bac6fddc4ccb8f0261a9e608abf1`\n- Cromwell remote_id: `not assigned`\n- Pipeline status: `error`\n- Error: `Remote job limit reached (2 per account, 16 server-wide).`\n- Output files: none\n- MSCAN transfers: not submitted because the pipeline did not succeed.\n\n--- Follow-up Transfer ---\nCannot perform the MSCAN transfers: no succeeded MetaX job exists in this session.\n\n- Job `7845bac6fddc4ccb8f0261a9e608abf1` remains `planned`\n- Cromwell remote_id: none\n- `results.zip`: not generated\n- No transfer commands were submitted, preventing invalid or duplicate records.",
+    "error": null,
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  },
+  "metagenomic_de_novo_assembly": {
+    "pipeline": "metagenomic_de_novo_assembly",
+    "sample_name": "e2e_meta_assembly",
+    "data_type": "meta",
+    "has_bundled_data": true,
+    "has_direct_sync": true,
+    "example_inputs": [],
+    "session_id": "672e79f2-8ebf-4209-bbd4-a5745dc048dd",
+    "run_ids": [
+      "de5ed9c7978b47e78fed249d8d295567",
+      "de5ed9c7978b47e78fed249d8d295567"
+    ],
+    "agent_status": "failed",
+    "duration_sec": 37.9,
+    "answer": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "error": "Agent run failed: Cannot resume a serialized approval checkpoint with output guardrails because the current response boundary cannot be proven. Start a new run from safe input.",
+    "pipeline_jobs": [],
+    "bridge_commands": []
+  }
+}

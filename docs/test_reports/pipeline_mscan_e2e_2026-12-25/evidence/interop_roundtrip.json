@@ -1,0 +1,51 @@
+{
+  "session_id": "b9feef54-0e43-445e-a4fa-6d9a3e082792",
+  "run_ids": [
+    "a7b1c2d987b047abaf17287e21ca017e"
+  ],
+  "status": "succeeded",
+  "answer": "Final monitoring confirms both MSCAN searches failed with the reported `run_seconds` database schema error. No downloadable resources were returned, so no pull, file path, or size is available.",
+  "bridge_commands": [
+    {
+      "id": "df792fe27ee74b3d93598920ad250695",
+      "site": "mscan",
+      "owner": "bioagent-fixed",
+      "subject": "bioagent-fixed",
+      "session_id": "b9feef54-0e43-445e-a4fa-6d9a3e082792",
+      "operation": "search",
+      "payload": {
+        "query": "e2e_genomic_pathogen_id",
+        "offset": 0
+      },
+      "state": "failed",
+      "lease": "zBrlT3KMe9jk1OGoZtiUUFLWpBYkEhSS_F3VYjvE68w",
+      "expires": 1798196093.7819617,
+      "result": {
+        "error": "BadSqlGrammarException: \n### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list'\n### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess)\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: SELECT  id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag  FROM func_assembly_result  WHERE del_flag='0'     AND (sample_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?))\n### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list'\n; bad SQL grammar []"
+      },
+      "created": 1798195972.6343505,
+      "attempts": 1
+    },
+    {
+      "id": "4fd196ac6ac44a74a870f86166c96ab7",
+      "site": "mscan",
+      "owner": "bioagent-fixed",
+      "subject": "bioagent-fixed",
+      "session_id": "b9feef54-0e43-445e-a4fa-6d9a3e082792",
+      "operation": "search",
+      "payload": {
+        "query": "e2e_metax_abundance",
+        "offset": 0
+      },
+      "state": "failed",
+      "lease": "XW-0weBZyhP0ECP1yo2D9olfkoRP__k-mkn-Mc120p0",
+      "expires": 1798196093.807979,
+      "result": {
+        "error": "BadSqlGrammarException: \n### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list'\n### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess)\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: SELECT  id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag  FROM func_assembly_result  WHERE del_flag='0'     AND (sample_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?))\n### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list'\n; bad SQL grammar []"
+      },
+      "created": 1798195972.6702383,
+      "attempts": 1
+    }
+  ],
+  "pulled_files": []
+}
