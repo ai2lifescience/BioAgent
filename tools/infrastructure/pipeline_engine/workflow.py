@@ -87,7 +87,7 @@ def _public(workflow):
     steps = []
     for step in workflow["steps"].values():
         fields = ("id", "pipeline", "depends_on", "inputs", "params", "cores", "timeout", "reason", "input_reasons",
-                  "status", "job_id", "error", "files", "bundle_path")
+                  "status", "job_id", "error", "files", "previews", "bundle_path")
         steps.append({key: step[key] for key in fields if key in step})
     return {**_summary(workflow), "steps": steps}
 
@@ -216,6 +216,8 @@ def _record_job(root, step, value, access, isolated):
                               "workspace_path": item["workspace_path"], "size": item["size"],
                               "sha256": item.get("sha256"), "remote": bool(item.get("remote"))})
             step.update(status=state, files=files, bundle_path=result.get("bundle_path"))
+            if result.get("previews"):
+                step["previews"] = result["previews"]
             step.pop("error", None)
         except (ValueError, OSError) as exc:
             step.update(status="failed", error=f"Output verification failed: {exc}")

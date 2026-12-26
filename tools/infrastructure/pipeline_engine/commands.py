@@ -29,6 +29,8 @@ def parse_command(command: str) -> argparse.Namespace:
         subs.add_parser(name, add_help=False, allow_abbrev=False)
     example = subs.add_parser("example", add_help=False, allow_abbrev=False)
     example.add_argument("--pipeline", default="template_shell")
+    imp = subs.add_parser("import", add_help=False, allow_abbrev=False)
+    imp.add_argument("--artifact", required=True)
     plan = subs.add_parser("plan", add_help=False, allow_abbrev=False)
     plan.add_argument("--pipeline", required=True)
     plan.add_argument("--input", action="append", default=[])
@@ -80,6 +82,13 @@ def dispatch(root, command: str) -> dict:
         return {"files": service.files(root)}
     if args.operation == "example":
         return service.stage_example(root, args.pipeline)
+    if args.operation == "import":
+        from .store import confined
+        target = confined(root, args.artifact)
+        if not target.is_file():
+            raise FileNotFoundError(f"Artifact not found: {args.artifact}")
+        rel = target.relative_to(root).as_posix()
+        return {"status": "ok", "file": {"path": rel, "workspace_path": rel, "name": target.name, "size": target.stat().st_size}}
     if args.operation == "plan":
         return service.plan(root, args.pipeline, mapping(args.input, decode=True), mapping(args.param, decode=True), args.cores, args.timeout, args.dry_run)
     if args.operation == "run":

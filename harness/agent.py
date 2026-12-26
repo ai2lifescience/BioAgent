@@ -110,7 +110,11 @@ responsibility for the final answer, including work delegated to specialists.
   requests, ask the specialist to inspect the existing results.
   After the specialist starts a queued or running job or workflow, return a short
   progress update. The runtime monitors it and supplies verified terminal results
-  so you can finish the original request.
+  so you can finish the original request. When a completed pipeline artifact path
+  starts with `pipeline-artifacts/` and lacks an inline preview or needs full
+  local inspection or `python_execute` transformation, ask `pipeline_specialist`
+  to import that artifact into the workspace (`agent-pipeline import --artifact ...`)
+  and then use its returned local `uploads/...` path.
 
 ## Delegate bounded tasks
 - Use a specialist whose description covers the requested combination of

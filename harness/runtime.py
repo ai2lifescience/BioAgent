@@ -335,6 +335,103 @@ def _completion_fallback(pipelines, transfers, workflows=()):
     return "\n\n".join(sections)
 
 
+def _current_response_start(state: RunState[Any]) -> int | None:
+    """Capture the live object-identity start index of the current processed response."""
+    processed = state._last_processed_response
+    if processed is None or not processed.new_items:
+        return None
+    generated = state._merge_generated_items_with_processed()
+    items = processed.new_items
+    if len(items) > len(generated):
+        return None
+    starts = [
+        start
+        for start in range(len(generated) - len(items) + 1)
+        if all(generated[start + offset] is item for offset, item in enumerate(items))
+    ]
+    return starts[0] if len(starts) == 1 else None
+
+
+def _relink_resumed_response_items(
+    state: RunState[Any],
+    serialized_state: Any,
+    response_start: int | None = None,
+) -> None:
+    """Restore current-response item identities when nested agent-tool approvals omit SDK ownership."""
+    processed = state._last_processed_response
+    if processed is None or not processed.new_items:
+        return
+    count = len(processed.new_items)
+    if len(state._generated_items) < count:
+        return
+    if any(
+        all(
+            state._generated_items[i + offset] is item
+            for offset, item in enumerate(processed.new_items)
+        )
+        for i in range(len(state._generated_items) - count + 1)
+    ):
+        return
+    if not isinstance(serialized_state, dict):
+        return
+    serialized_generated = serialized_state.get("generated_items")
+    serialized_processed = (serialized_state.get("last_processed_response") or {}).get("new_items")
+    if (
+        not isinstance(serialized_generated, list)
+        or len(serialized_generated) != len(state._generated_items)
+        or not isinstance(serialized_processed, list)
+        or len(serialized_processed) != count
+    ):
+        return
+    start: int | None = None
+    if (
+        type(response_start) is int
+        and 0 <= response_start <= len(serialized_generated) - count
+        and serialized_generated[response_start : response_start + count] == serialized_processed
+    ):
+        start = response_start
+    elif response_start is None:
+        candidates = [
+            i
+            for i in range(len(serialized_generated) - count + 1)
+            if serialized_generated[i : i + count] == serialized_processed
+        ]
+        if len(candidates) == 1:
+            start = candidates[0]
+    if start is None:
+        return
+    restored_suffix = state._generated_items[start:]
+    session_start = len(state._session_items) - len(restored_suffix)
+    if session_start < 0 or any(
+        gen_item is not sess_item
+        for gen_item, sess_item in zip(restored_suffix, state._session_items[session_start:])
+    ):
+        return
+    processed.new_items = list(restored_suffix[:count])
+    current_step = state._current_step
+    serialized_step = (serialized_state.get("current_step") or {}).get("data") or {}
+    serialized_interruptions = serialized_step.get("interruptions")
+    interruptions = getattr(current_step, "interruptions", None)
+    if (
+        isinstance(interruptions, list)
+        and isinstance(serialized_interruptions, list)
+        and len(interruptions) == len(serialized_interruptions)
+    ):
+        tail_start = start + count
+        used_indices: set[int] = set()
+        relinked = list(interruptions)
+        for idx, serialized_item in enumerate(serialized_interruptions):
+            matches = [
+                gen_idx
+                for gen_idx in range(tail_start, len(serialized_generated))
+                if gen_idx not in used_indices and serialized_generated[gen_idx] == serialized_item
+            ]
+            if len(matches) == 1 and type(state._generated_items[matches[0]]) is type(relinked[idx]):
+                used_indices.add(matches[0])
+                relinked[idx] = state._generated_items[matches[0]]
+        current_step.interruptions = relinked
+
+
 def _approval_details(items: list[Any], context: AgentRunContext | None = None) -> list[dict[str, Any]]:
     details = []
     for item in items:
@@ -468,6 +565,7 @@ async def _execute(
     approvals: list[dict[str, Any]] = []
     approval_decision: dict[str, Any] | None = None
     snapshot = None
+    response_start: int | None = None
     LOCAL_TRACES.bind(trace_id, context)
     # Scripted fixtures use their non-streaming native shell-item path.
     test_model = type(model).__module__.startswith("agents.testing") if model is not None else False
@@ -498,6 +596,11 @@ async def _execute(
                 )
             finally:
                 agent.tools = registered_tools
+            _relink_resumed_response_items(
+                run_input,
+                pending["state"],
+                pending.get("response_start"),
+            )
             assert decision is not None
             index, approved = decision
             item = run_input.get_interruptions()[index]
@@ -601,7 +704,9 @@ async def _execute(
             ]
             context.add_artifacts(changed_files)
         if result is not None and result.interruptions:
-            snapshot = result.to_state().to_json(context_serializer=lambda _context: {})
+            live_state = result.to_state()
+            response_start = _current_response_start(live_state)
+            snapshot = live_state.to_json(context_serializer=lambda _context: {})
             approvals = _approval_details(result.interruptions, context)
             answer = "Review the requested tool arguments and approve or reject each pending call."
             status = "pending_approval"
@@ -646,9 +751,9 @@ async def _execute(
     if snapshot is not None:
         context.record("run_paused", reason="tool_approval", tool_names=[i["tool_name"] for i in approvals])
         session.metadata["pending_run"] = {
-            "state": snapshot, "request": request, "model_key": model_key,
-            "max_turns": max_turns, "trace_id": trace_id, "approvals": approvals,
-            "tool_results": context.tool_results, "events": context.events,
+            "state": snapshot, "response_start": response_start, "request": request,
+            "model_key": model_key, "max_turns": max_turns, "trace_id": trace_id,
+            "approvals": approvals, "tool_results": context.tool_results, "events": context.events,
         }
     else:
         context.record("run_finished", status=status, tool_count=len(context.tool_results))

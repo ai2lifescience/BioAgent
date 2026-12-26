@@ -41,6 +41,9 @@ Commands:
 - agent-pipeline wait --job-id ID --seconds 5 : bounded wait, at most 30 seconds.
 - agent-pipeline results --job-id ID [--max-table-rows 10] : verified outputs,
   metrics, table previews, and a ZIP bundle, without rerunning.
+- agent-pipeline import --artifact pipeline-artifacts/JOB_ID/INDEX/NAME : copy
+  one completed remote pipeline artifact into the local session workspace and
+  return its local uploads/... path so workspace/table/python tools can read it.
 - agent-pipeline cancel --job-id ID : stop the local process group (SDK approval).
 - agent-pipeline workflow-plan --steps 'JSON_ARRAY' : save a multi-pipeline
   graph. Each step has an id, pipeline, and inputs mapping, with optional
