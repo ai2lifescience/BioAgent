@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from agents import SQLiteSession
 from agents.testing import ModelStep, ScriptedModel, assistant_message, function_call
+from openai.types.responses import Response, ResponseCompletedEvent, ResponseCreatedEvent
 from openai.types.responses.response_function_shell_tool_call import ResponseFunctionShellToolCall
 from harness import runtime
 from harness import sandbox
@@ -26,6 +27,34 @@ from harness.jobs import RunQueue
 from interfaces import api, web
 
 pipeline_module = importlib.import_module("tools.agent_tools.specialist.pipeline.pipeline_shell")
+operations_module = importlib.import_module("tools.infrastructure.tool_support.operations")
+
+
+class _StreamedScriptedModel(ScriptedModel):
+    """Force runtime._execute down the production Runner.run_streamed path, including shell calls."""
+
+    async def stream_response(
+        self, system_instructions, input, model_settings, tools, output_schema, handoffs, tracing,
+        *, previous_response_id, conversation_id, prompt,
+    ):
+        model_resp = await self.get_response(
+            system_instructions, input, model_settings, tools, output_schema, handoffs, tracing,
+            previous_response_id=previous_response_id, conversation_id=conversation_id, prompt=prompt,
+        )
+        base = Response(
+            id=model_resp.response_id or "resp_stream_fixture",
+            created_at=0.0,
+            model="scripted-stream",
+            object="response",
+            output=[],
+            parallel_tool_calls=True,
+            tool_choice="auto",
+            tools=[],
+            status="in_progress",
+        )
+        yield ResponseCreatedEvent(type="response.created", response=base, sequence_number=0)
+        completed = base.model_copy(update={"output": list(model_resp.output), "status": "completed"})
+        yield ResponseCompletedEvent(type="response.completed", response=completed, sequence_number=1)
 
 
 def response(text="Completed."):
@@ -58,6 +87,26 @@ class ApprovalTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
         patcher = patch.object(pipeline_module, "dispatch", return_value={"status": "ok", "value": "fixture"})
         self.workflow = patcher.start()
+        self.addCleanup(patcher.stop)
+
+        async def in_process_calculate(handler, arguments, metadata, name):
+            if name == "python_execute":
+                return {
+                    "status": "ok",
+                    "data": {
+                        "execution_id": "fixture", "script_path": "script.py", "returncode": 0,
+                        "stdout": "", "stderr": "", "stdout_truncated": False, "stderr_truncated": False,
+                        "timed_out": False, "duration_ms": 1, "output_paths": [], "missing_outputs": [],
+                        "code_sha256": "0" * 64, "summary": "Completed.",
+                    },
+                    "files": [],
+                    "evidence": [],
+                    "error": None,
+                }
+            return handler(context=operations_module.OperationContext(name, metadata), **arguments)
+
+        patcher = patch.object(operations_module, "calculate", side_effect=in_process_calculate)
+        patcher.start()
         self.addCleanup(patcher.stop)
 
     def pause(self, calls=None, session="test", steps=None):
@@ -180,6 +229,110 @@ class ApprovalTests(unittest.TestCase):
         self.workflow.assert_called_once()
         self.assertTrue(any(e["event"] == "approval_decision" for e in done["trace"]))
         self.assertIn("pipeline_shell", done["evidence"]["tools"])
+
+    def test_multiturn_root_tool_then_nested_specialist_approval_resumes(self):
+        """Regression for session_02: root tool turn before nested specialist approval."""
+        steps = [
+            ModelStep(output=[function_call("workspace_search", {"query": "sample_01"}, call_id="root-search")]),
+            ModelStep(output=[function_call("pipeline_specialist", {"task": "Run the fixture pipeline"}, call_id="specialist-1")]),
+            ModelStep(output=[ResponseFunctionShellToolCall(
+                id="item-list-1", call_id="list-1", type="shell_call", status="completed",
+                action={"commands": ["agent-pipeline list"], "timeout_ms": None, "max_output_length": None},
+            )]),
+            ModelStep(output=[pipeline("cancel-1")]),
+        ]
+        pending = self.pause(session="multiturn", steps=steps)
+        # Round-trip through JSON disk persistence just like /approve_async.
+        runtime.STATE_STORE = SessionMetadataStore(self.root / "metadata")
+        saved = runtime.STATE_STORE.get_session("multiturn").metadata["pending_run"]
+        self.assertEqual(saved.get("response_start"), 2)
+        done = self.resume(
+            pending,
+            steps=[response("Specialist stage 1 finished."), response("Stage 1 completed.")],
+        )
+        self.assertEqual(done["status"], "ok", done["answer"])
+        self.assertEqual(done["answer"], "Stage 1 completed.")
+        self.assertTrue(any(
+            e["event"] == "guardrail_completed" and (e.get("data") or {}).get("guardrail") == "output"
+            for e in done["trace"]
+        ))
+
+    def test_multiturn_nested_specialist_resumes_without_saved_response_start_hint(self):
+        """Fallback relinking also works for already-persisted checkpoints lacking response_start."""
+        steps = [
+            ModelStep(output=[function_call("workspace_search", {"query": "sample_01"}, call_id="root-search-legacy")]),
+            ModelStep(output=[function_call("pipeline_specialist", {"task": "Run the fixture pipeline"}, call_id="specialist-legacy")]),
+            ModelStep(output=[pipeline("cancel-legacy")]),
+        ]
+        pending = self.pause(session="legacy-multiturn", steps=steps)
+        session = runtime.STATE_STORE.get_session("legacy-multiturn")
+        session.metadata["pending_run"].pop("response_start", None)
+        runtime.STATE_STORE.save(session)
+        runtime.STATE_STORE = SessionMetadataStore(self.root / "metadata")
+        done = self.resume(
+            pending,
+            steps=[response("Specialist finished."), response("Legacy resume succeeded.")],
+        )
+        self.assertEqual(done["status"], "ok", done["answer"])
+        self.assertEqual(done["answer"], "Legacy resume succeeded.")
+
+    def test_streamed_multiturn_chained_root_and_nested_approvals_resume(self):
+        """Verify Runner.run_streamed across root tool -> nested approval -> root approval -> nested approval."""
+        events = []
+        stage1_steps = [
+            ModelStep(output=[function_call("workspace_search", {"query": "sample_01"}, call_id="s-search")]),
+            ModelStep(output=[function_call("pipeline_specialist", {"task": "Stage 1"}, call_id="s-spec-1")]),
+            ModelStep(output=[pipeline("s-pipe-1")]),
+        ]
+        first_pause = asyncio.run(runtime.async_run_agent(
+            "Run multi-stage workflow", session_id="streamed-multi",
+            model=_StreamedScriptedModel(stage1_steps),
+            event_fn=lambda name, payload: events.append((name, payload)),
+        ))
+        self.assertEqual(first_pause["status"], "pending_approval", first_pause["answer"])
+        runtime.STATE_STORE = SessionMetadataStore(self.root / "metadata")
+
+        second_pause = asyncio.run(runtime.async_resume_agent(
+            "streamed-multi", True, first_pause["approvals"][0]["approval_id"],
+            model=_StreamedScriptedModel([
+                response("Stage 1 done."),
+                ModelStep(output=[function_call(
+                    "python_execute",
+                    {"code": "x = 1", "input_paths": [], "output_paths": [], "timeout_seconds": 5},
+                    call_id="s-py-1",
+                )]),
+            ]),
+            event_fn=lambda name, payload: events.append((name, payload)),
+        ))
+        self.assertEqual(second_pause["status"], "pending_approval", second_pause["answer"])
+        self.assertEqual(second_pause["approvals"][0]["tool_name"], "python_execute")
+        self.assertNotIn("python_execute", second_pause["evidence"]["tools"])
+        runtime.STATE_STORE = SessionMetadataStore(self.root / "metadata")
+
+        third_pause = asyncio.run(runtime.async_resume_agent(
+            "streamed-multi", True, second_pause["approvals"][0]["approval_id"],
+            model=_StreamedScriptedModel([
+                ModelStep(output=[function_call("pipeline_specialist", {"task": "Stage 2"}, call_id="s-spec-2")]),
+                ModelStep(output=[pipeline("s-pipe-2", "c" * 32)]),
+            ]),
+            event_fn=lambda name, payload: events.append((name, payload)),
+        ))
+        self.assertEqual(third_pause["status"], "pending_approval", third_pause["answer"])
+        self.assertEqual(third_pause["approvals"][0]["tool_name"], "pipeline_shell")
+        self.assertIn("python_execute", third_pause["evidence"]["tools"])
+        runtime.STATE_STORE = SessionMetadataStore(self.root / "metadata")
+
+        done = asyncio.run(runtime.async_resume_agent(
+            "streamed-multi", True, third_pause["approvals"][0]["approval_id"],
+            model=_StreamedScriptedModel([
+                response("Stage 2 done."),
+                response("All stages completed."),
+            ]),
+            event_fn=lambda name, payload: events.append((name, payload)),
+        ))
+        self.assertEqual(done["status"], "ok", done["answer"])
+        self.assertEqual(done["answer"], "All stages completed.")
+        self.assertTrue(len(events) > 0)
 
     def test_saved_root_approval_resumes_without_exposing_shell_to_model(self):
         current_builder = runtime.create_agent

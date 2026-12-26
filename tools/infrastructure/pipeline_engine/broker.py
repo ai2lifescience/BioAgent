@@ -631,6 +631,8 @@ def dispatch(root, command, *, access: WorkspaceAccess):
         if args.operation == 'example':
             contracts.definition(args.pipeline)
             return _stage_example(root, args.pipeline, access)
+        if args.operation == 'import':
+            return {'status': 'ok', 'file': materialize(root, args.artifact, access=access)}
         if args.operation == 'run':
             return _start(private, args.plan_id, access)
         if args.operation == 'jobs':
