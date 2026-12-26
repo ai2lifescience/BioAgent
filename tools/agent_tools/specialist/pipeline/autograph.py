@@ -45,10 +45,29 @@ defaults unless the user requests an allowed override. Use each contract's
 plan_limits for cores and timeout. The default cores value is 1; pipeline-specific
 thread and CPU parameters are separate from this executor limit.
 
-When a necessary input, scientific choice, conversion, or remote-file import remains
-unresolved, return needs_input with concrete missing_requirements. Registered remote
-files have available_locally=false until imported into this workspace.
-Return ready only when every required input can be supplied by the proposed graph.
+Treat files already present in the workspace as the user-supplied dataset to analyze.
+Return ready whenever existing local workspace files and upstream step outputs satisfy
+the declared required input slots and required parameters of the selected pipelines.
+When a single FASTQ file (.fastq, .fq, .fastq.gz, or .fq.gz) is present for a sample
+without a companion R2 mate file and neither its filename nor the request states that it
+is interleaved paired-end, bind it to the single-end read1 slot and omit optional read2
+(recording single-end read layout in assumptions); do not return needs_input asking
+whether a single unlabelled FASTQ file might be interleaved paired-end.
+When multiple independent files of the same kind are present and a pipeline processes
+one sample per run, include parallel per-file steps (within the step limit) rather than
+asking for a merged file or manifest. Do not return needs_input over dataset or cohort
+names in the prompt, sample count, absent metadata tables, uninstalled workflow stages,
+or broader interpretive questions; record scope caveats in assumptions and plan the
+executable steps on the available files now. When a later stage requires a custom
+intermediate file transformation outside installed pipelines (for example filtering
+target-taxon contigs in Python from metagenomic assembly outputs before running
+single-isolate genome annotation or typing pipelines), do not wire raw unbinned
+mixed-community contigs directly into single-genome pipelines; return ready for the
+upstream metagenomic stage first and note the intermediate filtering and follow-up
+stage in assumptions. Return needs_input
+only when a declared required file slot, required parameter without a clear choice from
+the request, or unimported remote file (available_locally=false) genuinely prevents
+building any valid executable step.
 The coordinator saves the returned steps and opens execution approval. The scheduler
 handles readiness, submission and monitoring after approval.
 """

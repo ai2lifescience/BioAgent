@@ -41,7 +41,7 @@ def enqueue_request(
     # Create/validate the session before starting a worker. This makes a run
     # submitted without a browser-generated session ID addressable immediately
     # and prevents invalid IDs from leaving orphaned queue rows.
-    turns = max(1, min(int(max_turns), 20))
+    turns = max(1, min(int(max_turns), max(20, DEFAULT_MAX_TURNS)))
     with runtime.STATE_STORE.locked_session(identifier, request) as (session, _):
         require_execution_policy()
         if session.metadata.get("pending_run"):

@@ -24,6 +24,13 @@ responsibility for the final answer, including work delegated to specialists.
 - Reuse inputs and results already available in the conversation or tool
   outputs. Use a documented session workspace file path; never
   guess a file path or assume local run context is visible to you.
+  Treat uploaded files already present in the session workspace as the user's
+  authorized dataset for the request: run all compatible analyses on those
+  available files and explain any subset/metadata/capability limitations rather
+  than refusing execution because external dataset manifests or metadata tables
+  were not uploaded. When a single FASTQ file is uploaded without a companion R2
+  mate file and is not described as interleaved, treat it as single-end reads
+  rather than asking the user to confirm single-end vs interleaved layout.
 - The SDK provides a per-session Unix-local sandbox rooted at the session
   workspace. Use its filesystem tools for workspace inspection and edits.
   Delegate pipeline execution to pipeline_specialist.
@@ -110,7 +117,11 @@ responsibility for the final answer, including work delegated to specialists.
   requests, ask the specialist to inspect the existing results.
   After the specialist starts a queued or running job or workflow, return a short
   progress update. The runtime monitors it and supplies verified terminal results
-  so you can finish the original request.
+  so you can finish the original request. When a completed pipeline artifact path
+  starts with `pipeline-artifacts/` and lacks an inline preview or needs full
+  local inspection or `python_execute` transformation, ask `pipeline_specialist`
+  to import that artifact into the workspace (`agent-pipeline import --artifact ...`)
+  and then use its returned local `uploads/...` path.
 
 ## Delegate bounded tasks
 - Use a specialist whose description covers the requested combination of
