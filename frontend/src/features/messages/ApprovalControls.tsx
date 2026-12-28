@@ -1,20 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Approval, RunResult, StreamFrame } from '../../types';
 import { createApiClient } from '../../api';
+import { ApprovalCompactSummary, ApprovalPreview, describeApproval } from './ApprovalPreview';
 
 export interface ApprovalMeta { approved?: boolean; intermediate?: boolean; item?: Approval }
 interface Props { result: RunResult; busy: boolean; onResult: (result: RunResult, meta?: ApprovalMeta) => void; onBusy: (busy: boolean) => void; onProgress?: (frame: StreamFrame) => void }
 
 export default function ApprovalControls({ result, busy, onResult, onBusy, onProgress }: Props) {
-  const [status, setStatus] = useState<Record<string, string>>({}); const api = createApiClient(undefined, undefined, 'poll');
+  const [status, setStatus] = useState<Record<string, string>>({});
+  const api = createApiClient(undefined, undefined, 'poll');
   const controllerRef = useRef<AbortController | null>(null);
   useEffect(() => () => controllerRef.current?.abort(), []);
-  const [planOpen, setPlanOpen] = useState<Record<string, boolean>>({});
+  const [expandedMap, setExpandedMap] = useState<Record<string, boolean>>({});
+  const [decidedMap, setDecidedMap] = useState<Record<string, 'approved' | 'rejected'>>({});
+
   if (!Array.isArray(result.approvals) || !result.approvals.length) return null;
+
   const decide = async (item: Approval, approved: boolean) => {
-    if (busy || !result.approval_required || item.approved !== undefined || status[item.approval_id]) return; const key = item.approval_id; onBusy(true); setStatus(prev => ({ ...prev, [key]: approved ? 'Approval submitted. Execution is in progress…' : 'Rejection submitted. Finishing the request…' }));
-    setPlanOpen(prev => ({ ...prev, [key]: false }));
-    const controller = new AbortController(); controllerRef.current = controller;
+    if (busy || !result.approval_required || item.approved !== undefined || status[item.approval_id]) return;
+    const key = item.approval_id;
+    onBusy(true);
+    setDecidedMap(prev => ({ ...prev, [key]: approved ? 'approved' : 'rejected' }));
+    setStatus(prev => ({ ...prev, [key]: approved ? 'Approval submitted. Execution is in progress…' : 'Rejection submitted. Finishing the request…' }));
+    setExpandedMap(prev => ({ ...prev, [key]: false }));
+    const controller = new AbortController();
+    controllerRef.current = controller;
     try {
       const next = await api.approve({ session_id: result.session_id, approval_id: key, approved }, controller.signal, frame => {
         onProgress?.(frame);
@@ -23,8 +33,8 @@ export default function ApprovalControls({ result, busy, onResult, onBusy, onPro
           const message = frame.payload.workflow_id
             ? `Workflow step ${String(frame.payload.step_id)} · ${state}`
             : ['queued', 'running'].includes(state)
-            ? `Pipeline ${state}. Waiting for verified results…`
-            : `Pipeline ${state}. Preparing the result summary…`;
+              ? `Pipeline ${state}. Waiting for verified results…`
+              : `Pipeline ${state}. Preparing the result summary…`;
           setStatus(prev => ({ ...prev, [key]: message }));
         } else if (frame.event === 'status') setStatus(prev => ({ ...prev, [key]: String(frame.payload.message || 'Resuming the run…') }));
       });
@@ -35,37 +45,96 @@ export default function ApprovalControls({ result, busy, onResult, onBusy, onPro
         setStatus(prev => ({ ...prev, [key]: approved ? 'Approved. Reviewing the remaining requested operation…' : 'Rejected. Reviewing the remaining requested operation…' }));
         onResult(next, { approved, item, intermediate: true });
       } else {
-        setStatus(prev => ({ ...prev, [key]: approved ? 'Approved. Execution details are shown in the next run panel.' : 'Rejected. No pipeline execution was started.' }));
+        setStatus(prev => ({ ...prev, [key]: approved ? 'Approved. Execution details are shown below.' : 'Rejected. No execution was started.' }));
         onResult({ ...next, approval_decision: decision }, { approved, item });
       }
-    } catch (error) { if (controller.signal.aborted) return; setStatus(prev => ({ ...prev, [key]: error instanceof Error ? error.message : String(error) })); } finally { if (!controller.signal.aborted) onBusy(false); }
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setStatus(prev => ({ ...prev, [key]: error instanceof Error ? error.message : String(error) }));
+    } finally {
+      if (!controller.signal.aborted) onBusy(false);
+    }
   };
-  return <div className="tool-approvals">{result.approvals.map(item => {
-    const plan = item.plan;
-    const itemStatus = status[item.approval_id] || (item.approved === true ? 'Approved.' : item.approved === false ? 'Rejected.' : '');
-    const disabled = busy || Boolean(itemStatus) || !result.approval_required;
-    const open = planOpen[item.approval_id] ?? (result.approval_required === true && !itemStatus);
-    const rawArgs = item.arguments && typeof item.arguments === 'object' ? item.arguments as Record<string, unknown> : null;
-    const codeText = rawArgs && typeof rawArgs.code === 'string' ? rawArgs.code : '';
-    const otherArgs = rawArgs && codeText
-      ? Object.fromEntries(Object.entries(rawArgs).filter(([k]) => k !== 'code'))
-      : item.arguments;
-    return <section className="approval-item" key={item.approval_id} data-approval-id={item.approval_id}>
-      <strong>Review {item.tool_name || 'requested operation'}</strong>
-      <details className="approval-plan" open={open} onToggle={event => {
-        const expanded = event.currentTarget.open;
-        setPlanOpen(prev => prev[item.approval_id] === expanded ? prev : { ...prev, [item.approval_id]: expanded });
-      }}>
-        <summary>{plan && typeof plan === 'object' && 'workflow_id' in plan ? 'Workflow plan' : plan ? 'Pipeline plan' : codeText ? 'Python code & parameters' : 'Requested operation'}</summary>
-        {codeText ? <div className="approval-code-wrap">
-          <pre className="approval-code"><code>{codeText}</code></pre>
-          {otherArgs && typeof otherArgs === 'object' && Object.keys(otherArgs as Record<string, unknown>).length > 0 && (
-            <pre>{JSON.stringify(otherArgs, null, 2)}</pre>
-          )}
-        </div> : <pre>{JSON.stringify(plan ? { action: item.arguments, plan } : item.arguments, null, 2)}</pre>}
-      </details>
-      <div className="approval-actions"><button type="button" disabled={disabled} onClick={() => decide(item, true)}>Approve</button><button type="button" disabled={disabled} onClick={() => decide(item, false)}>Reject</button></div>
-      {itemStatus && <p className="approval-status" role="status">{itemStatus}</p>}
-    </section>;
-  })}</div>;
+
+  return (
+    <div className="tool-approvals">
+      {result.approvals.map(item => {
+        const meta = describeApproval(item);
+        const decisionState: 'approved' | 'rejected' | null =
+          decidedMap[item.approval_id] ?? (item.approved === true ? 'approved' : item.approved === false ? 'rejected' : null);
+        const itemStatus = status[item.approval_id] || (item.approved === true ? 'Approved.' : item.approved === false ? 'Rejected.' : '');
+        const isPending = Boolean(result.approval_required && !decisionState && !itemStatus);
+        const disabled = busy || !isPending;
+        const expanded = expandedMap[item.approval_id] ?? isPending;
+
+        const displayTitle = decisionState
+          ? meta.title.replace(/^Approve\s+/i, '')
+          : meta.title;
+
+        return (
+          <section
+            className={`approval-item approval-kind-${meta.kind} ${decisionState ? `is-${decisionState}` : 'is-pending'} ${meta.destructive ? 'is-destructive' : ''}`}
+            key={item.approval_id}
+            data-approval-id={item.approval_id}
+          >
+            <header className="approval-header">
+              <div className="approval-heading">
+                <div className="approval-title-row">
+                  <span className={`approval-state-dot ${decisionState || 'pending'}`} aria-hidden="true" />
+                  <strong>{displayTitle}</strong>
+                  {decisionState && (
+                    <span className={`approval-decision-pill is-${decisionState}`}>
+                      {decisionState === 'approved' ? 'Approved' : 'Rejected'}
+                    </span>
+                  )}
+                </div>
+                {!expanded && meta.kind !== 'workflow' && meta.subtitle && <span className="approval-subtitle">{meta.subtitle}</span>}
+              </div>
+              <div className="approval-header-right">
+                {meta.badges.length > 0 && (
+                  <div className="approval-badges">
+                    {meta.badges.map(badge => (
+                      <span className="approval-meta-badge" key={badge}>{badge}</span>
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="approval-expand-btn"
+                  onClick={() => setExpandedMap(prev => ({ ...prev, [item.approval_id]: !expanded }))}
+                >
+                  {expanded ? 'Hide details' : 'Show details'}
+                </button>
+              </div>
+            </header>
+
+            {expanded ? <ApprovalPreview item={item} /> : <ApprovalCompactSummary item={item} />}
+
+            {isPending && (
+              <div className="approval-actions">
+                <button
+                  type="button"
+                  className={`approval-btn-approve ${meta.destructive ? 'is-destructive' : ''}`}
+                  disabled={disabled}
+                  onClick={() => void decide(item, true)}
+                >
+                  {meta.approveLabel}
+                </button>
+                <button
+                  type="button"
+                  className="approval-btn-reject"
+                  disabled={disabled}
+                  onClick={() => void decide(item, false)}
+                >
+                  Reject
+                </button>
+              </div>
+            )}
+
+            {itemStatus && <p className="approval-status" role="status">{itemStatus}</p>}
+          </section>
+        );
+      })}
+    </div>
+  );
 }
