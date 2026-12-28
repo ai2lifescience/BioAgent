@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DragEvent, KeyboardEvent } from 'react';
 import type { WorkspaceFile } from '../../types';
 import { workspacePathOf } from '../../types';
 import { LineIcon } from '../../components/icons';
 import { applicationUrl } from '../../applicationUrl';
+import renderMarkdown from '../messages/markdown';
 
 export interface WorkspacePanelProps {
   sessionId: string;
@@ -34,13 +35,158 @@ function cleanName(raw: string) {
 function nameOf(file: WorkspaceFile, path: string) {
   return cleanName(file.name || path.split('/').pop() || path);
 }
-function contextOf(file: WorkspaceFile, path: string) {
+function extOf(name: string) {
+  const clean = name.toLowerCase().replace(/\.gz$/, '');
+  const parts = clean.split('.');
+  return parts.length > 1 ? parts.pop() || '' : '';
+}
+type FileTone = 'image' | 'table' | 'doc' | 'seq' | 'struct' | 'code' | 'archive' | 'default';
+type SortMode = 'default' | 'type' | 'name' | 'size';
+
+const TONE_META: Record<FileTone, { label: string; rank: number }> = {
+  image: { label: 'Figures', rank: 0 },
+  doc: { label: 'Reports', rank: 1 },
+  table: { label: 'Tables', rank: 2 },
+  seq: { label: 'Sequences', rank: 3 },
+  struct: { label: 'Structures', rank: 4 },
+  code: { label: 'Code & Data', rank: 5 },
+  archive: { label: 'Archives', rank: 6 },
+  default: { label: 'Other', rank: 7 },
+};
+
+function badgeOf(name: string, file: WorkspaceFile): { label: string; tone: FileTone } {
+  const ext = extOf(name);
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'pdf'].includes(ext)) return { label: ext.toUpperCase(), tone: 'image' };
+  if (['csv', 'tsv', 'xlsx', 'xls'].includes(ext)) return { label: ext.toUpperCase(), tone: 'table' };
+  if (['md', 'markdown', 'txt', 'html', 'docx', 'rtf'].includes(ext)) return { label: ext === 'markdown' ? 'MD' : ext.toUpperCase(), tone: 'doc' };
+  if (['fasta', 'fa', 'fna', 'faa', 'fastq', 'fq', 'gff', 'gff3', 'gtf', 'gbk', 'bed', 'vcf', 'bam', 'sam'].includes(ext)) return { label: ext.slice(0, 5).toUpperCase(), tone: 'seq' };
+  if (['cif', 'mmcif', 'pdb', 'sdf', 'mol2'].includes(ext)) return { label: ext === 'mmcif' ? 'CIF' : ext.toUpperCase(), tone: 'struct' };
+  if (['py', 'r', 'sh', 'wdl', 'json', 'yaml', 'yml', 'log'].includes(ext)) return { label: ext.toUpperCase(), tone: 'code' };
+  if (['zip', 'tar', 'gz', 'tgz'].includes(ext)) return { label: ext === 'tgz' ? 'TGZ' : ext.toUpperCase(), tone: 'archive' };
+  return { label: (ext || file.kind || 'FILE').slice(0, 5).toUpperCase(), tone: 'default' };
+}
+function isPreviewable(name: string, file: WorkspaceFile): 'image' | 'markdown' | 'table' | 'text' | null {
+  if (file.remote) return null;
+  const lower = name.toLowerCase();
+  if (/\.(?:png|jpe?g|gif|webp|svg)$/.test(lower)) return 'image';
+  if (/\.(?:md|markdown)$/.test(lower)) return 'markdown';
+  if (/\.(?:csv|tsv)$/.test(lower)) return 'table';
+  if (/\.(?:txt|json|py|sh|wdl|ya?ml|fasta|fa|fna|faa|bed|gff3?|gtf|vcf|log|html|xml|r|js|ts|css)$/.test(lower)) return 'text';
+  return null;
+}
+function contextOf(file: WorkspaceFile, path: string, disambiguate = false) {
   const parts = path.split('/').filter(Boolean);
-  if (parts[0] === 'outputs' && parts.length >= 3) return `${parts[1]} · ${file.kind || 'file'}`;
-  return file.remote ? 'remote output' : file.kind || 'file';
+  let base = file.remote ? 'remote output' : file.kind || 'file';
+  if (parts[0] === 'outputs' && parts.length >= 3) base = parts[1].replaceAll('_', ' ');
+  if (disambiguate && parts.length >= 3) {
+    const parent = parts[parts.length - 2];
+    if (parent && parent !== parts[1]) {
+      const shortParent = parent.length > 12 ? parent.slice(-8) : parent;
+      return `${base} · ${shortParent}`;
+    }
+  }
+  return base;
 }
 function fileUrl(sessionId: string, path: string, download = false) {
   return applicationUrl(`workspace/file?session_id=${encodeURIComponent(sessionId)}&path=${encodeURIComponent(path)}${download ? '&download=1' : ''}`);
+}
+function parseDelimited(text: string, sep: string): string[][] {
+  const rows: string[][] = [];
+  for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
+    if (!line.trim()) continue;
+    if (sep === '\t') {
+      rows.push(line.split('\t'));
+    } else {
+      const cells: string[] = [];
+      let cur = ''; let inQuotes = false;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (ch === '"' && line[i + 1] === '"' && inQuotes) { cur += '"'; i += 1; continue; }
+        if (ch === '"') { inQuotes = !inQuotes; continue; }
+        if (ch === sep && !inQuotes) { cells.push(cur); cur = ''; continue; }
+        cur += ch;
+      }
+      cells.push(cur);
+      rows.push(cells);
+    }
+    if (rows.length >= 101) break;
+  }
+  return rows;
+}
+
+function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; file: { path: string; name: string; kind: 'image' | 'markdown' | 'table' | 'text'; size?: number }; onClose: () => void }) {
+  const [content, setContent] = useState<string>('');
+  const [truncated, setTruncated] = useState(false);
+  const [loading, setLoading] = useState(file.kind !== 'image');
+  const [err, setErr] = useState('');
+
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  useEffect(() => {
+    if (file.kind === 'image') return;
+    let alive = true;
+    setLoading(true); setErr(''); setTruncated(false);
+    fetch(fileUrl(sessionId, file.path))
+      .then(async res => {
+        if (!res.ok) throw new Error(`Could not load preview (${res.status}).`);
+        const raw = await res.text();
+        if (!alive) return;
+        const limit = 200_000;
+        if (raw.length > limit) { setContent(raw.slice(0, limit)); setTruncated(true); }
+        else setContent(raw);
+      })
+      .catch(caught => { if (alive) setErr(caught instanceof Error ? caught.message : 'Preview failed.'); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [sessionId, file.path, file.kind]);
+
+  const tableRows = useMemo(() => {
+    if (file.kind !== 'table' || !content) return [];
+    const sep = file.name.toLowerCase().endsWith('.tsv') ? '\t' : ',';
+    return parseDelimited(content, sep);
+  }, [file.kind, file.name, content]);
+
+  return <div className="preview-modal-backdrop" role="dialog" aria-modal="true" aria-label={`Preview ${file.name}`} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="preview-modal">
+      <header className="preview-modal-header">
+        <div className="preview-modal-title">
+          <strong>{file.name}</strong>
+          <small title={file.path}>{file.size ? `${bytes(file.size)} · ` : ''}{file.path}</small>
+        </div>
+        <div className="preview-modal-actions">
+          <a className="preview-download-btn" href={fileUrl(sessionId, file.path, true)} download={file.name}>Download</a>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close preview"><LineIcon name="close" size={16} /></button>
+        </div>
+      </header>
+      <div className="preview-modal-body">
+        {loading && <div className="preview-loading"><span className="spinner" /> Loading preview…</div>}
+        {err && <div className="workspace-error">{err}</div>}
+        {!loading && !err && file.kind === 'image' && (
+          <div className="preview-image-wrap"><img src={fileUrl(sessionId, file.path)} alt={file.name} /></div>
+        )}
+        {!loading && !err && file.kind === 'markdown' && (
+          <div className="preview-markdown message-body">{renderMarkdown(content)}</div>
+        )}
+        {!loading && !err && file.kind === 'table' && (
+          tableRows.length ? <div className="markdown-table-wrap preview-table-wrap">
+            <table>
+              <thead><tr>{tableRows[0].map((cell, i) => <th key={i}>{cell}</th>)}</tr></thead>
+              <tbody>{tableRows.slice(1).map((row, r) => <tr key={r}>{tableRows[0].map((_, c) => <td key={c}>{row[c] ?? ''}</td>)}</tr>)}</tbody>
+            </table>
+            {tableRows.length >= 101 && <p className="preview-note">Showing first 100 rows. Download the file to view all rows.</p>}
+          </div> : <div className="workspace-empty">Table is empty.</div>
+        )}
+        {!loading && !err && file.kind === 'text' && (
+          <pre className="preview-text">{content}</pre>
+        )}
+        {truncated && <p className="preview-note">Preview truncated at 200 KB. Download the file for full contents.</p>}
+      </div>
+    </div>
+  </div>;
 }
 
 export function WorkspacePanel({
@@ -52,12 +198,70 @@ export function WorkspacePanel({
   const [error, setError] = useState('');
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [preview, setPreview] = useState<{ path: string; name: string; kind: 'image' | 'markdown' | 'table' | 'text'; size?: number } | null>(null);
+  const [typeFilter, setTypeFilter] = useState<'all' | FileTone>('all');
+  const [sortBy, setSortBy] = useState<SortMode>('default');
+  const [collapsed, setCollapsed] = useState<Record<'uploads' | 'outputs', boolean>>({ uploads: false, outputs: false });
+
+  useEffect(() => { setTypeFilter('all'); }, [sessionId]);
+
   const totalBytes = useMemo(() => files.reduce((sum, file) => sum + Number(file.size || 0), 0), [files]);
-  const visible = useMemo(() => files.filter(file => {
-    const path = workspacePathOf(file); const category = path.startsWith('uploads/') ? 'uploads' : 'outputs';
-    return (!search.trim() || path.toLowerCase().includes(search.trim().toLowerCase())) && (filter === 'all' || filter === category);
-  }), [files, filter, search]);
-  const groups = useMemo(() => ({ uploads: visible.filter(file => workspacePathOf(file).startsWith('uploads/')), outputs: visible.filter(file => !workspacePathOf(file).startsWith('uploads/')) }), [visible]);
+
+  const enriched = useMemo(() => {
+    const nameCounts = new Map<string, number>();
+    const items = files.map((file, index) => {
+      const path = workspacePathOf(file);
+      const name = nameOf(file, path);
+      const badge = badgeOf(name, file);
+      const category: 'uploads' | 'outputs' = path.startsWith('uploads/') ? 'uploads' : 'outputs';
+      nameCounts.set(name, (nameCounts.get(name) || 0) + 1);
+      return { file, index, path, name, badge, category, size: Number(file.size || 0) };
+    });
+    return items.map(item => ({
+      ...item,
+      context: contextOf(item.file, item.path, (nameCounts.get(item.name) || 0) > 1),
+    }));
+  }, [files]);
+
+  const scopeMatched = useMemo(() => enriched.filter(item => filter === 'all' || filter === item.category), [enriched, filter]);
+
+  const typeCounts = useMemo(() => {
+    const counts = new Map<FileTone, number>();
+    for (const item of scopeMatched) counts.set(item.badge.tone, (counts.get(item.badge.tone) || 0) + 1);
+    return Array.from(counts.entries()).sort((a, b) => TONE_META[a[0]].rank - TONE_META[b[0]].rank);
+  }, [scopeMatched]);
+
+  useEffect(() => {
+    if (typeFilter !== 'all' && !typeCounts.some(([tone]) => tone === typeFilter)) setTypeFilter('all');
+  }, [typeCounts, typeFilter]);
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered = scopeMatched.filter(item => {
+      if (typeFilter !== 'all' && item.badge.tone !== typeFilter) return false;
+      if (!q) return true;
+      const toneLabel = TONE_META[item.badge.tone].label.toLowerCase();
+      return (
+        item.path.toLowerCase().includes(q)
+        || item.name.toLowerCase().includes(q)
+        || item.context.toLowerCase().includes(q)
+        || item.badge.label.toLowerCase().includes(q)
+        || toneLabel.includes(q)
+      );
+    });
+    if (sortBy === 'default') return filtered;
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'name') return a.name.localeCompare(b.name);
+      if (sortBy === 'size') return b.size - a.size || a.name.localeCompare(b.name);
+      return (TONE_META[a.badge.tone].rank - TONE_META[b.badge.tone].rank) || a.name.localeCompare(b.name);
+    });
+  }, [scopeMatched, search, typeFilter, sortBy]);
+
+  const groups = useMemo(() => ({
+    uploads: visible.filter(item => item.category === 'uploads'),
+    outputs: visible.filter(item => item.category === 'outputs'),
+  }), [visible]);
+  const hasActiveFilter = Boolean(search.trim()) || filter !== 'all' || typeFilter !== 'all';
 
   const selectFiles = (list: FileList | File[] | null | undefined) => {
     const chosen = Array.from(list || []); if (!chosen.length || busy || uploading) return;
@@ -73,7 +277,7 @@ export function WorkspacePanel({
       .catch(caught => setError(caught instanceof Error ? caught.message : 'Refresh failed.'))
       .finally(() => setRefreshing(false));
   };
-  const drop = (event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(false); selectFiles(event.dataTransfer.files); };
+  const drop = (event: DragEvent<HTMLElement>) => { event.preventDefault(); setDragging(false); selectFiles(event.dataTransfer.files); };
   const onDropKey = (event: KeyboardEvent<HTMLDivElement>) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); inputRef.current?.click(); } };
   const importRemote = async (path: string) => {
     setRefreshing(true); setError('');
@@ -91,22 +295,67 @@ export function WorkspacePanel({
     const path = pendingDelete; setPendingDelete(null);
     void Promise.resolve(onDelete(path)).catch(caught => setError(caught instanceof Error ? caught.message : 'Remove failed.'));
   };
+  const clearAllFilters = () => { onSearch(''); onFilter('all'); setTypeFilter('all'); };
 
   return <aside className={`right-sidebar workspace-drawer ${mobileOpen ? 'mobile-open' : ''}`} aria-label="Workspace files">
     {mobileOpen && onClose && <button className="workspace-scrim" type="button" aria-label="Close workspace" onClick={onClose} />}
-    <section className="panel workspace-panel">
-      <div className="panel-heading workspace-heading"><div><span className="eyebrow">Workspace</span><span className="panel-subtitle">{files.length} files{maxFileBytes ? ` · Up to ${bytes(maxFileBytes)} per upload` : ''}</span></div>{mobileOpen && onClose && <button className="icon-button workspace-close" type="button" onClick={onClose} aria-label="Close workspace"><LineIcon name="close" /></button>}</div>
-      <div className="workspace-actions" aria-label="Workspace actions"><button className="workspace-refresh-button" type="button" onClick={refresh} disabled={busy || uploading || refreshing} aria-busy={refreshing} aria-label={refreshing ? 'Refreshing workspace' : 'Refresh workspace'} title={refreshing ? 'Refreshing workspace' : 'Refresh workspace'}><LineIcon name="refresh" size={16} /><span>{refreshing ? 'Refreshing…' : 'Refresh'}</span></button><button className="upload-button" type="button" onClick={() => inputRef.current?.click()} disabled={busy || uploading || refreshing}><LineIcon name="clip" size={16} /><span>{uploading ? 'Uploading…' : 'Upload files'}</span></button></div>
+    <section className={`panel workspace-panel ${dragging ? 'is-dragging' : ''}`} onDragEnter={event => { event.preventDefault(); setDragging(true); }} onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }} onDrop={drop}>
+      <div className="panel-heading workspace-heading"><div><span className="eyebrow">Workspace</span><span className="panel-subtitle">{files.length} files{maxFileBytes ? ` · Up to ${bytes(maxFileBytes)}` : ''}</span></div>{mobileOpen && onClose && <button className="icon-button workspace-close" type="button" onClick={onClose} aria-label="Close workspace"><LineIcon name="close" /></button>}</div>
+      <div className="workspace-actions" aria-label="Workspace actions"><button className="workspace-refresh-button" type="button" onClick={refresh} disabled={busy || uploading || refreshing} aria-busy={refreshing} aria-label={refreshing ? 'Refreshing workspace' : 'Refresh workspace'} title={refreshing ? 'Refreshing workspace' : 'Refresh workspace'}><LineIcon name="refresh" size={15} /><span>{refreshing ? 'Refreshing…' : 'Refresh'}</span></button><button className="upload-button" type="button" onClick={() => inputRef.current?.click()} disabled={busy || uploading || refreshing}><LineIcon name="clip" size={15} /><span>{uploading ? 'Uploading…' : 'Upload files'}</span></button></div>
       <input ref={inputRef} hidden type="file" multiple onChange={event => { selectFiles(event.target.files); event.currentTarget.value = ''; }} />
-      <div className={`dropzone ${dragging ? 'dragging' : ''}`} role="button" tabIndex={0} onClick={() => inputRef.current?.click()} onKeyDown={onDropKey} onDragEnter={event => { event.preventDefault(); setDragging(true); }} onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={drop}><strong>{uploading ? 'Uploading files…' : 'Drop files here'}</strong><span>or choose Upload</span></div>
-      <div className="workspace-summary">{files.length ? `${bytes(totalBytes)} · local files and remote outputs` : 'Files are shared with this chat and its tools.'}</div>
+      {files.length === 0 || dragging ? (
+        <div className={`dropzone ${dragging ? 'dragging' : ''}`} role="button" tabIndex={0} onClick={() => inputRef.current?.click()} onKeyDown={onDropKey}><strong>{uploading ? 'Uploading files…' : dragging ? 'Release to upload' : 'Drop files here'}</strong><span>or choose Upload</span></div>
+      ) : (
+        <div className="workspace-summary">{bytes(totalBytes)} · drag & drop anywhere here to add files</div>
+      )}
       {error && <div className="workspace-error" role="status">{error}</div>}
-      <div className="workspace-filters"><input value={search} onChange={event => onSearch(event.target.value)} placeholder="Find a file" aria-label="Find a workspace file" /><select value={filter} onChange={event => onFilter(event.target.value)} aria-label="Filter workspace files"><option value="all">All files</option><option value="uploads">Inputs</option><option value="outputs">Outputs</option></select></div>
+      <div className="workspace-search">
+        <LineIcon name="search" size={13} />
+        <input value={search} onChange={event => onSearch(event.target.value)} placeholder="Find by name, type, or tool…" aria-label="Find a workspace file" />
+        {search && <button type="button" onClick={() => onSearch('')} aria-label="Clear file search"><LineIcon name="close" size={12} /></button>}
+      </div>
+      <div className="workspace-filters">
+        <select value={filter} onChange={event => onFilter(event.target.value)} aria-label="Filter workspace files"><option value="all">All files</option><option value="uploads">Inputs</option><option value="outputs">Outputs</option></select>
+        <select value={sortBy} onChange={event => setSortBy(event.target.value as SortMode)} aria-label="Sort workspace files"><option value="default">Sort: Default</option><option value="type">Sort: Type</option><option value="name">Sort: Name</option><option value="size">Sort: Largest</option></select>
+      </div>
+      {typeCounts.length > 1 && (
+        <div className="workspace-type-chips" role="tablist" aria-label="Filter by file type">
+          <button type="button" role="tab" aria-selected={typeFilter === 'all'} className={`workspace-type-chip ${typeFilter === 'all' ? 'is-active' : ''}`} onClick={() => setTypeFilter('all')}>All <small>{scopeMatched.length}</small></button>
+          {typeCounts.map(([tone, count]) => (
+            <button key={tone} type="button" role="tab" aria-selected={typeFilter === tone} className={`workspace-type-chip tone-${tone} ${typeFilter === tone ? 'is-active' : ''}`} onClick={() => setTypeFilter(prev => prev === tone ? 'all' : tone)}>
+              <span className="type-dot" aria-hidden="true" />
+              <span>{TONE_META[tone].label}</span>
+              <small>{count}</small>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="workspace-list">
-        {!visible.length ? <div className="workspace-empty">{files.length ? 'No matching files.' : 'No files in this workspace yet.'}</div> : (['uploads', 'outputs'] as const).map(group => groups[group].length ? <div className="file-group" key={group}><div className="file-group-title"><span>{group === 'uploads' ? 'Inputs' : 'Outputs'}</span><span>{groups[group].length}</span></div>{groups[group].map(file => { const path = workspacePathOf(file); const name = nameOf(file, path); return <div className="file-item" key={path}><div className="file-info"><strong title={name}>{name}</strong><span>{bytes(file.size)} · {contextOf(file, path)}</span><small title={path}>{path}</small></div><div className="file-actions"><a href={fileUrl(sessionId, path, true)} download={name}>Download</a><button type="button" onClick={() => file.remote ? void importRemote(path) : remove(path)} disabled={busy || uploading || refreshing}>{file.remote ? 'Import' : 'Remove'}</button></div></div>; })}</div> : null)}
+        {!visible.length ? <div className="workspace-empty"><div>{files.length ? 'No matching files.' : 'No files in this workspace yet.'}</div>{files.length > 0 && hasActiveFilter && <button type="button" className="workspace-reset-btn" onClick={clearAllFilters}>Clear filters</button>}</div> : (['uploads', 'outputs'] as const).map(group => groups[group].length ? <div className="file-group" key={group}><button type="button" className="file-group-title" aria-expanded={!collapsed[group]} onClick={() => setCollapsed(prev => ({ ...prev, [group]: !prev[group] }))}><span className="file-group-title-left"><LineIcon name="chevron" size={11} className={`file-group-chevron ${collapsed[group] ? '' : 'is-open'}`} /><span>{group === 'uploads' ? 'Inputs' : 'Outputs'}</span></span><span>{groups[group].length}</span></button>{!collapsed[group] && groups[group].map(({ file, path, name, badge, context, size }) => {
+          const previewKind = isPreviewable(name, file);
+          return <div className={`file-item tone-${badge.tone}`} key={path}>
+            <div className="file-info">
+              <div className="file-title-row">
+                <span className="file-badge">{badge.label}</span>
+                {previewKind ? (
+                  <button type="button" className="file-name-btn" title={`Preview ${name}\n${path}`} onClick={() => setPreview({ path, name, kind: previewKind, size })}>{name}</button>
+                ) : (
+                  <strong title={`${name}\n${path}`}>{name}</strong>
+                )}
+              </div>
+              <span title={path}>{bytes(size)} · {context}</span>
+            </div>
+            <div className="file-actions">
+              {previewKind && <button type="button" className="file-action-icon file-preview-action" onClick={() => setPreview({ path, name, kind: previewKind, size })} aria-label={`Preview ${name}`} title="Preview"><LineIcon name="eye" size={14} /></button>}
+              <a className="file-action-icon" href={fileUrl(sessionId, path, true)} download={name} aria-label={`Download ${name}`} title="Download"><LineIcon name="download" size={14} /></a>
+              <button type="button" className={`file-action-icon ${file.remote ? 'file-import-action' : 'file-remove-action'}`} onClick={() => file.remote ? void importRemote(path) : remove(path)} disabled={busy || uploading || refreshing} aria-label={file.remote ? `Import ${name}` : `Remove ${name}`} title={file.remote ? 'Import to workspace' : 'Remove'}><LineIcon name={file.remote ? 'import' : 'trash'} size={14} /></button>
+            </div>
+          </div>;
+        })}</div> : null)}
       </div>
     </section>
     {pendingDelete && <div className="workspace-delete-confirm" role="alertdialog" aria-label="Remove file confirmation"><span>Remove this file?</span><button type="button" onClick={confirmRemove}>Remove</button><button type="button" onClick={() => setPendingDelete(null)}>Cancel</button></div>}
+    {preview && <FilePreviewModal sessionId={sessionId} file={preview} onClose={() => setPreview(null)} />}
   </aside>;
 }
 

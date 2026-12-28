@@ -53,6 +53,8 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
   const [error, setError] = useState('');
   const [uploadError, setUploadError] = useState('');
   const [connection, setConnection] = useState('');
+  const [showJumpBottom, setShowJumpBottom] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const controller = useRef<AbortController | null>(null);
   const occupied = useRef(false);
   const lastFocusRefresh = useRef(Date.now());
@@ -196,10 +198,25 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
     if (!result.deleted) throw new Error(result.error || 'File was not deleted.');
     setFiles(previous => previous.filter(file => workspacePathOf(file) !== path));
   };
+  const attachedFiles = files
+    .filter(file => workspacePathOf(file).startsWith('uploads/'))
+    .map(file => {
+      const path = workspacePathOf(file);
+      const raw = file.name || path.split('/').pop() || path;
+      return { path, name: raw.replace(/^[0-9a-fA-F]{32}_/, '') || raw };
+    });
+  const onChatScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setShowJumpBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 200);
+  };
+  const scrollToBottom = () => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+  };
   return <div className="conversation-pane" data-session-id={sessionId} style={{ display: active ? 'contents' : 'none' }}>
     <main className="main-column">
-      <div className="mobile-actions"><button className="mobile-menu-button" onClick={onOpenNavigation} aria-label="Open navigation"><LineIcon name="chevron" /></button><button className="mobile-workspace-button" onClick={() => setWorkspaceOpen(true)}>Workspace</button></div>
-      <div className="chat-scroll"><div id={active ? 'chat' : undefined} className="chat-content">
+      <div className="mobile-actions"><button className="mobile-menu-button" onClick={onOpenNavigation} aria-label="Open navigation"><LineIcon name="sidebar" size={17} /></button><button className="mobile-workspace-button" onClick={() => setWorkspaceOpen(true)}>Workspace</button></div>
+      <div ref={scrollRef} className="chat-scroll" onScroll={onChatScroll}><div id={active ? 'chat' : undefined} className="chat-content">
         {error && <div className="error-banner" role="status">{error}<button onClick={reconnect}>Retry connection</button></div>}
         {uploadError && <div className="error-banner dismissible" role="status"><span>{uploadError}</span><button type="button" onClick={() => setUploadError('')} aria-label="Dismiss upload error">Dismiss</button></div>}
         {connection && <div className="run-notice" role="status">{connection}</div>}
@@ -219,7 +236,8 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
         {running && <><p className="run-notice" role="status">{stopping ? 'Stopping' : status === 'queued' ? 'Queued' : 'Working'} — you can switch chats or start another conversation.</p><RunProgress entries={progress.entries} running /></>}
         {pending && !running && <p className="run-notice">Review the pending approval above before sending another message.</p>}
       </div></div>
-      <Composer models={config.models} prompt={prompt} onPromptChange={setPrompt} fileCount={files.filter(f => workspacePathOf(f).startsWith('uploads/')).length} running={running}
+      {showJumpBottom && <button type="button" className="scroll-bottom-btn" onClick={scrollToBottom} aria-label="Scroll to latest message" title="Jump to bottom"><LineIcon name="down" size={16} /></button>}
+      <Composer models={config.models} prompt={prompt} onPromptChange={setPrompt} fileCount={attachedFiles.length} attachedFiles={attachedFiles} onRemoveFile={path => void deleteFile(path).catch(caught => setUploadError(`Remove failed: ${(caught as Error).message}`))} running={running}
         disabled={loading || pending || uploading} model={model} turns={turns} onModelChange={setModel} onTurnsChange={setTurns}
         onSubmit={submit} onStop={stop} stopping={stopping} stopDisabled={!activeRunId}
         onAttach={() => inputRef.current?.click()} sendId={active ? 'send' : undefined} />
