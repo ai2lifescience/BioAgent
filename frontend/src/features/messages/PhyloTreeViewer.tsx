@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useViewerWidth } from './useViewerWidth';
 
 interface TreeNode {
   id: number;
@@ -64,7 +65,14 @@ function parseNewick(raw: string): TreeNode | null {
   }
 }
 
-function buildRectangularLayout(root: TreeNode, useBranchLengths: boolean) {
+// Reserve space for the monospaced 11.5px tip labels and their 8px offset.
+// Shrink branches first so the names stay legible in a narrow chat column.
+function tipLabelWidth(leaves: TreeNode[]) {
+  const characters = leaves.reduce((longest, leaf) => Math.max(longest, leaf.name.length), 0);
+  return Math.ceil(characters * 7.5) + 12;
+}
+
+function buildRectangularLayout(root: TreeNode, useBranchLengths: boolean, viewportWidth: number) {
   const leaves: TreeNode[] = [];
   const collectLeaves = (n: TreeNode) => {
     if (!n.children.length) leaves.push(n);
@@ -73,10 +81,10 @@ function buildRectangularLayout(root: TreeNode, useBranchLengths: boolean) {
   collectLeaves(root);
 
   const ROW_H = 24;
-  const PAD_X = 24;
+  const PAD_X = viewportWidth < 480 ? 12 : 24;
   const PAD_Y = 20;
-  const TREE_W = 460;
-  const LABEL_W = 240;
+  const LABEL_W = tipLabelWidth(leaves);
+  const TREE_W = Math.max(100, viewportWidth - PAD_X * 2 - LABEL_W);
 
   let maxDepth = 0;
   const computeDepth = (n: TreeNode, d: number) => {
@@ -116,7 +124,7 @@ function buildRectangularLayout(root: TreeNode, useBranchLengths: boolean) {
   return { nodes, width, height, leafCount: leaves.length, maxDepth };
 }
 
-function buildRadialLayout(root: TreeNode) {
+function buildRadialLayout(root: TreeNode, viewportWidth: number) {
   const leaves: TreeNode[] = [];
   const collect = (n: TreeNode) => {
     if (!n.children.length) leaves.push(n);
@@ -124,9 +132,10 @@ function buildRadialLayout(root: TreeNode) {
   };
   collect(root);
 
-  const CX = 310;
-  const CY = 260;
-  const RADIUS = 165;
+  const labelSpace = tipLabelWidth(leaves);
+  const RADIUS = Math.max(52, Math.min(260, viewportWidth / 2) - labelSpace);
+  const CY = RADIUS + labelSpace;
+  const CX = Math.max(viewportWidth / 2, CY);
   let maxDepth = 0;
   const depthScan = (n: TreeNode, d: number) => {
     const cur = d + (n.length || 0.01);
@@ -158,7 +167,7 @@ function buildRadialLayout(root: TreeNode) {
     return cur;
   };
   place(root, 0);
-  return { nodes, width: 620, height: 520, leafCount: leaves.length };
+  return { nodes, width: CX * 2, height: CY * 2, leafCount: leaves.length };
 }
 
 export function PhyloTreeViewer({ newick, title }: { newick: string; title?: string }) {
@@ -168,14 +177,15 @@ export function PhyloTreeViewer({ newick, title }: { newick: string; title?: str
   const [zoom, setZoom] = useState(1);
   const [hovered, setHovered] = useState<TreeNode | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [canvasRef, width] = useViewerWidth();
 
   const rectLayout = useMemo(
-    () => (root && layoutMode !== 'radial' ? buildRectangularLayout(root, layoutMode === 'phylogram') : null),
-    [root, layoutMode],
+    () => (root && layoutMode !== 'radial' ? buildRectangularLayout(root, layoutMode === 'phylogram', width || 748) : null),
+    [root, layoutMode, width],
   );
   const radialLayout = useMemo(
-    () => (root && layoutMode === 'radial' ? buildRadialLayout(root) : null),
-    [root, layoutMode],
+    () => (root && layoutMode === 'radial' ? buildRadialLayout(root, width || 620) : null),
+    [root, layoutMode, width],
   );
 
   if (!root) return <div className="workspace-error">Could not parse Newick phylogenetic tree.</div>;
@@ -228,7 +238,7 @@ export function PhyloTreeViewer({ newick, title }: { newick: string; title?: str
         )}
       </div>
 
-      <div className="phylo-canvas-scroll">
+      <div className="phylo-canvas-scroll" ref={canvasRef}>
         {rectLayout && (
           <svg
             ref={svgRef}

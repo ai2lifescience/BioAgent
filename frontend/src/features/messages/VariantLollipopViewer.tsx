@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useViewerWidth } from './useViewerWidth';
 
 export type VariantVisualMode = 'lollipop' | 'coverage';
 
@@ -142,9 +143,10 @@ function LollipopTrack({ rows }: { rows: string[][] }) {
   }, [variants, selectedGene, onlyNonSyn]);
 
   const maxPos = Math.max(100, ...visible.map(v => v.pos));
-  const W = 740;
+  const [trackRef, width] = useViewerWidth();
+  const W = Math.max(270, width - 8);
   const H = 180;
-  const PAD_L = 42;
+  const PAD_L = W < 450 ? 20 : 42;
   const PAD_R = 24;
   const TRACK_Y = 142;
 
@@ -178,7 +180,7 @@ function LollipopTrack({ rows }: { rows: string[][] }) {
         </div>
       </div>
 
-      <div className="variant-svg-scroll">
+      <div ref={trackRef} className="variant-svg-scroll">
         <svg viewBox={`0 0 ${W} ${H}`} className="variant-svg" role="img" aria-label="Variant lollipop track">
           {/* Gene backbone track */}
           <rect x={PAD_L} y={TRACK_Y - 5} width={W - PAD_L - PAD_R} height={10} rx="5" className="variant-backbone" />
