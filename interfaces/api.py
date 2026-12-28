@@ -244,17 +244,36 @@ def list_session_messages(session_id: str) -> dict[str, Any]:
                 queued = None
             queued_result = queued.get("result") if isinstance(queued, dict) else None
             if isinstance(queued_result, dict) and isinstance(queued_result.get("approvals"), list):
-                pending = {"approvals": queued_result["approvals"]}
-        return {
-            "session_id": identifier,
-            "messages": messages,
-            "pending_approval": {
+                pending = {
+                    "approvals": queued_result["approvals"],
+                    "elapsed_seconds": queued_result.get("elapsed_seconds"),
+                    "model_key": queued_result.get("model_key") or queued.get("model_key"),
+                    "max_turns": queued_result.get("max_turns") or queued.get("max_turns"),
+                    "evidence": queued_result.get("evidence"),
+                    "trace": queued_result.get("trace"),
+                }
+        pending_payload = None
+        if pending:
+            from tools.infrastructure.tool_support.evidence import EvidenceCollector
+            pending_evidence = pending.get("evidence")
+            if not isinstance(pending_evidence, dict):
+                pending_evidence = EvidenceCollector().collect(pending.get("tool_results") or [])
+            pending_payload = {
                 "session_id": identifier,
                 "answer": "Review the requested tool arguments and approve or reject each pending call.",
                 "status": "pending_approval",
                 "approval_required": True,
                 "approvals": pending["approvals"],
-            } if pending else None,
+                "elapsed_seconds": float(pending.get("elapsed_seconds") or 0.0),
+                "model_key": pending.get("model_key"),
+                "max_turns": pending.get("max_turns"),
+                "evidence": pending_evidence,
+                "trace": pending.get("events") if isinstance(pending.get("events"), list) else (pending.get("trace") or []),
+            }
+        return {
+            "session_id": identifier,
+            "messages": messages,
+            "pending_approval": pending_payload,
         }
 
     return asyncio.run(_list())

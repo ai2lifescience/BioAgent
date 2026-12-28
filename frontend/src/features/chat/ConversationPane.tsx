@@ -199,7 +199,10 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
     setFiles(previous => previous.filter(file => workspacePathOf(file) !== path));
   };
   const attachedFiles = files
-    .filter(file => workspacePathOf(file).startsWith('uploads/'))
+    .filter(file => {
+      const path = workspacePathOf(file);
+      return path.startsWith('uploads/') && !path.startsWith('uploads/imported/') && !path.startsWith('uploads/examples/');
+    })
     .map(file => {
       const path = workspacePathOf(file);
       const raw = file.name || path.split('/').pop() || path;

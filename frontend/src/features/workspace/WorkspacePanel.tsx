@@ -77,7 +77,9 @@ function isPreviewable(name: string, file: WorkspaceFile): 'image' | 'markdown' 
 function contextOf(file: WorkspaceFile, path: string, disambiguate = false) {
   const parts = path.split('/').filter(Boolean);
   let base = file.remote ? 'remote output' : file.kind || 'file';
-  if (parts[0] === 'outputs' && parts.length >= 3) base = parts[1].replaceAll('_', ' ');
+  if (path.startsWith('uploads/imported/')) base = 'imported artifact';
+  else if (path.startsWith('uploads/examples/')) base = 'example input';
+  else if (parts[0] === 'outputs' && parts.length >= 3) base = parts[1].replaceAll('_', ' ');
   if (disambiguate && parts.length >= 3) {
     const parent = parts[parts.length - 2];
     if (parent && parent !== parts[1]) {
@@ -213,7 +215,8 @@ export function WorkspacePanel({
       const path = workspacePathOf(file);
       const name = nameOf(file, path);
       const badge = badgeOf(name, file);
-      const category: 'uploads' | 'outputs' = path.startsWith('uploads/') ? 'uploads' : 'outputs';
+      const category: 'uploads' | 'outputs' =
+        path.startsWith('uploads/') && !path.startsWith('uploads/imported/') ? 'uploads' : 'outputs';
       nameCounts.set(name, (nameCounts.get(name) || 0) + 1);
       return { file, index, path, name, badge, category, size: Number(file.size || 0) };
     });
