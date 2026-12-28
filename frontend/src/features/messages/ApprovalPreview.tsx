@@ -40,6 +40,11 @@ interface SinglePipelinePlan {
   outputs?: Record<string, unknown> | string[];
 }
 
+export interface LiveStepState {
+  status: string;
+  elapsedSeconds?: number;
+}
+
 export interface ApprovalSummaryMeta {
   kind: 'workflow' | 'pipeline' | 'python' | 'generic';
   title: string;
@@ -323,7 +328,15 @@ function renderInputValue(value: unknown): ReactNode {
   );
 }
 
-function WorkflowDagPreview({ plan }: { plan: WorkflowPlan }) {
+function statusClassOf(status: string | undefined): 'running' | 'succeeded' | 'failed' | 'waiting' {
+  const s = String(status || '').toLowerCase();
+  if (s === 'running' || s === 'queued' || s === 'cancelling') return 'running';
+  if (s === 'succeeded' || s === 'ok' || s === 'completed') return 'succeeded';
+  if (s === 'failed' || s === 'error' || s === 'blocked' || s === 'cancelled') return 'failed';
+  return 'waiting';
+}
+
+function WorkflowDagPreview({ plan, stepStatuses }: { plan: WorkflowPlan; stepStatuses?: Record<string, LiveStepState> }) {
   const steps = plan.steps || [];
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const dag = useMemo(() => layoutDag(steps), [steps]);
@@ -381,24 +394,31 @@ function WorkflowDagPreview({ plan }: { plan: WorkflowPlan }) {
             {dag.nodes.map((node, idx) => {
               const isSelected = selectedId === node.step.id;
               const isDim = Boolean(highlightedIds && !highlightedIds.has(node.step.id));
+              const live = stepStatuses?.[node.step.id];
+              const stClass = statusClassOf(live?.status || node.step.status);
               const shortLabel = humanizeSlug(node.step.pipeline);
               const clippedLabel = shortLabel.length > 22 ? `${shortLabel.slice(0, 21)}…` : shortLabel;
               return (
                 <g
                   key={node.step.id}
                   transform={`translate(${node.x}, ${node.y})`}
-                  className={`dag-node ${isSelected ? 'is-selected' : ''} ${isDim ? 'is-dim' : ''}`}
+                  className={`dag-node dag-state-${stClass} ${isSelected ? 'is-selected' : ''} ${isDim ? 'is-dim' : ''}`}
                   onClick={() => setSelectedId(prev => (prev === node.step.id ? null : node.step.id))}
                 >
-                  <title>{`${node.step.id}: ${shortLabel}`}</title>
+                  <title>{`${node.step.id}: ${shortLabel}${live?.status ? ` (${live.status})` : ''}`}</title>
                   <rect width={dag.nodeW} height={dag.nodeH} rx="9" ry="9" className="dag-node-box" />
                   <circle cx="17" cy="18" r="8.5" className="dag-node-badge" />
                   <text x="17" y="21.5" textAnchor="middle" className="dag-node-num">
-                    {idx + 1}
+                    {stClass === 'succeeded' ? '✓' : stClass === 'failed' ? '✕' : idx + 1}
                   </text>
                   <text x="31" y="21.5" className="dag-node-id">
                     {node.step.id}
                   </text>
+                  {live?.elapsedSeconds !== undefined && stClass === 'succeeded' && (
+                    <text x={dag.nodeW - 9} y="21" textAnchor="end" className="dag-node-time">
+                      {formatDuration(Math.round(live.elapsedSeconds))}
+                    </text>
+                  )}
                   <text x="11" y="40" className="dag-node-pipe">
                     {clippedLabel}
                   </text>
@@ -717,7 +737,7 @@ function GenericApprovalPreview({ args }: { args: Record<string, unknown> | unde
 // Compact Post-Decision Summary (keeps a simple visual version after approval)
 // ---------------------------------------------------------------------------
 
-function CompactWorkflowDag({ plan }: { plan: WorkflowPlan }) {
+function CompactWorkflowDag({ plan, stepStatuses }: { plan: WorkflowPlan; stepStatuses?: Record<string, LiveStepState> }) {
   const steps = plan.steps || [];
   const dag = useMemo(() => layoutDag(steps, true), [steps]);
   const markerId = `dag-arrow-mini-${plan.workflow_id.slice(0, 8)}`;
@@ -753,14 +773,16 @@ function CompactWorkflowDag({ plan }: { plan: WorkflowPlan }) {
             );
           })}
           {dag.nodes.map((node, idx) => {
+            const live = stepStatuses?.[node.step.id];
+            const stClass = statusClassOf(live?.status || node.step.status);
             const label = node.step.id.length > 12 ? `${node.step.id.slice(0, 11)}…` : node.step.id;
             return (
-              <g key={node.step.id} transform={`translate(${node.x}, ${node.y})`} className="dag-node-mini">
-                <title>{`${node.step.id}: ${humanizeSlug(node.step.pipeline)}`}</title>
+              <g key={node.step.id} transform={`translate(${node.x}, ${node.y})`} className={`dag-node-mini dag-state-${stClass}`}>
+                <title>{`${node.step.id}: ${humanizeSlug(node.step.pipeline)}${live?.status ? ` · ${live.status}` : ''}`}</title>
                 <rect width={dag.nodeW} height={dag.nodeH} rx="7" ry="7" className="dag-node-box" />
                 <circle cx="14" cy={dag.nodeH / 2} r="7.5" className="dag-node-badge" />
                 <text x="14" y={dag.nodeH / 2 + 3.5} textAnchor="middle" className="dag-node-num">
-                  {idx + 1}
+                  {stClass === 'succeeded' ? '✓' : stClass === 'failed' ? '✕' : idx + 1}
                 </text>
                 <text x="27" y={dag.nodeH / 2 + 4} className="dag-node-id-mini">
                   {label}
@@ -774,11 +796,11 @@ function CompactWorkflowDag({ plan }: { plan: WorkflowPlan }) {
   );
 }
 
-export function ApprovalCompactSummary({ item }: { item: Approval }) {
+export function ApprovalCompactSummary({ item, stepStatuses }: { item: Approval; stepStatuses?: Record<string, LiveStepState> }) {
   const rawArgs = item.arguments && typeof item.arguments === 'object' ? (item.arguments as Record<string, unknown>) : undefined;
 
   if (isWorkflowPlan(item.plan)) {
-    return <CompactWorkflowDag plan={item.plan} />;
+    return <CompactWorkflowDag plan={item.plan} stepStatuses={stepStatuses} />;
   }
 
   if (isSinglePipelinePlan(item.plan)) {
@@ -831,14 +853,14 @@ export function ApprovalCompactSummary({ item }: { item: Approval }) {
 // Unified Body + Secondary Raw JSON Toggle
 // ---------------------------------------------------------------------------
 
-export function ApprovalPreview({ item }: { item: Approval }) {
+export function ApprovalPreview({ item, stepStatuses }: { item: Approval; stepStatuses?: Record<string, LiveStepState> }) {
   const rawArgs = item.arguments && typeof item.arguments === 'object' ? (item.arguments as Record<string, unknown>) : undefined;
   const rawPayload = item.plan ? { action: item.arguments, plan: item.plan } : item.arguments;
 
   return (
     <div className="approval-body">
       {isWorkflowPlan(item.plan) ? (
-        <WorkflowDagPreview plan={item.plan} />
+        <WorkflowDagPreview plan={item.plan} stepStatuses={stepStatuses} />
       ) : isSinglePipelinePlan(item.plan) ? (
         <SinglePipelinePreview plan={item.plan} />
       ) : rawArgs && typeof rawArgs.code === 'string' ? (

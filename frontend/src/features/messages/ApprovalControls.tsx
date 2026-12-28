@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Approval, RunResult, StreamFrame } from '../../types';
 import { createApiClient } from '../../api';
 import { ApprovalCompactSummary, ApprovalPreview, describeApproval } from './ApprovalPreview';
+import type { LiveStepState } from './ApprovalPreview';
 
 export interface ApprovalMeta { approved?: boolean; intermediate?: boolean; item?: Approval }
 interface Props { result: RunResult; busy: boolean; onResult: (result: RunResult, meta?: ApprovalMeta) => void; onBusy: (busy: boolean) => void; onProgress?: (frame: StreamFrame) => void }
@@ -13,6 +14,8 @@ export default function ApprovalControls({ result, busy, onResult, onBusy, onPro
   useEffect(() => () => controllerRef.current?.abort(), []);
   const [expandedMap, setExpandedMap] = useState<Record<string, boolean>>({});
   const [decidedMap, setDecidedMap] = useState<Record<string, 'approved' | 'rejected'>>({});
+  const [stepStates, setStepStates] = useState<Record<string, Record<string, LiveStepState>>>({});
+  const stepStartedRef = useRef<Record<string, number>>({});
 
   if (!Array.isArray(result.approvals) || !result.approvals.length) return null;
 
@@ -30,6 +33,24 @@ export default function ApprovalControls({ result, busy, onResult, onBusy, onPro
         onProgress?.(frame);
         if (frame.event === 'pipeline_job_status') {
           const state = String(frame.payload.status || 'running');
+          if (frame.payload.workflow_id && frame.payload.step_id) {
+            const sid = String(frame.payload.step_id);
+            const timerKey = `${key}:${sid}`;
+            if (['running', 'queued'].includes(state) && !stepStartedRef.current[timerKey]) {
+              stepStartedRef.current[timerKey] = Date.now();
+            }
+            const elapsedSeconds =
+              ['succeeded', 'failed', 'cancelled'].includes(state) && stepStartedRef.current[timerKey]
+                ? (Date.now() - stepStartedRef.current[timerKey]) / 1000
+                : undefined;
+            setStepStates(prev => ({
+              ...prev,
+              [key]: {
+                ...(prev[key] || {}),
+                [sid]: { status: state, elapsedSeconds },
+              },
+            }));
+          }
           const message = frame.payload.workflow_id
             ? `Workflow step ${String(frame.payload.step_id)} · ${state}`
             : ['queued', 'running'].includes(state)
@@ -108,7 +129,11 @@ export default function ApprovalControls({ result, busy, onResult, onBusy, onPro
               </div>
             </header>
 
-            {expanded ? <ApprovalPreview item={item} /> : <ApprovalCompactSummary item={item} />}
+            {expanded ? (
+              <ApprovalPreview item={item} stepStatuses={stepStates[item.approval_id]} />
+            ) : (
+              <ApprovalCompactSummary item={item} stepStatuses={stepStates[item.approval_id]} />
+            )}
 
             {isPending && (
               <div className="approval-actions">

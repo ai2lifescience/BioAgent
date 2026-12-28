@@ -58,6 +58,7 @@ def describe(pipelines):
         'PDB structure viewer': ['pdb_download', 'structure_inspect'],
         'Knowledge ingest and retrieve': ['knowledge_ingest', 'knowledge_status', 'knowledge_retrieve'],
         'Plot synthetic data': ['python_execute'],
+        'Interactive bio visualizations': ['python_execute'],
         'Research and report': ['pubmed_search', 'web_fetch', 'evidence_retrieve', 'report_review', 'report_synthesize', 'report_write'],
     }
     starters = {}

@@ -5,6 +5,11 @@ import { workspacePathOf } from '../../types';
 import { LineIcon } from '../../components/icons';
 import { applicationUrl } from '../../applicationUrl';
 import renderMarkdown from '../messages/markdown';
+import { TableExplorer } from './TableExplorer';
+import { PlotlyViewer } from '../messages/PlotlyViewer';
+import { detectTaxonomyTable, TaxonomyViewer } from '../messages/TaxonomyViewer';
+import { PhyloTreeViewer } from '../messages/PhyloTreeViewer';
+import { detectVariantTable, VariantLollipopViewer } from '../messages/VariantLollipopViewer';
 
 export interface WorkspacePanelProps {
   sessionId: string;
@@ -55,28 +60,38 @@ const TONE_META: Record<FileTone, { label: string; rank: number }> = {
 };
 
 function badgeOf(name: string, file: WorkspaceFile): { label: string; tone: FileTone } {
+  const lower = name.toLowerCase();
+  if (lower.endsWith('.plotly.json')) return { label: 'CHART', tone: 'image' };
   const ext = extOf(name);
   if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'pdf'].includes(ext)) return { label: ext.toUpperCase(), tone: 'image' };
-  if (['csv', 'tsv', 'xlsx', 'xls'].includes(ext)) return { label: ext.toUpperCase(), tone: 'table' };
-  if (['md', 'markdown', 'txt', 'html', 'docx', 'rtf'].includes(ext)) return { label: ext === 'markdown' ? 'MD' : ext.toUpperCase(), tone: 'doc' };
+  if (['csv', 'tsv'].includes(ext)) return { label: ext.toUpperCase(), tone: 'table' };
+  if (['md', 'markdown', 'txt', 'html', 'htm', 'docx', 'rtf'].includes(ext)) return { label: ext === 'markdown' ? 'MD' : ext.toUpperCase(), tone: 'doc' };
+  if (['nwk', 'newick', 'tree', 'tre'].includes(ext)) return { label: 'TREE', tone: 'seq' };
   if (['fasta', 'fa', 'fna', 'faa', 'fastq', 'fq', 'gff', 'gff3', 'gtf', 'gbk', 'bed', 'vcf', 'bam', 'sam'].includes(ext)) return { label: ext.slice(0, 5).toUpperCase(), tone: 'seq' };
   if (['cif', 'mmcif', 'pdb', 'sdf', 'mol2'].includes(ext)) return { label: ext === 'mmcif' ? 'CIF' : ext.toUpperCase(), tone: 'struct' };
   if (['py', 'r', 'sh', 'wdl', 'json', 'yaml', 'yml', 'log'].includes(ext)) return { label: ext.toUpperCase(), tone: 'code' };
   if (['zip', 'tar', 'gz', 'tgz'].includes(ext)) return { label: ext === 'tgz' ? 'TGZ' : ext.toUpperCase(), tone: 'archive' };
   return { label: (ext || file.kind || 'FILE').slice(0, 5).toUpperCase(), tone: 'default' };
 }
-function isPreviewable(name: string, file: WorkspaceFile): 'image' | 'markdown' | 'table' | 'text' | null {
+type PreviewKind = 'image' | 'markdown' | 'table' | 'html' | 'plotly' | 'phylo' | 'text';
+function isPreviewable(name: string, file: WorkspaceFile): PreviewKind | null {
   const path = workspacePathOf(file);
   if (path.startsWith('pipeline-bundles/')) return null;
   const lower = name.toLowerCase();
   const size = Number(file.size || 0);
+  if (lower.endsWith('.plotly.json')) return 'plotly';
   if (/\.(?:png|jpe?g|gif|webp|svg)$/.test(lower)) {
     if (file.remote && size > 15 * 1024 * 1024) return null;
     return 'image';
   }
+  if (/\.(?:html?)$/.test(lower)) {
+    if (size > 15 * 1024 * 1024) return null;
+    return 'html';
+  }
+  if (/\.(?:nwk|newick|tree|tre)$/.test(lower)) return 'phylo';
   if (/\.(?:md|markdown)$/.test(lower)) return 'markdown';
   if (/\.(?:csv|tsv)$/.test(lower)) return 'table';
-  if (/\.(?:txt|json|py|sh|wdl|ya?ml|fasta|fa|fna|faa|bed|gff3?|gtf|vcf|log|html|xml|r|js|ts|css)$/.test(lower)) return 'text';
+  if (/\.(?:txt|json|py|sh|wdl|ya?ml|fasta|fa|fna|faa|bed|gff3?|gtf|vcf|log|xml|r|js|ts|css)$/.test(lower)) return 'text';
   return null;
 }
 function contextOf(file: WorkspaceFile, path: string, disambiguate = false) {
@@ -116,16 +131,17 @@ function parseDelimited(text: string, sep: string): string[][] {
       cells.push(cur);
       rows.push(cells);
     }
-    if (rows.length >= 101) break;
+    if (rows.length >= 1001) break;
   }
   return rows;
 }
 
-function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; file: { path: string; name: string; kind: 'image' | 'markdown' | 'table' | 'text'; size?: number; remote?: boolean }; onClose: () => void }) {
+function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; file: { path: string; name: string; kind: PreviewKind; size?: number; remote?: boolean }; onClose: () => void }) {
   const [content, setContent] = useState<string>('');
   const [truncated, setTruncated] = useState(false);
   const [loading, setLoading] = useState(file.kind !== 'image');
   const [err, setErr] = useState('');
+  const [viewTab, setViewTab] = useState<'visual' | 'raw'>('visual');
 
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
@@ -134,11 +150,12 @@ function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; fil
   }, [onClose]);
 
   useEffect(() => {
+    setViewTab('visual');
     if (file.kind === 'image') return;
     let alive = true;
     setLoading(true); setErr(''); setTruncated(false);
-    const limit = 200_000;
-    const useRange = Boolean(file.remote && (file.size || 0) > limit);
+    const limit = file.kind === 'html' ? 15_000_000 : file.kind === 'plotly' ? 4_000_000 : 400_000;
+    const useRange = Boolean(file.remote && file.kind !== 'html' && file.kind !== 'plotly' && (file.size || 0) > limit);
     fetch(fileUrl(sessionId, file.path), useRange ? { headers: { Range: `bytes=0-${limit - 1}` } } : undefined)
       .then(async res => {
         if (!res.ok && res.status !== 206) throw new Error(`Could not load preview (${res.status}).`);
@@ -162,14 +179,41 @@ function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; fil
     return parseDelimited(content, sep);
   }, [file.kind, file.name, content]);
 
+  const taxonomyMatch = useMemo(() => (tableRows.length ? detectTaxonomyTable(tableRows) : null), [tableRows]);
+  const variantMatch = useMemo(() => (tableRows.length && !taxonomyMatch ? detectVariantTable(tableRows) : null), [tableRows, taxonomyMatch]);
+  const plotlySpec = useMemo(() => {
+    if (file.kind !== 'plotly' || !content) return null;
+    try { return JSON.parse(content) as Record<string, unknown>; } catch { return null; }
+  }, [file.kind, content]);
+
+  const hasVisualToggle =
+    file.kind === 'html' ||
+    file.kind === 'phylo' ||
+    file.kind === 'plotly' ||
+    Boolean(taxonomyMatch || variantMatch);
+  const visualTabLabel =
+    file.kind === 'html' ? 'Rendered'
+      : file.kind === 'phylo' ? 'Tree'
+        : file.kind === 'plotly' ? 'Interactive'
+          : taxonomyMatch ? 'Taxonomy'
+            : variantMatch?.mode === 'coverage' ? 'Coverage'
+              : 'Variants';
+  const rawTabLabel = file.kind === 'table' ? 'Table' : 'Source';
+
   return <div className="preview-modal-backdrop" role="dialog" aria-modal="true" aria-label={`Preview ${file.name}`} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="preview-modal">
+    <div className={`preview-modal ${file.kind === 'html' || taxonomyMatch || variantMatch || file.kind === 'phylo' || file.kind === 'plotly' ? 'is-wide' : ''}`}>
       <header className="preview-modal-header">
         <div className="preview-modal-title">
           <strong>{file.name}</strong>
           <small title={file.path}>{file.size ? `${bytes(file.size)} · ` : ''}{file.path}</small>
         </div>
         <div className="preview-modal-actions">
+          {hasVisualToggle && !loading && !err && (
+            <div className="viz-segmented" role="tablist" aria-label="Preview mode">
+              <button type="button" role="tab" aria-selected={viewTab === 'visual'} className={viewTab === 'visual' ? 'is-active' : ''} onClick={() => setViewTab('visual')}>{visualTabLabel}</button>
+              <button type="button" role="tab" aria-selected={viewTab === 'raw'} className={viewTab === 'raw' ? 'is-active' : ''} onClick={() => setViewTab('raw')}>{rawTabLabel}</button>
+            </div>
+          )}
           <a className="preview-download-btn" href={fileUrl(sessionId, file.path, true)} download={file.name}>Download</a>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close preview"><LineIcon name="close" size={16} /></button>
         </div>
@@ -180,22 +224,46 @@ function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; fil
         {!loading && !err && file.kind === 'image' && (
           <div className="preview-image-wrap"><img src={fileUrl(sessionId, file.path)} alt={file.name} /></div>
         )}
+        {!loading && !err && file.kind === 'html' && (
+          viewTab === 'visual' ? (
+            <iframe className="preview-html-frame" title={file.name} sandbox="allow-scripts" srcDoc={content} />
+          ) : (
+            <pre className="preview-text">{content.slice(0, 200_000)}</pre>
+          )
+        )}
+        {!loading && !err && file.kind === 'plotly' && (
+          viewTab === 'visual' && plotlySpec ? (
+            <PlotlyViewer spec={plotlySpec} height={460} />
+          ) : (
+            <pre className="preview-text">{content.slice(0, 200_000)}</pre>
+          )
+        )}
+        {!loading && !err && file.kind === 'phylo' && (
+          viewTab === 'visual' ? (
+            <PhyloTreeViewer newick={content} title={file.name} />
+          ) : (
+            <pre className="preview-text">{content}</pre>
+          )
+        )}
         {!loading && !err && file.kind === 'markdown' && (
           <div className="preview-markdown message-body">{renderMarkdown(content)}</div>
         )}
         {!loading && !err && file.kind === 'table' && (
-          tableRows.length ? <div className="markdown-table-wrap preview-table-wrap">
-            <table>
-              <thead><tr>{tableRows[0].map((cell, i) => <th key={i} title={cell}>{cell}</th>)}</tr></thead>
-              <tbody>{tableRows.slice(1).map((row, r) => <tr key={r}>{tableRows[0].map((_, c) => { const val = row[c] ?? ''; return <td key={c} title={val}>{val}</td>; })}</tr>)}</tbody>
-            </table>
-            {tableRows.length >= 101 && <p className="preview-note">Showing first 100 rows. Download the file to view all rows.</p>}
-          </div> : <div className="workspace-empty">Table is empty.</div>
+          viewTab === 'visual' && taxonomyMatch ? (
+            <TaxonomyViewer rows={tableRows} mode={taxonomyMatch.mode} />
+          ) : viewTab === 'visual' && variantMatch ? (
+            <VariantLollipopViewer rows={tableRows} mode={variantMatch.mode} />
+          ) : (
+            <TableExplorer
+              rows={tableRows}
+              maxRowsNote={tableRows.length >= 1001 ? 'Showing first 1,000 rows. Download the file to view all rows.' : undefined}
+            />
+          )
         )}
         {!loading && !err && file.kind === 'text' && (
           <pre className="preview-text">{content}</pre>
         )}
-        {truncated && <p className="preview-note">Preview truncated at 200 KB. Download the file for full contents.</p>}
+        {truncated && <p className="preview-note">Preview truncated to first 400 KB. Download the file for full contents.</p>}
       </div>
     </div>
   </div>;
@@ -211,7 +279,7 @@ export function WorkspacePanel({
   const [error, setError] = useState('');
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [preview, setPreview] = useState<{ path: string; name: string; kind: 'image' | 'markdown' | 'table' | 'text'; size?: number; remote?: boolean } | null>(null);
+  const [preview, setPreview] = useState<{ path: string; name: string; kind: PreviewKind; size?: number; remote?: boolean } | null>(null);
   const [typeFilter, setTypeFilter] = useState<'all' | FileTone>('all');
   const [sortBy, setSortBy] = useState<SortMode>('default');
   const [collapsed, setCollapsed] = useState<Record<'uploads' | 'outputs', boolean>>({ uploads: false, outputs: false });

@@ -89,6 +89,24 @@ const quickStarts: QuickStartItem[] = [
       'Do not return only a file path or download link.',
     ].join('\n\n'),
   },
+  {
+    label: 'Interactive bio visualizations',
+    desc: 'Prepare demo cohort, taxonomy, tree, variant, coverage & QC HTML data and render every interactive viewer',
+    tag: 'Visualizations',
+    icon: 'sparkles',
+    prompt: [
+      'Run a single self-contained `python_execute` script (no uploaded files or internet needed) that synthesizes realistic metagenomic & pathogen demo datasets and writes ALL 8 files below (declare all 8 in `output_paths`) so every built-in interactive viewer can be tested immediately:',
+      '1. `cohort_pcoa.plotly.json` — Standard Plotly JSON (`{"data": [...], "layout": {...}}`) for a 2D PCA of 24 synthetic gut metagenomes across 3 clinical groups (`Healthy Control`, `IBD`, `ICU`; 8 samples each) with 3 colored scatter traces (`mode: "markers"`, marker size 10, `text` = sample IDs, PC1/PC2 variance explained in axis titles, title `"Gut Microbiome Cohort PCA"`). Renders **inline in chat**.',
+      '2. `cohort_phylo.nwk` — Valid Newick UPGMA tree (using `scipy.cluster.hierarchy.linkage(method="average")` on pairwise distances of 12 representative samples: `HC_01..HC_04`, `IBD_01..IBD_04`, `ICU_01..ICU_04`) with 4-decimal branch lengths ending in `;`. Renders **inline in chat**.',
+      '3. `taxonomy_profile.tsv` — Single-sample taxonomic profile (`tax_id`, `name`, `rank`, `count`, `fraction`) with realistic bacteria across `species`, `genus`, and `phylum` ranks (≥15 species such as *Lactobacillus crispatus*, *Faecalibacterium prausnitzii*, *Bacteroides uniformis*, *Escherichia coli*, *Klebsiella pneumoniae*, etc.) for the **Taxonomic Sunburst & Top-N Bar** preview.',
+      '4. `species_abundance_matrix.tsv` — Multi-sample abundance matrix (`sample_id` followed by 10 underscored gut species columns summing to ~100% per sample across `HC_01..HC_08`, `IBD_01..IBD_08`, `ICU_01..ICU_08`, showing clear dysbiosis shifts) for the **Cohort Stacked Composition** preview.',
+      '5. `variant_risk_report.tsv` — Viral variant risk table (`Position`, `Gene`, `Nucleotide_change`, `Amino_acid_variant`, `Variant_effect`, `Receptor_binding_risk_SAalpha2_6`, `Immune_escape_risk`, `Antigenic_site`, `Call_confidence`) across `Gene_HA` (1–1700 bp) and `Gene_NA` (1–1410 bp) with realistic High (`Immune_escape_risk=2`), Medium (`Receptor_binding_risk_SAalpha2_6=1`), Low (`antigen site_Ca/Sb`), and None (`0` / synonymous) mutations for the **Variant Lollipop** preview.',
+      '6. `segments.tsv` — 8-segment influenza depth table (`sample`, `segment`, `accession`, `mean_depth`, `depth_status`) for `PB2, PB1, PA, HA, NP, NA, MP, NS` (including one segment near 18× and others 25×–65×) for the **Segment Coverage Depth** preview.',
+      '7. `qc_summary_report.html` — Self-contained styled HTML QC summary report (MultiQC-style header, sample QC metric cards, clean HTML table, and a small inline JS filter button) for the **Sandboxed HTML Preview**.',
+      '8. `amr_hits.tsv` — Antimicrobial resistance table (`gene`, `drug_class`, `identity`, `coverage`, `depth`, `risk_level`, `reads`) with 15 rows across High/Medium/Low risk classes for the **Interactive Table Explorer** (search, sort, inline data bars, risk badges).',
+      'After `python_execute` succeeds, summarize each created workspace path and briefly tell the user which interactive viewer opens inline or via Workspace → Preview.',
+    ].join('\n\n'),
+  },
 ];
 
 type PipelineCategory = 'All' | 'Metagenomics' | 'Bacterial' | 'Viral' | 'AMR & Risk' | 'Annotation';
@@ -104,7 +122,7 @@ function pipelineCategory(entry: Pipeline): Exclude<PipelineCategory, 'All'> {
 
 const CATEGORIES: PipelineCategory[] = ['All', 'Metagenomics', 'Bacterial', 'Viral', 'AMR & Risk', 'Annotation'];
 
-export function QuickStarts({ pipelines, isolated, capabilities, onChoose }: { pipelines: Pipeline[]; isolated?: boolean; capabilities?: AppConfig['capabilities']; onChoose: (text: string) => void }) {
+export function QuickStarts({ pipelines, capabilities, onChoose }: { pipelines: Pipeline[]; isolated?: boolean; capabilities?: AppConfig['capabilities']; onChoose: (text: string) => void }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<PipelineCategory>('All');
   const badge = (state?: Capability) => state && state.status !== 'available'
@@ -133,7 +151,7 @@ export function QuickStarts({ pipelines, isolated, capabilities, onChoose }: { p
 
     <div className="onboarding-card">
       <div className="section-heading">
-        <div><span className="eyebrow">Quick starts</span><span className="section-note">Choose a guided starting point</span></div>
+        <div><span className="eyebrow">Quick starts</span></div>
         <span className="section-count">{pipelines.length} pipelines</span>
       </div>
       <div className="quick-grid">
@@ -151,8 +169,6 @@ export function QuickStarts({ pipelines, isolated, capabilities, onChoose }: { p
           </button>
         ))}
       </div>
-
-      {isolated && <p className="section-note">Availability reflects installed adapters and configuration; external services may still be unavailable.</p>}
 
       <details open className="pipeline-list">
         <summary>
