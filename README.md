@@ -9,7 +9,7 @@ The Python entry point is `harness.run_agent`; pipeline tools use the
 
 ## System Architecture
 
-![The LLM selects actions, the Harness calls tools, and the Intelligent workspace routes files to pipelines and results to viewers.](docs/images/system_architecture_v7.png)
+![The LLM selects actions, the Harness calls tools, and the Intelligent workspace routes files to pipelines and results to viewers.](docs/images/system_architecture_with_results.png)
 
 *Figure 1. The Harness coordinates the LLM and tools, including AutoGraph.
 The Intelligent workspace matches files to pipeline inputs and selects

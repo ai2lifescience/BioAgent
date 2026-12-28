@@ -18,7 +18,7 @@ The system has four principles:
 
 ## System map
 
-![A researcher guides the Harness, which exchanges actions and observations with the LLM, calls tools, and connects to the Intelligent workspace.](images/system_architecture_v7.png)
+![A researcher guides the Harness, which exchanges actions and observations with the LLM, calls tools, and connects to the Intelligent workspace.](images/system_architecture_with_results.png)
 
 *Figure 1. The Intelligent workspace matches uploaded, intermediate, and generated
 files to pipeline inputs. File types and table schemas determine how the

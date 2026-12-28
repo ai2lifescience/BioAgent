@@ -1,8 +1,48 @@
 # Pipeline Agent figure generation prompts
 
+## Current layout and illustrations
+
+The [current figure](system_architecture_with_results.png) is a 1600 × 1402 PNG.
+The [editable SVG](system_architecture_with_results.svg) contains the text, panel shapes,
+arrows, and diagram symbols. It embeds the researcher and protein artwork
+from the built-in ImageGen tool and the complete 1600 × 552
+[viewer reference](system_architecture_viewer_reference.png).
+The results occupy the bottom 552 rows of the PNG at their original resolution.
+
+The layout uses Lato with Arial as a fallback. The four solid fills are
+`#E8F2FD` for LLM, `#F4EEFD` for Harness, `#EBF9F6` for Tools, and
+`#EAF3FC` for the workspace. To refresh the charts, replace the embedded
+image with ID `viewer-reference` in the SVG and export at the original size.
+
+<details>
+<summary>ImageGen prompts for the layout draft and final illustrations</summary>
+
+The layout draft used the prior v7 figure and the viewer reference as inputs.
+The final SVG uses the original viewer image to preserve the plotted values.
+
+```text
+Edit the Pipeline Agent scientific figure in image 1. Image 1 is the design to preserve. Image 2 is a finished, exact replacement panel for the bottom of image 1. Produce ONE outstanding, crisp journal-quality landscape diagram. Make only these three changes.
+
+First, even out the blotchy colors everywhere. Every large colored region should look like a single perfectly uniform solid-color vector fill from edge to edge, including the corners. The canvas and all inter-panel spaces are solid clean pure white. Very pale powder blue #E8F2FD for the LLM panel, pale lavender #F4EEFD for Harness, pale mint #EBF9F6 for Tools and the lightest mist blue #EAF3FC for Intelligent workspace. Retain the restrained soft colors of the original. Use uniform solid navy #193854 for headings and captions, solid medium blue for LLM, solid violet for Harness, solid teal for Tools, and consistent thin slate-blue arrows. Keep letters one even color throughout the letterforms. The circle arrows around the gear should be a single even purple color. Give the icon fills a smooth uniform color. No gradients or fades, no textured paper, shadows, mottling, highlights, speckles, banding, streaks, lighting effects or edge darkening. Crisp anti-aliased flat vector style. Preserve all margins and leave some clean white space above the title.
+
+Second, in the Bioinformatics cell in Tools, keep the DNA double helix at left, and completely replace the scribbly blob next to it with a beautiful, instantly recognizable miniature protein ribbon diagram. Draw a compact well-folded globular protein with two distinct coiled alpha helices made of broad blue spiraling ribbon, a small folded sheet of two or three flat arrow-shaped beta strands in teal, and slender connecting loops. The loops join the secondary structures to form a connected folded ribbon. A precise textbook molecular cartoon with simple clean shapes readable at this small size. Two or three flat shades of blue and teal provide depth. No outline around the whole molecule, no brain shape, cloud, random squiggles or balls. Keep the two icons distinct above the word “Bioinformatics”.
+
+Third, keep the centered heading “Interactive results” once. Remove ALL existing charts below that heading and insert the full sheet in image 2 verbatim in their place. Preserve the entire 1600 × 552 reference as a single uniformly scaled intact insert. Give it the same width as the Intelligent workspace panel and adequate height without squishing the plots. Extend the bottom of the canvas a little as needed, maintaining an overall landscape format of approximately 1.2:1. Copy the white background, three thin light blue-gray vertical dividers, one light horizontal divider, and all eight plots with perfectly flat colors, uniform bars, readable dark navy labels and no surrounding frame. Retain the colored KEY next to the taxonomy ring from image 2, the blank blue QC header and empty light boxes, and the column names “Identity”, “Coverage”, “Risk” on the AMR table. No gridlines in the PAC scatter. Keep the orange vertical dashed line in Segment coverage. Captions left to right on top are exactly “PAC”, “Phylogenetic tree”, “Taxonomy profile”, “Abundance matrix”. Bottom captions are “Variant risk”, “Segment coverage”, “QC report”, “AMR hits table”. No extra text.
+
+Everything else in image 1 must stay the same. Preserve the exact top equation, the small researcher with glasses resting her chin on her hand at the laptop, the dashed bidirectional link, the three upper modules and all their captions, icons, arrows and arrow directions. Preserve the whole Intelligent workspace section with its file routing fork. Keep the original text spelling, letter case and spacing with NO dots between words or after DeepSeek. Keep “AutoGraph”, “MCP integration” and all other labels exactly as shown. No additional content. Ensure the complete figure fits with tidy even margins, no cropping.
+```
+
+The illustration prompt used the layout draft as its reference.
+
+```text
+Extract and refine TWO individual scientific illustrations from the supplied Pipeline Agent figure as one transparent PNG asset sheet for typesetting the diagram. Output a sparse 2:1 wide landscape canvas with transparent background and absolutely NO text or panels or additional imagery. Only two illustrations side by side, lots of clear air between them. The LEFT half contains the entire illustration of the specific small scientist in the supplied figure working at her laptop, exactly the same identity, colors and thoughtful pose, including her hand under her chin, round navy glasses, warm peach complexion and subtle smile, dark side-swept hair with a neat low bun, white lab coat over a teal blouse, and the full open slate blue laptop with white dot. The scientist sits behind a single thin horizontal desktop baseline under both figure and laptop. No furniture. Delicately inked, neat, attractive illustration with clean flat fills for a scientific paper. Frame the complete head and laptop with plenty of clear margin. The RIGHT half contains ONLY ONE isolated globular protein ribbon diagram based on the small blue and teal protein from the supplied illustration. A beautifully simple textbook molecular cartoon with two flat coiled sky-blue ribbon alpha helices showing alternating medium-blue front and darker blue reverse, a structured central set of three teal arrow-shaped beta strands arranged side by side, all connected with fine, purposeful curved navy loops. Clear legible ribbon shapes and clean silhouettes, optimized for a small size. No DNA, no letters, no symbols, no drop shadows. Visually balance the two isolated elements, centered at x=25% and x=75%, with generous transparent padding at the canvas edges and a completely blank central gutter. Keep them separated. Do not copy any of the background panels or other parts of the figure. Use the line art, color and character style of the input.
+```
+
+</details>
+
 ## Label spacing
 
-The [current figure](system_architecture_v7.png) is a 1448 × 1086 PNG. The
+The first v7 export was a 1448 × 1086 PNG. The
 built-in ImageGen tool edited v6 to replace
 separator dots with spaces and remove the trailing dots after DeepSeek.
 
