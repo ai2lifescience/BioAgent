@@ -1,0 +1,186 @@
+{
+  "checks": [
+    {
+      "id": "D1",
+      "title": "B4 Follow-up",
+      "passed": false,
+      "detail": "Could not find B4 session in sidebar",
+      "metrics": {},
+      "screenshots": []
+    },
+    {
+      "id": "D2",
+      "title": "Completed B5 (Research & Report) & B6b (template_shell Downloads) Inspection",
+      "passed": false,
+      "detail": "b5_completed=False, b6b_completed=False",
+      "metrics": {},
+      "screenshots": []
+    },
+    {
+      "id": "D3",
+      "title": "Autograph 2-Step Workflow Approval Card (Paired-End FASTQ)",
+      "passed": false,
+      "detail": "state=done (42.8s), snippet=View activity · 11 updates\n\nWorkflow planned and paused for approval.\n\nWorkflow ID: 8c1acfe508734d4cbf84ff6968c0d65a\nStep 1: metagenomic_read_quality_control using R1/R2\nStep 2: metax_classification_abundance_analysis using cleaned QC outputs\nStatus: Not running\n\nTo approve, repl",
+      "metrics": {},
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d3_autograph_no_approval.png"
+      ]
+    },
+    {
+      "id": "D4",
+      "title": "Page Reload Active Session Persistence & Concurrent Chat 1 Completion",
+      "passed": false,
+      "detail": "before_id=3b21e579-823, after_id=3b21e579-823, persisted=False, chat1_completed=True",
+      "metrics": {},
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d4_after_reload_persistence.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d4_b7_chat1_crispr_completed.png"
+      ]
+    },
+    {
+      "id": "D5",
+      "title": "Security & Input Edge Cases (Whitespace guard, XSS/HTML/javascript: sanitization)",
+      "passed": true,
+      "detail": "whitespace_blocked=True, xss_executed=0, js_hrefs=[]",
+      "metrics": {},
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d5_xss_sanitization_check.png"
+      ]
+    },
+    {
+      "id": "D6",
+      "title": "All Configured Models Live Availability Sweep (5 remaining models)",
+      "passed": false,
+      "detail": "tested=5, dead=['Nemotron (Free)']",
+      "metrics": {
+        "sweep": [
+          {
+            "model": "Nemotron (Free)",
+            "ok": false,
+            "state": "done",
+            "elapsed_s": 7.3,
+            "reply": "Agent run failed: Error code: 404 - {'error': {'message': 'This model is unavailable for free. The paid version is available now - use this slug instead: nvidia",
+            "error_banner": ""
+          },
+          {
+            "model": "GPT-OSS (Low-cost)",
+            "ok": true,
+            "state": "done",
+            "elapsed_s": 13.4,
+            "reply": "OK\n\nRuntime\nsucceeded · 0.0s\nPlan & execution\n20 events\nEvidence\n0 sources\nTrace\ntechnical",
+            "error_banner": ""
+          },
+          {
+            "model": "GPT-5.6 Luna (Low-cost)",
+            "ok": true,
+            "state": "done",
+            "elapsed_s": 8.6,
+            "reply": "OK\n\nRuntime\nsucceeded · 0.0s\nPlan & execution\n20 events\nEvidence\n0 sources\nTrace\ntechnical",
+            "error_banner": ""
+          },
+          {
+            "model": "Gemini 3.8 Flash (Standard)",
+            "ok": true,
+            "state": "done",
+            "elapsed_s": 11.0,
+            "reply": "OK\n\nRuntime\nsucceeded · 0.0s\nPlan & execution\n20 events\nEvidence\n0 sources\nTrace\ntechnical",
+            "error_banner": ""
+          },
+          {
+            "model": "Qwen 3.8 Max (Premium)",
+            "ok": true,
+            "state": "done",
+            "elapsed_s": 11.0,
+            "reply": "OK\n\nRuntime\nsucceeded · 0.0s\nPlan & execution\n20 events\nEvidence\n0 sources\nTrace\ntechnical",
+            "error_banner": ""
+          }
+        ]
+      },
+      "screenshots": []
+    }
+  ],
+  "model_sweep": [
+    {
+      "model": "Nemotron (Free)",
+      "ok": false,
+      "state": "done",
+      "elapsed_s": 7.3,
+      "reply": "Agent run failed: Error code: 404 - {'error': {'message': 'This model is unavailable for free. The paid version is available now - use this slug instead: nvidia",
+      "error_banner": ""
+    },
+    {
+      "model": "GPT-OSS (Low-cost)",
+      "ok": true,
+      "state": "done",
+      "elapsed_s": 13.4,
+      "reply": "OK\n\nRuntime\nsucceeded · 0.0s\nPlan & execution\n20 events\nEvidence\n0 sources\nTrace\ntechnical",
+      "error_banner": ""
+    },
+    {
+      "model": "GPT-5.6 Luna (Low-cost)",
+      "ok": true,
+      "state": "done",
+      "elapsed_s": 8.6,
+      "reply": "OK\n\nRuntime\nsucceeded · 0.0s\nPlan & execution\n20 events\nEvidence\n0 sources\nTrace\ntechnical",
+      "error_banner": ""
+    },
+    {
+      "model": "Gemini 3.8 Flash (Standard)",
+      "ok": true,
+      "state": "done",
+      "elapsed_s": 11.0,
+      "reply": "OK\n\nRuntime\nsucceeded · 0.0s\nPlan & execution\n20 events\nEvidence\n0 sources\nTrace\ntechnical",
+      "error_banner": ""
+    },
+    {
+      "model": "Qwen 3.8 Max (Premium)",
+      "ok": true,
+      "state": "done",
+      "elapsed_s": 11.0,
+      "reply": "OK\n\nRuntime\nsucceeded · 0.0s\nPlan & execution\n20 events\nEvidence\n0 sources\nTrace\ntechnical",
+      "error_banner": ""
+    }
+  ],
+  "bugs": [
+    {
+      "area": "D1: B4 Follow-up",
+      "detail": "Could not find B4 session in sidebar",
+      "screenshots": []
+    },
+    {
+      "area": "D2: Completed B5 (Research & Report) & B6b (template_shell Downloads) Inspection",
+      "detail": "b5_completed=False, b6b_completed=False",
+      "screenshots": []
+    },
+    {
+      "area": "D3: Autograph 2-Step Workflow Approval Card (Paired-End FASTQ)",
+      "detail": "state=done (42.8s), snippet=View activity · 11 updates\n\nWorkflow planned and paused for approval.\n\nWorkflow ID: 8c1acfe508734d4cbf84ff6968c0d65a\nStep 1: metagenomic_read_quality_control using R1/R2\nStep 2: metax_classification_abundance_analysis using cleaned QC outputs\nStatus: Not running\n\nTo approve, repl",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d3_autograph_no_approval.png"
+      ]
+    },
+    {
+      "area": "D4: Page Reload Active Session Persistence & Concurrent Chat 1 Completion",
+      "detail": "before_id=3b21e579-823, after_id=3b21e579-823, persisted=False, chat1_completed=True",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d4_after_reload_persistence.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d4_b7_chat1_crispr_completed.png"
+      ]
+    },
+    {
+      "area": "D6: All Configured Models Live Availability Sweep (5 remaining models)",
+      "detail": "tested=5, dead=['Nemotron (Free)']",
+      "screenshots": []
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "screenshots": [
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d3_autograph_no_approval.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d4_after_reload_persistence.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d4_b7_chat1_crispr_completed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d5_xss_sanitization_check.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_d_edge_followup/d6_model_fail_nemotron.png"
+  ]
+}

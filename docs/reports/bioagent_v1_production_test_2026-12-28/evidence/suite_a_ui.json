@@ -1,0 +1,205 @@
+{
+  "checks": [
+    {
+      "name": "OAuth auto-login & header bar",
+      "passed": true,
+      "detail": "url=http://127.0.0.1:8000/, sign_out_visible=True",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/01_desktop_initial.png"
+    },
+    {
+      "name": "New chat & QuickStarts / Pipeline catalog",
+      "passed": true,
+      "detail": "quick_starts=6, pipeline_buttons=34",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/02_new_chat_quickstarts.png"
+    },
+    {
+      "name": "New chat deduplication on blank chat",
+      "passed": true,
+      "detail": "before=111, after=111",
+      "screenshot": ""
+    },
+    {
+      "name": "More pipelines <details> collapse/expand",
+      "passed": true,
+      "detail": "closed=True, reopened=True",
+      "screenshot": ""
+    },
+    {
+      "name": "QuickStart click populates Composer",
+      "passed": true,
+      "detail": "len=213",
+      "screenshot": ""
+    },
+    {
+      "name": "More pipelines click populates Composer",
+      "passed": true,
+      "detail": "snippet=Run the Bacterial biosynthetic gene clusters pipeline (pipeline_name: bacterial_",
+      "screenshot": ""
+    },
+    {
+      "name": "Composer Shift+Enter inserts newline without submitting",
+      "passed": true,
+      "detail": "val='Line 1\\nLine 2'",
+      "screenshot": ""
+    },
+    {
+      "name": "Composer Model dropdown switch",
+      "passed": true,
+      "detail": "count=7, models=['Nemotron (Free)', 'GPT-OSS (Low-cost)', 'DeepSeek V4 Flash (Standard)', 'GPT-5.6 Luna (Low-cost)', 'GPT-5.6 Sol (Premium)', 'Gemini 3.8 Flash (Standard)', 'Qwen 3.8 Max (Premium)']",
+      "screenshot": ""
+    },
+    {
+      "name": "Composer Turns input clamping (1..100)",
+      "passed": true,
+      "detail": "hi=100, lo=1",
+      "screenshot": ""
+    },
+    {
+      "name": "Sidebar collapse/expand & localStorage persistence",
+      "passed": true,
+      "detail": "collapsed=True, persisted=True, expanded=True",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/03_sidebar_collapsed.png"
+    },
+    {
+      "name": "Session Pin & Unpin actions",
+      "passed": true,
+      "detail": "pinned=True, unpinned=True",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/04_session_actions_menu.png"
+    },
+    {
+      "name": "Session Rename (Cancel & Save)",
+      "passed": true,
+      "detail": "after_cancel='New chat', after_save='Prod Audit · UI Controls'",
+      "screenshot": ""
+    },
+    {
+      "name": "Workspace multi-file upload & Composer file counter sync",
+      "passed": true,
+      "detail": "uploaded=True, hint='2 files attached'",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/05_workspace_uploaded_files.png"
+    },
+    {
+      "name": "Edge case: zero-byte file upload error clarity",
+      "passed": false,
+      "detail": "error_text='Upload failed: zero_byte.txt: file must be between 1 byte and 5.0 GiB.\\nRetry connection'",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/06_edge_zero_byte_upload.png"
+    },
+    {
+      "name": "Edge case: unsupported .exe file upload handling",
+      "passed": true,
+      "detail": "in_workspace=True, error_text='Upload failed: zero_byte.txt: file must be between 1 byte and 5.0 GiB.\\nRetry connection'",
+      "screenshot": ""
+    },
+    {
+      "name": "Workspace Find & Filter dropdown (All/Inputs/Outputs)",
+      "passed": true,
+      "detail": "search=1, empty='No matching files.', out=0, in=3",
+      "screenshot": ""
+    },
+    {
+      "name": "Workspace Refresh button",
+      "passed": true,
+      "detail": "items=3",
+      "screenshot": ""
+    },
+    {
+      "name": "Workspace file Download",
+      "passed": true,
+      "detail": "suggested=file.csv, bytes=65",
+      "screenshot": ""
+    },
+    {
+      "name": "Workspace file Remove (Cancel & Confirm)",
+      "passed": true,
+      "detail": "after_cancel=True, after_confirm_gone=True",
+      "screenshot": ""
+    },
+    {
+      "name": "Composer Stop / Cancel mid-run",
+      "passed": true,
+      "detail": "unlocked=True, badge=['Stopped']",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/08_after_stop_cancelled.png"
+    },
+    {
+      "name": "Session Delete (Cancel & Confirm)",
+      "passed": true,
+      "detail": "kept=True, deleted=True",
+      "screenshot": ""
+    },
+    {
+      "name": "Workspace remote pipeline artifact Import button",
+      "passed": true,
+      "detail": "errors=[]",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/09_remote_artifact_import.png"
+    },
+    {
+      "name": "Responsive layout (desktop_1600)",
+      "passed": true,
+      "detail": "{\"label\": \"desktop_1600\", \"vw\": 1600, \"vh\": 1000, \"h_overflow\": 0, \"clipped\": []}",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/10_viewport_desktop_1600.png"
+    },
+    {
+      "name": "Responsive layout (laptop_1280)",
+      "passed": true,
+      "detail": "{\"label\": \"laptop_1280\", \"vw\": 1280, \"vh\": 720, \"h_overflow\": 0, \"clipped\": []}",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/10_viewport_laptop_1280.png"
+    },
+    {
+      "name": "Responsive layout (tablet_900)",
+      "passed": true,
+      "detail": "{\"label\": \"tablet_900\", \"vw\": 900, \"vh\": 700, \"h_overflow\": 0, \"clipped\": []}",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/10_viewport_tablet_900.png"
+    },
+    {
+      "name": "Responsive layout (mobile_390)",
+      "passed": false,
+      "detail": "{\"label\": \"mobile_390\", \"vw\": 390, \"vh\": 844, \"h_overflow\": 0, \"clipped\": [{\"tag\": \"BUTTON\", \"text\": \"Expand conversations\", \"left\": -298, \"right\": -268, \"vw\": 390}, {\"tag\": \"SELECT\", \"text\": \"Nemotron (Free)\\nGPT-OSS (Low-cost)\\nDeepS\", \"left\": 227, \"right\": 471, \"vw\": 390}, {\"tag\": \"INPUT\", \"text\": \"Maximum turns\", \"left\": 533, \"right\": 587, \"vw\": 390}]}",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/10_viewport_mobile_390.png"
+    },
+    {
+      "name": "Mobile drawers (Navigation & Workspace open/close)",
+      "passed": true,
+      "detail": "nav_open=True, ws_open=True",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/12_mobile_workspace_drawer.png"
+    },
+    {
+      "name": "Sign out flow behavior",
+      "passed": true,
+      "detail": "landed_url=chrome-error://chromewebdata/, body='This page isn’t working\\n\\nsso.cncb.ac.cn didn’t send any data.\\n\\nERR_EMPTY_RESPONSE\\nReload'",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/13_after_sign_out.png"
+    }
+  ],
+  "bugs": [
+    {
+      "area": "Edge case: zero-byte file upload error clarity",
+      "detail": "error_text='Upload failed: zero_byte.txt: file must be between 1 byte and 5.0 GiB.\\nRetry connection'",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/06_edge_zero_byte_upload.png"
+    },
+    {
+      "area": "Responsive layout (mobile_390)",
+      "detail": "{\"label\": \"mobile_390\", \"vw\": 390, \"vh\": 844, \"h_overflow\": 0, \"clipped\": [{\"tag\": \"BUTTON\", \"text\": \"Expand conversations\", \"left\": -298, \"right\": -268, \"vw\": 390}, {\"tag\": \"SELECT\", \"text\": \"Nemotron (Free)\\nGPT-OSS (Low-cost)\\nDeepS\", \"left\": 227, \"right\": 471, \"vw\": 390}, {\"tag\": \"INPUT\", \"text\": \"Maximum turns\", \"left\": 533, \"right\": 587, \"vw\": 390}]}",
+      "screenshot": "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/10_viewport_mobile_390.png"
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "screenshots": [
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/01_desktop_initial.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/02_new_chat_quickstarts.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/03_sidebar_collapsed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/04_session_actions_menu.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/05_workspace_uploaded_files.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/06_edge_zero_byte_upload.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/07_mid_run_stop_button.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/08_after_stop_cancelled.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/09_remote_artifact_import.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/10_viewport_desktop_1600.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/10_viewport_laptop_1280.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/10_viewport_tablet_900.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/10_viewport_mobile_390.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/11_mobile_nav_drawer.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/12_mobile_workspace_drawer.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_a_ui/13_after_sign_out.png"
+  ]
+}

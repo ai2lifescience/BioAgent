@@ -11,7 +11,7 @@ import { useRunProgress } from '../messages/useRunProgress';
 import { AgentIcon } from '../../components/icons';
 import './assistant.css';
 
-const contextLabels: Record<string, string> = { title: 'Page', url: 'URL', sample_name: 'Sample', program: 'Tab', project_id: 'Project', sample_id: 'Sample', result_type: 'Results' };
+const contextLabels: Record<string, string> = { title: 'Page', sample_name: 'Sample', program: 'Tab', project_id: 'Project', sample_id: 'Sample ID', result_type: 'Results' };
 const emptyConfig: AppConfig = { default_model_key: '', default_max_turns: 5, models: [] };
 
 function apiUrl(path: string) { return new URL(path, window.location.href).toString(); }
@@ -22,7 +22,8 @@ function modelLabel(model: { key: string; label?: string; cost_tier?: string }) 
 
 function fileLabel(file: WorkspaceFile) {
   const path = workspacePathOf(file);
-  return file.name || path.split('/').pop() || path || 'File';
+  const raw = file.name || path.split('/').pop() || path || 'File';
+  return raw.replace(/^[0-9a-fA-F]{32}_/, '') || raw;
 }
 function workspaceFiles(value: unknown): WorkspaceFile[] { return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') as WorkspaceFile[] : []; }
 
@@ -130,7 +131,7 @@ export function AssistantPage() {
       setSessionId(String(result.session_id || sessionRef.current));
       appendCompletedRun(result);
       await refreshWebsiteFiles().catch(error => appendLog(`File refresh failed: ${String(error)}`));
-      setStatus('Ready');
+      setStatus(result.approval_required ? 'Waiting for approval' : 'Ready');
     } catch (error) {
       const stopped = (error as Error).name === 'AbortError';
       const text = stopped ? 'Stopped waiting. Work already started on the server may continue.' : `Request failed: ${error instanceof Error ? error.message : String(error)}`;
@@ -148,7 +149,7 @@ export function AssistantPage() {
   };
 
   const upload = useCallback(async (list: FileList | null) => {
-    if (!list?.length || busy || uploading) return;
+    if (!ready || !sessionRef.current || !list?.length || busy || uploading) return;
     setUploading(true); setStatus('Uploading files…');
     try { const result = await api.uploadFiles(sessionRef.current, Array.from(list)); setSessionId(String(result.session_id || sessionRef.current)); setFiles(previous => [...previous, ...workspaceFiles(result.files)]); setStatus('Files attached.'); }
     catch (error) { setStatus(`Upload failed: ${error instanceof Error ? error.message : String(error)}`); }
@@ -156,7 +157,7 @@ export function AssistantPage() {
       try { const payload = await api.loadWorkspace(sessionRef.current); setFiles(workspaceFiles(payload.workspace?.files)); } catch { /* Keep the upload error and retry on refresh. */ }
       setUploading(false);
     }
-  }, [api, busy, uploading]);
+  }, [api, busy, ready, uploading]);
 
   const newChat = useCallback(async () => {
     if (busy || creatingChatRef.current || (!messages.length && !files.length)) return;
@@ -173,9 +174,13 @@ export function AssistantPage() {
 
   useEffect(() => { const onKey = (event: globalThis.KeyboardEvent) => { if (event.key === 'Escape' && window.parent !== window) postParent({ type: 'agent-close' }); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [postParent]);
 
-  const contextChips = Object.entries({ ...(typeof context.selection === 'object' && context.selection ? context.selection : {}), ...context }).filter(([key, value]) => contextLabels[key] && typeof value === 'string' && value.trim()).map(([key, value]) => <span className="assistant-context-chip" key={key} title={`${contextLabels[key]}: ${String(value)}`}>{contextLabels[key]}: {String(value).trim().slice(0, 200)}</span>);
+  const mergedContext = { ...(typeof context.selection === 'object' && context.selection ? context.selection : {}), ...context } as Record<string, unknown>;
+  const hasSampleName = typeof mergedContext.sample_name === 'string' && Boolean(mergedContext.sample_name.trim());
+  const contextChips = Object.entries(mergedContext)
+    .filter(([key, value]) => contextLabels[key] && typeof value === 'string' && value.trim() && !(key === 'sample_id' && hasSampleName))
+    .map(([key, value]) => <span className="assistant-context-chip" key={key} title={`${contextLabels[key]}: ${String(value)}`}>{contextLabels[key]}: {String(value).trim().slice(0, 200)}</span>);
   const onPromptKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey && !(event.nativeEvent as globalThis.KeyboardEvent).isComposing) { event.preventDefault(); void submit(); } };
-  const fileLinks = (result: RunResult | null | undefined) => workspaceFiles(result?.artifacts ?? result?.files).map(file => { const path = workspacePathOf(file); return path ? <a key={path} href={`${apiUrl('workspace/file')}?path=${encodeURIComponent(path)}&session_id=${encodeURIComponent(sessionId)}`} target="_blank" rel="noopener noreferrer">{fileLabel(file)}</a> : null; });
+  const fileLinks = (result: RunResult | null | undefined) => workspaceFiles(result?.artifacts ?? result?.files).map(file => { const path = workspacePathOf(file); const label = fileLabel(file); return path ? <a key={path} href={`${apiUrl('workspace/file')}?path=${encodeURIComponent(path)}&session_id=${encodeURIComponent(sessionId)}&download=1`} download={label} target="_blank" rel="noopener noreferrer">{label}</a> : null; });
 
   return <main className={`assistant-page ${embedded ? 'assistant-embedded' : ''}`} aria-label="Assistant">
     {!embedded && <header className="assistant-header"><div className="assistant-brand"><AssistantLogo /><div><strong>Assistant</strong><small>Your analysis companion</small></div></div><button id="newChat" className="assistant-text-button" type="button" onClick={newChat} disabled={busy || creatingChat}>New chat</button></header>}
@@ -187,7 +192,7 @@ export function AssistantPage() {
       {busy && <RunProgress entries={progressEntries} running />}
     </section>
     <div className="assistant-progress"><span id="status" role="status">{status}</span>{configError && <button id="retryConfig" type="button" className="assistant-text-button" onClick={() => window.location.reload()}>Retry connection</button>}{websiteError && <button id="retryWebsite" type="button" className="assistant-text-button" onClick={() => window.location.reload()}>Retry website connection</button>}<details id="progressDetails" hidden={!logs.length}><summary>Logs</summary><pre id="progressLog">{logs.join('\n')}</pre></details></div>
-    <form id="composer" className="assistant-composer" onSubmit={submit}><ul id="uploadList" className="assistant-file-list" hidden={!files.length}>{files.map(file => <li key={workspacePathOf(file)}><a href={`${apiUrl('workspace/file')}?path=${encodeURIComponent(workspacePathOf(file))}&session_id=${encodeURIComponent(sessionId)}`} download title={`Download ${fileLabel(file)}`}>{fileLabel(file)}</a></li>)}</ul><label className="assistant-sr-only" htmlFor="prompt">Message assistant</label><textarea id="prompt" rows={2} value={prompt} onChange={event => setPrompt(event.target.value)} onKeyDown={onPromptKeyDown} disabled={busy || creatingChat} placeholder="Ask assistant…" /><div className="assistant-model-row"><label htmlFor="model">Model</label><select id="model" disabled={busy || creatingChat || !ready} value={selectedModel} onChange={event => setSelectedModel(event.target.value)}>{config.models.map(model => <option key={model.key} value={model.key}>{modelLabel(model)}</option>)}</select></div><div className="assistant-actions"><label className="assistant-attach"><input id="uploadInput" type="file" multiple hidden onChange={event => upload(event.target.files)} />Attach</label><button id="stop" type="button" className="assistant-stop" hidden={!busy} disabled={!activeRunId || stopping} onClick={stop}>{stopping ? 'Stopping…' : 'Stop'}</button><button id="send" type="submit" className="assistant-send" disabled={busy || creatingChat || !ready || (websiteRequired && !websiteRef.current)}>{busy ? 'Working…' : <>Send <span aria-hidden="true">↑</span></>}</button></div></form>
+    <form id="composer" className="assistant-composer" onSubmit={submit}><ul id="uploadList" className="assistant-file-list" hidden={!files.length}>{files.map(file => { const label = fileLabel(file); return <li key={workspacePathOf(file)}><a href={`${apiUrl('workspace/file')}?path=${encodeURIComponent(workspacePathOf(file))}&session_id=${encodeURIComponent(sessionId)}&download=1`} download={label} title={`Download ${label}`}>{label}</a></li>; })}</ul><label className="assistant-sr-only" htmlFor="prompt">Message assistant</label><textarea id="prompt" rows={2} value={prompt} onChange={event => setPrompt(event.target.value)} onKeyDown={onPromptKeyDown} disabled={busy || creatingChat} placeholder="Ask assistant…" /><div className="assistant-model-row"><label htmlFor="model">Model</label><select id="model" disabled={busy || creatingChat || !ready} value={selectedModel} onChange={event => setSelectedModel(event.target.value)}>{config.models.map(model => <option key={model.key} value={model.key}>{modelLabel(model)}</option>)}</select></div><div className="assistant-actions"><label className={`assistant-attach ${(!ready || busy || uploading) ? 'is-disabled' : ''}`}><input id="uploadInput" type="file" multiple hidden disabled={!ready || busy || uploading} onChange={event => { void upload(event.target.files); event.currentTarget.value = ''; }} />Attach</label><button id="stop" type="button" className="assistant-stop" hidden={!busy} disabled={!activeRunId || stopping} onClick={stop}>{stopping ? 'Stopping…' : 'Stop'}</button><button id="send" type="submit" className="assistant-send" disabled={busy || creatingChat || !ready || (websiteRequired && !websiteRef.current)}>{busy ? 'Working…' : <>Send <span aria-hidden="true">↑</span></>}</button></div></form>
   </main>;
 }
 

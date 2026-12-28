@@ -53,7 +53,7 @@ const CSS = `
     .agent-panel.is-resizing { transition: none; user-select: none; }
     .agent-panel.is-resizing .agent-frame { pointer-events: none; }
     .agent-panel.is-fullscreen { width: 100vw; border-left: 0; box-shadow: none; }
-    .agent-panel[hidden] { display: grid; transform: translateX(102%); pointer-events: none; box-shadow: none; }
+    .agent-panel[hidden] { display: grid; transform: translateX(102%); visibility: hidden; pointer-events: none; box-shadow: none; }
     .agent-resizer { position: absolute; top: 0; bottom: 0; left: 0; width: 8px; z-index: 2; cursor: ew-resize; touch-action: none; background: transparent; }
     .agent-resizer::after { content: ''; position: absolute; top: 0; bottom: 0; left: 2px; width: 3px; border-radius: 999px; background: transparent; transition: background-color .15s ease; }
     .agent-resizer:hover::after, .agent-resizer:focus-visible::after, .agent-panel.is-resizing .agent-resizer::after { background: #159487; }
@@ -469,14 +469,15 @@ export function mountAssistantDrawer(options: AssistantDrawerOptions = {}): Assi
     event.preventDefault();
     event.stopPropagation();
   });
-  close.addEventListener('click', closePanel); frame.addEventListener('load', onFrameLoad); window.addEventListener('message', onMessage);
+  const onHostKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && !panel.hidden) closePanel(); };
+  close.addEventListener('click', closePanel); frame.addEventListener('load', onFrameLoad); window.addEventListener('message', onMessage); window.addEventListener('keydown', onHostKeyDown);
   if (options.open) open();
   return {
     open, close: closePanel, setWidth, setFullscreen, setCustomCss,
     refreshFiles() { post({ type: 'agent-files-changed', session_id: sessionId }); },
     updateContext,
     get binding() { return binding ? { binding_id: binding.binding_id } : null; },
-    destroy() { finishResize(); finishLauncherDrag(); window.removeEventListener('resize', onWindowResize); frame.removeEventListener('load', onFrameLoad); observer.destroy(); destroyed = true; connectionAttempt++; clearTimer(); for (const waiter of syncWaiters.values()) { window.clearTimeout(waiter.timer); waiter.reject(new Error('Assistant drawer was destroyed.')); } syncWaiters.clear(); if (binding) post({ type: 'agent-disconnect' }); window.removeEventListener('message', onMessage); launcher.remove(); panel.remove(); style.remove(); if (ownedHost) host.remove(); },
+    destroy() { finishResize(); finishLauncherDrag(); window.removeEventListener('resize', onWindowResize); window.removeEventListener('keydown', onHostKeyDown); frame.removeEventListener('load', onFrameLoad); observer.destroy(); destroyed = true; connectionAttempt++; clearTimer(); for (const waiter of syncWaiters.values()) { window.clearTimeout(waiter.timer); waiter.reject(new Error('Assistant drawer was destroyed.')); } syncWaiters.clear(); if (binding) post({ type: 'agent-disconnect' }); window.removeEventListener('message', onMessage); launcher.remove(); panel.remove(); style.remove(); if (ownedHost) host.remove(); },
   };
 }
 

@@ -10,10 +10,10 @@ DEFAULT_MODELS: dict[str, dict[str, Any]] = {
     "nemotron-3-super": {
         "label": "Nemotron",
         "deployment": "OpenRouter",
-        "cost_tier": "Free",
+        "cost_tier": "Low-cost",
         "model": os.getenv(
             "AGENT_NEMOTRON_MODEL",
-            "nvidia/nemotron-3-super-120b-a12b:free",
+            "nvidia/nemotron-3-super-120b-a12b",
         ),
     },
     "gpt-oss": {
@@ -75,7 +75,6 @@ DEFAULT_OPENROUTER_API_BASE = os.getenv(
     "https://openrouter.ai/api/v1",
 )
 EMBEDDING_MODELS = (
-    "nvidia/llama-nemotron-embed-vl-1b-v2:free",
     "openai/text-embedding-3-small",
     "qwen/qwen3-embedding-8b",
 )

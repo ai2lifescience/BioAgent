@@ -60,6 +60,8 @@ export function StructureViewer({ item, src }: { item: Structure; src: string })
   const [retry, setRetry] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [viewNotice, setViewNotice] = useState('');
+  const downloadFileName = (item.path.split(/[\\/]/).pop() || `${item.pdbId || 'structure'}.${item.format}`).replace(/^[0-9a-fA-F]{32}_/, '');
+  const downloadHref = src.includes('?') ? `${src}&download=1` : `${src}?download=1`;
   const title = item.pdbId ? `PDB ${item.pdbId}` : item.label;
 
   useEffect(() => {
@@ -130,7 +132,7 @@ export function StructureViewer({ item, src }: { item: Structure; src: string })
       <div className="structure-visual" aria-busy={loading}>
         <div ref={host} className="structure-canvas" role="img" aria-label={`Interactive molecular structure viewer: ${title}`} />
         {loading && <div className="structure-overlay structure-loading" role="status">Loading structure…</div>}
-        {error && <div className="structure-overlay structure-error" role="alert"><strong>Could not display the structure</strong><span>{error}</span><button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button><a href={src} download>Download structure</a></div>}
+        {error && <div className="structure-overlay structure-error" role="alert"><strong>Could not display the structure</strong><span>{error}</span><button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button><a href={downloadHref} download={downloadFileName}>Download structure</a></div>}
         {scene && !error && <aside className="structure-legend" aria-label="Structure chain legend">
           <strong>{title}</strong>
           <span className="structure-legend-subtitle">{scene.chains.length} {scene.chains.length === 1 ? 'chain' : 'chains'} · {item.format === 'cif' ? 'mmCIF' : 'PDB'}</span>
@@ -142,7 +144,7 @@ export function StructureViewer({ item, src }: { item: Structure; src: string })
       <div className="structure-toolbar">
         <div className="structure-representations" role="group" aria-label="Structure representation">{(['ribbons', 'sticks', 'spheres', 'lines'] as const).map(value => <button key={value} type="button" aria-pressed={representation === value} disabled={!scene || !scene.hasPolymer} onClick={() => setRepresentation(value)}>{value[0].toUpperCase() + value.slice(1)}</button>)}</div>
         {scene?.hasPolymer && scene.ligands.length > 0 && <label className="structure-ligand-toggle"><input type="checkbox" checked={showLigands} onChange={event => setShowLigands(event.target.checked)} />Ligands</label>}
-        <div className="structure-view-actions"><button type="button" onClick={resetView} disabled={!scene}>Reset view</button>{document.fullscreenEnabled && <button type="button" onClick={() => void toggleFullscreen()}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>}<a href={src} download title={item.path}>Download {item.format === 'cif' ? 'mmCIF' : 'PDB'}</a></div>
+        <div className="structure-view-actions"><button type="button" onClick={resetView} disabled={!scene}>Reset view</button>{document.fullscreenEnabled && <button type="button" onClick={() => void toggleFullscreen()}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>}<a href={downloadHref} download={downloadFileName} title={item.path}>Download {item.format === 'cif' ? 'mmCIF' : 'PDB'}</a></div>
       </div>
       {viewNotice && <div className="structure-view-notice" role="status">{viewNotice}</div>}
     </div>

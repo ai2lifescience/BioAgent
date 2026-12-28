@@ -104,17 +104,31 @@ export default function App() {
   }, []);
   const messageAdded = useCallback((id: string, text?: string) => {
     setSessions(previous => previous.map(item => item.id === id ? {
-      ...item, title: !item.message_count && text ? text.replace(/\s+/g, ' ').slice(0, 48) : item.title,
+      ...item, title: (!item.message_count || item.title === 'New chat') && text ? text.replace(/\s+/g, ' ').slice(0, 48) : item.title,
       message_count: item.message_count + 1, updated_at: nowIso(),
     } : item));
+    if (!text) {
+      void api.listSessions().then(payload => {
+        const loaded: SessionSummary[] = payload.sessions.map(raw => ({
+          id: sessionIdOf(raw), title: String(raw.title || 'New chat'), message_count: Number(raw.message_count || 0),
+          last_run_id: raw.last_run_id, created_at: raw.created_at || nowIso(), updated_at: raw.updated_at || raw.created_at || nowIso(), pinned: Boolean(raw.pinned),
+        })).filter(item => item.id);
+        if (loaded.length) setSessions(loaded);
+      }).catch(() => undefined);
+    }
   }, []);
   const newChat = async () => {
     if (creatingRef.current) return;
-    // Keep one unused conversation available, including its draft and uploads.
-    // Prefer the selected one so repeated clicks do not move between old blanks.
+    // Keep one recent unused conversation available, without jumping to stale
+    // blank sessions buried weeks ago at the bottom of the list.
     const unused = (session: SessionSummary) => session.message_count === 0 && !session.last_run_id
       && !['queued', 'running', 'cancelling', 'pending_approval', 'reconnecting'].includes(statuses[session.id]);
-    const existing = sessions.find(session => session.id === activeId && unused(session)) || sessions.find(unused);
+    const isRecent = (session: SessionSummary) => {
+      const ts = new Date(session.updated_at || session.created_at).getTime();
+      return !Number.isNaN(ts) && (Date.now() - ts) < 10 * 60 * 1000;
+    };
+    const existing = sessions.find(session => session.id === activeId && unused(session))
+      || (sessions[0] && unused(sessions[0]) && isRecent(sessions[0]) ? sessions[0] : undefined);
     if (existing) { selectSession(existing.id); return; }
     creatingRef.current = true;
     setCreating(true);

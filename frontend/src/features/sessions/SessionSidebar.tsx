@@ -35,6 +35,7 @@ export function SessionSidebar({
   onToggle, onMobileClose, onSelect, onNew, onRename, onPin, onDelete,
 }: SessionSidebarProps) {
   const [menuId, setMenuId] = useState<string | null>(null);
+  const [menuUp, setMenuUp] = useState(false);
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -115,8 +116,13 @@ export function SessionSidebar({
                   <strong>{item.title || 'New chat'}</strong>{state && state !== 'idle' && <span className={`session-run-status status-${state}`} role="status">{({ queued: 'Queued', running: 'Running', cancelling: 'Stopping', cancelled: 'Stopped', pending_approval: 'Needs approval', uploading: 'Uploading', reconnecting: 'Reconnecting', succeeded: 'Completed', failed: 'Failed' } as Record<string, string>)[state]}</span>}<span>{formatTime(item.updated_at)} · {item.message_count || item.messages?.length || 0} {Number(item.message_count || item.messages?.length || 0) === 1 ? 'message' : 'messages'}</span>
                 </button>
                 {item.pinned && <span className="pinned" title="Pinned"><Icon name="pin" /></span>}
-                <button className="session-more" type="button" disabled={disabled || actionBusy || protectedSession} aria-haspopup="menu" aria-expanded={menuId === item.id} aria-label={`Actions for ${item.title || 'chat'}`} onClick={() => setMenuId(menuId === item.id ? null : item.id)}><Icon name="more" /></button>
-                {menuId === item.id && <div className="session-menu" role="menu">
+                <button className="session-more" type="button" disabled={disabled || actionBusy || protectedSession} aria-haspopup="menu" aria-expanded={menuId === item.id} aria-label={`Actions for ${item.title || 'chat'}`} onClick={event => {
+                  if (menuId === item.id) { setMenuId(null); return; }
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setMenuUp(window.innerHeight - rect.bottom < 170);
+                  setMenuId(item.id);
+                }}><Icon name="more" /></button>
+                {menuId === item.id && <div className={`session-menu ${menuUp ? 'open-up' : ''}`} role="menu">
                   <button type="button" role="menuitem" onClick={() => void run(item.id, () => onPin(item.id, !item.pinned))}><Icon name="pin" />{item.pinned ? 'Unpin chat' : 'Pin chat'}</button>
                   <button type="button" role="menuitem" onClick={() => beginRename(item)}><Icon name="edit" />Rename chat</button>
                   <button type="button" role="menuitem" className="danger" onClick={() => { setMenuId(null); setDeleteId(item.id); }}><Icon name="trash" />Delete chat</button>

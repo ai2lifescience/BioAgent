@@ -27,15 +27,23 @@ function RunDetails({ result, config, sessionId, busy, onApproval, onBusy, onPro
   const tabRef = useRef<string | null>(null);
   const [approvalResult, setApprovalResult] = useState(result);
   useEffect(() => setApprovalResult(result), [result]);
-  const runtime = result.runtime || {};
+  const runtime = (result.runtime && typeof result.runtime === 'object' ? result.runtime : {}) as Record<string, unknown>;
   const info = statusInfo(result);
   const trace = Array.isArray(result.trace) ? result.trace : [];
   const evidence = record(result.evidence);
   const tools = Array.isArray(runtime.tools) ? runtime.tools : Array.isArray(evidence.tools) ? evidence.tools as unknown[] : [];
+  const elapsedValue = runtime.elapsed_seconds ?? (result as Record<string, unknown>).elapsed_seconds ?? 0;
+  const maxTurnsValue = runtime.max_turns ?? (result as Record<string, unknown>).max_turns;
+  const citationCount = Array.isArray(evidence.citations) ? evidence.citations.length : 0;
+  const evidenceItemCount = citationCount
+    || (Array.isArray(evidence.urls) ? evidence.urls.length : 0)
+    + (Array.isArray(evidence.files) ? evidence.files.length : 0)
+    + (Array.isArray(evidence.databases) ? evidence.databases.length : 0);
+  const evidenceLabel = citationCount ? `${citationCount} ${citationCount === 1 ? 'source' : 'sources'}` : evidenceItemCount ? `${evidenceItemCount} ${evidenceItemCount === 1 ? 'item' : 'items'}` : '0 sources';
   const tabs: Array<[string, string]> = [
-    ['runtime', `${info.label} · ${elapsed(runtime.elapsed_seconds)}`],
+    ['runtime', `${info.label} · ${elapsed(elapsedValue)}`],
     ['plan', `${trace.length} events`],
-    ['evidence', `${Array.isArray(evidence.citations) ? evidence.citations.length : 0} sources`],
+    ['evidence', evidenceLabel],
     ['trace', 'technical'],
   ];
   const setSelectedTab = (event: React.MouseEvent<HTMLButtonElement>, key: string) => {
@@ -53,13 +61,24 @@ function RunDetails({ result, config, sessionId, busy, onApproval, onBusy, onPro
     setTab(next);
   };
   const handleApproval = (next: RunResult, meta?: ApprovalMeta) => { if (meta?.intermediate) setApprovalResult(next); onApproval(next, meta); };
-  const filteredTrace = trace.filter(event => !['sdk_span_finished', 'sdk_trace_started', 'sdk_trace_finished'].includes(text(event.event)));
+  const filteredTrace = trace
+    .filter(event => !['sdk_span_finished', 'sdk_trace_started', 'sdk_trace_finished'].includes(text(event.event)))
+    .filter((event, index, list) => {
+      if (index === 0) return true;
+      const prev = list[index - 1];
+      const curName = text(event.event || event.type);
+      const prevName = text(prev.event || prev.type);
+      const isToolStart = ['tool_started', 'sdk_tool_started'].includes(curName) && ['tool_started', 'sdk_tool_started'].includes(prevName);
+      const isToolEnd = ['tool_finished', 'sdk_tool_finished'].includes(curName) && ['tool_finished', 'sdk_tool_finished'].includes(prevName);
+      if ((isToolStart || isToolEnd) && text(record(event.data).tool) === text(record(prev.data).tool)) return false;
+      return true;
+    });
   return <div className="run-debug" aria-label="Runtime details">
     <div className="run-tabs" role="tablist">
       {tabs.map(([key, label]) => <button key={key} data-runtime-tab={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'is-active' : ''} onClick={event => setSelectedTab(event, key)}><span>{key === 'runtime' ? 'Runtime' : key === 'plan' ? 'Plan & execution' : key[0].toUpperCase() + key.slice(1)}</span><small>{label}</small></button>)}
     </div>
     <section className="run-panel" data-runtime-panel="runtime" hidden={tab !== 'runtime'}>
-      <div className="run-metrics"><div className={`run-status-chip ${info.tone}`}>{info.label}</div><div><span>Model</span><strong>{text(config.models.find(item => item.key === runtime.model_key)?.label || runtime.model_key || result.model_key || 'Unknown model')}</strong></div><div><span>Elapsed</span><strong>{elapsed(runtime.elapsed_seconds)}</strong></div><div><span>Tools</span><strong>{runtime.tool_count ?? tools.length}</strong></div><div><span>Files</span><strong>{runtime.file_count ?? (Array.isArray(evidence.files) ? evidence.files.length : 0)}</strong></div><div><span>Max turns</span><strong>{runtime.max_turns ?? '—'}</strong></div></div>
+      <div className="run-metrics"><div className={`run-status-chip ${info.tone}`}>{info.label}</div><div><span>Model</span><strong>{text(config.models.find(item => item.key === runtime.model_key)?.label || runtime.model_key || result.model_key || 'Unknown model')}</strong></div><div><span>Elapsed</span><strong>{elapsed(elapsedValue)}</strong></div><div><span>Tools</span><strong>{text(runtime.tool_count ?? tools.length)}</strong></div><div><span>Files</span><strong>{text(runtime.file_count ?? (Array.isArray(evidence.files) ? evidence.files.length : 0))}</strong></div><div><span>Max turns</span><strong>{maxTurnsValue != null ? text(maxTurnsValue) : '—'}</strong></div></div>
     </section>
     <section className="run-panel" data-runtime-panel="plan" hidden={tab !== 'plan'}>
       <p className="run-debug-note">This shows registered operations and runtime events, without exposing private model reasoning.</p>
