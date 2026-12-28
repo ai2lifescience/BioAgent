@@ -1,5 +1,26 @@
+import { useState, type ElementType, type ReactNode } from 'react';
 import { AuthenticatedImage } from './AuthenticatedImage';
-import type { ElementType, ReactNode } from 'react';
+import { LineIcon } from '../../components/icons';
+
+function CodeBlock({ language, code }: { language?: string; code: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard?.writeText(code).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    }).catch(() => undefined);
+  };
+  return <div className="code-block">
+    <div className="code-block-header">
+      <span>{language || 'code'}</span>
+      <button type="button" className="code-copy-btn" onClick={copy} aria-label="Copy code">
+        <LineIcon name={copied ? 'check' : 'copy'} size={13} />
+        <span>{copied ? 'Copied' : 'Copy'}</span>
+      </button>
+    </div>
+    <pre><code className={language ? `language-${language}` : undefined}>{code}</code></pre>
+  </div>;
+}
 
 const safeUrl = (value: string): string => {
   const url = value.trim();
@@ -72,7 +93,7 @@ export function renderMarkdown(text: string): ReactNode {
     if (fence) {
       flush(); closeList(); const body: string[] = []; i += 1;
       while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) { body.push(lines[i]); i += 1; }
-      nodes.push(<pre key={`code${nodes.length}`}><code className={fence[1] ? `language-${fence[1]}` : undefined}>{body.join('\n')}</code></pre>); continue;
+      nodes.push(<CodeBlock key={`code${nodes.length}`} language={fence[1] || undefined} code={body.join('\n')} />); continue;
     }
     if (!line) { flush(); closeList(); continue; }
     if ((line.startsWith('$$') && line.endsWith('$$') && line.length > 4) || (line.startsWith('\\(') && line.endsWith('\\)'))) { flush(); closeList(); nodes.push(<div className="math-block" key={`m${nodes.length}`}>{mathContent(line.replace(/^\$\$|\$\$$|^\\\(|\\\)$/g, '') )}</div>); continue; }

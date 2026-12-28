@@ -10,6 +10,7 @@ import { fallbackPipelines } from './features/chat/QuickStarts';
 const api = createApiClient();
 const ACTIVE_SESSION_KEY = 'agent.web.active_session_id.v1';
 const SIDEBAR_KEY = 'agent.web.sidebar_collapsed.v3';
+const THEME_KEY = 'agent.web.theme.v1';
 const nowIso = () => new Date().toISOString();
 async function newSession(): Promise<SessionSummary> {
   const { session_id: id } = await api.createSession();
@@ -38,6 +39,16 @@ export default function App() {
   const [error, setError] = useState('');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === 'true');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+    return 'light';
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(THEME_KEY, theme);
+  }, [theme]);
+  const toggleTheme = () => setTheme(current => current === 'dark' ? 'light' : 'dark');
   const isMobile = useIsMobile();
   const navigationCollapsed = isMobile ? !mobileSidebarOpen : sidebarCollapsed;
   const selectSession = (id: string) => {
@@ -155,7 +166,7 @@ export default function App() {
   };
   return <div className={`app-shell ${navigationCollapsed ? 'sidebar-collapsed' : ''}`}>
     <SessionSidebar sessions={sessions} activeId={activeId} statuses={statuses} collapsed={navigationCollapsed}
-      mobileOpen={isMobile && mobileSidebarOpen} disabled={loading} creating={creating} onToggle={toggleNavigation}
+      mobileOpen={isMobile && mobileSidebarOpen} disabled={loading} creating={creating} theme={theme} onToggleTheme={toggleTheme} onToggle={toggleNavigation}
       onMobileClose={() => setMobileSidebarOpen(false)} onSelect={selectSession} onNew={newChat}
       onRename={(id, title) => update(id, { title })} onPin={(id, pinned) => update(id, { pinned })} onDelete={remove} />
     {error && <div className="error-banner" role="alert">{error} <button onClick={() => window.location.reload()}>Retry</button></div>}

@@ -196,6 +196,53 @@ Open MSCAN at `http://localhost:8848`, sign in, select a sample and open
 **Ask assistant**. Confirm the assistant opens and MSCAN logout ends the
 embedded session.
 
+### Accessing from another computer on the LAN
+
+To open BioAgent (`8000`) and MSCAN (`8848`) from another computer on the same
+network (replace `<HOST_LAN_IP>` with the server's LAN IP from `hostname -I`):
+
+1. **Open all four inbound TCP ports in the host firewall (`ufw`):**
+
+   All four ports must be reachable from the client browser—if `8090` is
+   blocked, BioAgent (`8000`) and MSCAN (`8848`) will hang or fail during the
+   OAuth login redirect even when `8000` and `8080` are open.
+
+   ```bash
+   sudo ufw allow 8000/tcp
+   sudo ufw allow 8080/tcp
+   sudo ufw allow 8090/tcp
+   sudo ufw allow 8848/tcp
+   sudo ufw status
+   ```
+
+2. **Set the LAN public host environment variables before starting the services:**
+
+   - **Terminal 0 (CNCB OAuth):** keep `OAUTH_BIND_HOST=0.0.0.0`,
+     `OAUTH_FLEXIBLE_REDIRECTS=true`, and export:
+     ```bash
+     export OAUTH_PUBLIC_HOST=<HOST_LAN_IP>
+     export BIOAGENT_PUBLIC_HOST=<HOST_LAN_IP>
+     export MSCAN_PUBLIC_HOST=<HOST_LAN_IP>
+     ```
+   - **Terminal 1 (BioAgent):** keep `--host 0.0.0.0 --port 8000` and
+     `AGENT_OAUTH_FLEXIBLE_HOST=true`.
+   - **Terminal 2 (MSCAN backend):** export the LAN host and allowed origins:
+     ```bash
+     export OAUTH_PUBLIC_HOST=<HOST_LAN_IP>
+     export MSCAN_PUBLIC_HOST=<HOST_LAN_IP>
+     export BIOAGENT_PUBLIC_URL=http://<HOST_LAN_IP>:8000
+     export BIOAGENT_ORIGINS=http://localhost:8848,http://127.0.0.1:8848,http://<HOST_LAN_IP>:8848
+     export OAUTH_MSCAN_POST_LOGOUT_REDIRECT_URI=http://<HOST_LAN_IP>:8848/
+     ```
+   - **Terminal 3 (MSCAN frontend):** bind Vite to all interfaces:
+     ```bash
+     pnpm --ignore-workspace run dev -- --host 0.0.0.0
+     ```
+
+3. **Open from the remote computer:**
+   - BioAgent: `http://<HOST_LAN_IP>:8000/`
+   - MSCAN (with embedded assistant): `http://<HOST_LAN_IP>:8848/`
+
 ## OAuth identity shared with MSCAN
 
 The bridge secret authenticates MSCAN's backend. MSCAN sends the verified SSO
@@ -247,6 +294,7 @@ native records MSCAN was able to create. See the
 
 | Symptom | What to check |
 | --- | --- |
+| Cannot open BioAgent or MSCAN from another PC on the LAN | Verify all 4 services listen on `0.0.0.0`/`*`, export `<HOST_LAN_IP>` for `OAUTH_PUBLIC_HOST`, `BIOAGENT_PUBLIC_HOST`, `MSCAN_PUBLIC_HOST`, `BIOAGENT_PUBLIC_URL`, and `BIOAGENT_ORIGINS`, start Vite with `-- --host 0.0.0.0`, and open TCP ports `8000`, `8080`, `8090`, and `8848` in `ufw` (`sudo ufw allow 8090/tcp && sudo ufw allow 8848/tcp`). |
 | **Ask assistant** is missing | Set `bioagent.enabled: true` in MSCAN's active profile. Confirm the agent is running and reachable at `bioagent.public-url` (or the derived browser-host URL), then reload MSCAN. |
 | MSCAN origin is rejected | Match the browser's exact scheme, hostname and port in BioAgent's client config and MSCAN's `bioagent.origins`. Check any explicit `AGENT_WEBSITE_SITES` override. |
 | BioAgent rejects the request host | For SSO, check that the browser is using the host and port in `AGENT_PUBLIC_ORIGIN`. For direct LAN password login, see [Multi-user access](web_usage.md#multi-user-access). |
