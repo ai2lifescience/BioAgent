@@ -1,51 +1,518 @@
 {
-  "session_id": "b9feef54-0e43-445e-a4fa-6d9a3e082792",
-  "run_ids": [
-    "a7b1c2d987b047abaf17287e21ca017e"
-  ],
+  "session_id": "d44668c0-7d2d-4321-ba0e-7876b5b45ede",
   "status": "succeeded",
-  "answer": "Final monitoring confirms both MSCAN searches failed with the reported `run_seconds` database schema error. No downloadable resources were returned, so no pull, file path, or size is available.",
+  "answer": "MSCAN interoperability test passed.\n\n- Both searches succeeded: `e2e_genomic_pathogen_id` and `e2e_metax_abundance`\n- Path: `uploads/6373d3da21e749ecb56779e65fe2d83e_summary.tsv`\n- Size: `356`\n- Resource ID: `result:e11bc669ad584adabb24ddda742c0b70:64f41f38357997a85c73802f886d0ceee9c184a58c344d65a95137b188a20b1a`",
   "bridge_commands": [
     {
-      "id": "df792fe27ee74b3d93598920ad250695",
+      "id": "275b6c0b75c64311bfbd2c9df5eb468b",
       "site": "mscan",
       "owner": "bioagent-fixed",
       "subject": "bioagent-fixed",
-      "session_id": "b9feef54-0e43-445e-a4fa-6d9a3e082792",
+      "session_id": "d44668c0-7d2d-4321-ba0e-7876b5b45ede",
       "operation": "search",
       "payload": {
         "query": "e2e_genomic_pathogen_id",
         "offset": 0
       },
-      "state": "failed",
-      "lease": "zBrlT3KMe9jk1OGoZtiUUFLWpBYkEhSS_F3VYjvE68w",
-      "expires": 1798196093.7819617,
+      "state": "succeeded",
+      "lease": "BncGEgJF5q2JVfb3dhtSZ57zMgaXlC_StKE8WhrRu9Q",
+      "expires": 1798423358.1538234,
       "result": {
-        "error": "BadSqlGrammarException: \n### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list'\n### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess)\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: SELECT  id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag  FROM func_assembly_result  WHERE del_flag='0'     AND (sample_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?))\n### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list'\n; bad SQL grammar []"
+        "offset": 0,
+        "total": 9,
+        "resources": [
+          {
+            "sha256": "25a90882818c0a2f10a63e51c5b10e2a347e622b0a07135f1a180025d3171876",
+            "kind": "analysis_output",
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "preview_available": false,
+              "kind": "file"
+            },
+            "size": 2884397,
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "name": "results.zip",
+            "data_type": "genomic",
+            "resource_id": "result:e11bc669ad584adabb24ddda742c0b70:24252fe53bf8c42d39e64e8b837dcf10f3d72dd353c56931bd4b6764edba6302",
+            "id": "24252fe53bf8c42d39e64e8b837dcf10f3d72dd353c56931bd4b6764edba6302",
+            "source_path": "pipeline-bundles/7d56b5123e13438bad2fbe4098af9650/results.zip",
+            "sample_name": "e2e_genomic_pathogen_id"
+          },
+          {
+            "sha256": "504798e35552050a6028aa4792841a6797c5aa0a560b77f56bc0a1fc294a99fc",
+            "kind": "analysis_output",
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "pipeline_result": {
+              "job_id": "7d56b5123e13438bad2fbe4098af9650",
+              "pipeline_name": "genomic_pathogen_identification",
+              "output_key": "MashIdentify.mash_dist_tsv",
+              "output_name": "mash_dist_tsv[1]",
+              "output_kind": "table",
+              "completed_at": "2026-12-25T09:34:33.907833+00:00"
+            },
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "kind": "text",
+              "preview_only": true,
+              "preview_available": true,
+              "preview": "GCA_010093815.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002117355.1\tNC_045512.2\t1\t1\t0/5000\nGCA_046056185.1\tNC_045512.2\t1\t1\t0/5000\nGCA_043229245.1\tNC_045512.2\t1\t1\t0/5000\nGCA_043229185.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002572885.1\tNC_045512.2\t1\t1\t0/5000\nGCA_018296065.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001014755.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001660665.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002110485.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001883825.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002573585.1\tNC_045512.2\t1\t1\t0/5000\nGCA_017310585.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001713695.1\tNC_045512.2\t1\t1\t0/5000\nGCA_000150705.2\tNC_045512.2\t1\t1\t0/5000\nGCA_001008285.1\tNC_045512.2\t1\t1\t0/5000\nGCA_003019875.1\tNC_045512.2\t1\t1\t0/5000\nGCA_002940785.1\tNC_045512.2\t1\t1\t0/5000\nGCA_000827205.1\tNC_045512.2\t1\t1\t0/5000\nGCA_001566745.1\tNC_045512.2\t1\t1\t0/5000\nGCA_000697335.1\tNC_045512.2\t1\t1\t0/5000\nGCA_025603075.1\tNC_045512.2\t1\t1\t0/5000\nGCA_006508115.1\tNC_045512.2\t1\t1\t0/5000\nGCA_006503535.1\tNC_045512.2\t1\t1\t0/5000\nGCA_022414665.1\tNC_045512.2\t1\t1\t0/5000\nGCA_022829195.1\tNC_045512.2\t1\t1\t0/5000\nGCA_010093…"
+            },
+            "size": 55302,
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "name": "1-mash_dist",
+            "data_type": "genomic",
+            "resource_id": "result:e11bc669ad584adabb24ddda742c0b70:585a7ef039c33b2ec98cff318c6c4e8732fd03f4a9af5d78435f4bcb6432abf7",
+            "id": "585a7ef039c33b2ec98cff318c6c4e8732fd03f4a9af5d78435f4bcb6432abf7",
+            "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/4/1-mash_dist",
+            "sample_name": "e2e_genomic_pathogen_id"
+          },
+          {
+            "sha256": "3c249dc361d345f9cc6f96d927369205450c7527c56ceaf747873aee1c2b78e8",
+            "kind": "analysis_output",
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "pipeline_result": {
+              "job_id": "7d56b5123e13438bad2fbe4098af9650",
+              "pipeline_name": "genomic_pathogen_identification",
+              "output_key": "MashIdentify.per_contig_call_tsv",
+              "output_name": "per_contig_call_tsv",
+              "output_kind": "table",
+              "completed_at": "2026-12-25T09:34:33.907833+00:00"
+            },
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "kind": "table",
+              "preview_available": true,
+              "preview_only": true,
+              "delimiter": "tab",
+              "columns": [
+                "query",
+                "best_category",
+                "lca_rank",
+                "lca_name",
+                "lca_taxid",
+                "family",
+                "genus",
+                "species",
+                "strain",
+                "taxonomy",
+                "best_supported_rank",
+                "best_supported_name",
+                "best_supported_taxid",
+                "best_hit",
+                "best_distance",
+                "best_pvalue",
+                "shared_hashes",
+                "shared_frac",
+                "subtype",
+                "segment",
+                "support_hits",
+                "score"
+              ],
+              "preview_rows": [
+                [
+                  "NC_045512.2",
+                  "virus",
+                  "species",
+                  "Betacoronavirus pandemicum",
+                  "3418604",
+                  "Coronaviridae",
+                  "Betacoronavirus",
+                  "Betacoronavirus pandemicum",
+                  "",
+                  "",
+                  "taxonomy",
+                  "Severe acute respiratory syndrome coronavirus 2",
+                  "2697049",
+                  "NC_045512.2",
+                  "0",
+                  "0",
+                  "5000/5000",
+                  "1",
+                  "",
+                  "MP",
+                  "1545",
+                  "7.17019e+06"
+                ]
+              ]
+            },
+            "size": 478,
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "name": "per_contig_call.tsv",
+            "data_type": "genomic",
+            "resource_id": "result:e11bc669ad584adabb24ddda742c0b70:63fa2e8284e334df7c13274d6f02735a22546ea5ba319ab8c659b3f8e35de23b",
+            "id": "63fa2e8284e334df7c13274d6f02735a22546ea5ba319ab8c659b3f8e35de23b",
+            "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/1/per_contig_call.tsv",
+            "sample_name": "e2e_genomic_pathogen_id"
+          },
+          {
+            "sha256": "fd508a55b23a7ebebbcc326f63a78e7af22637aed5543cf36e416f612a736516",
+            "kind": "analysis_output",
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "pipeline_result": {
+              "job_id": "7d56b5123e13438bad2fbe4098af9650",
+              "pipeline_name": "genomic_pathogen_identification",
+              "output_key": "MashIdentify.summary_tsv",
+              "output_name": "summary_tsv",
+              "output_kind": "table",
+              "completed_at": "2026-12-25T09:34:33.907833+00:00"
+            },
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "kind": "table",
+              "preview_available": true,
+              "preview_only": true,
+              "delimiter": "tab",
+              "columns": [
+                "sample",
+                "primary_category",
+                "primary_lca_rank",
+                "primary_lca_name",
+                "family",
+                "genus",
+                "species",
+                "strain",
+                "taxonomy",
+                "best_supported_taxon",
+                "virus_subtype",
+                "segments_detected",
+                "num_contigs_supporting"
+              ],
+              "preview_rows": [
+                [
+                  "mash_identify_demo_sars_cov2",
+                  "virus",
+                  "species",
+                  "Betacoronavirus pandemicum",
+                  "Coronaviridae",
+                  "Betacoronavirus",
+                  "Betacoronavirus pandemicum",
+                  "",
+                  "",
+                  "Severe acute respiratory syndrome coronavirus 2",
+                  "",
+                  "MP",
+                  "1"
+                ]
+              ]
+            },
+            "size": 356,
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "name": "summary.tsv",
+            "data_type": "genomic",
+            "resource_id": "result:e11bc669ad584adabb24ddda742c0b70:64f41f38357997a85c73802f886d0ceee9c184a58c344d65a95137b188a20b1a",
+            "id": "64f41f38357997a85c73802f886d0ceee9c184a58c344d65a95137b188a20b1a",
+            "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/0/summary.tsv",
+            "sample_name": "e2e_genomic_pathogen_id"
+          },
+          {
+            "sha256": "d23f609021654f9e12350747cd7ea2b8931582ef307e09abd867005748b73fa7",
+            "kind": "analysis_output",
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "pipeline_result": {
+              "job_id": "7d56b5123e13438bad2fbe4098af9650",
+              "pipeline_name": "genomic_pathogen_identification",
+              "output_key": "MashIdentify.mash_dist_tsv",
+              "output_name": "mash_dist_tsv[3]",
+              "output_kind": "table",
+              "completed_at": "2026-12-25T09:34:33.907833+00:00"
+            },
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "kind": "text",
+              "preview_only": true,
+              "preview_available": true,
+              "preview": "KC750088.1\tNC_045512.2\t1\t1\t0/5000\nKC750096.1\tNC_045512.2\t1\t1\t0/5000\nKR067677.1\tNC_045512.2\t1\t1\t0/5000\nKR067692.1\tNC_045512.2\t1\t1\t0/5000\nKR067698.1\tNC_045512.2\t1\t1\t0/5000\nKR067674.1\tNC_045512.2\t1\t1\t0/5000\nKR067679.1\tNC_045512.2\t1\t1\t0/5000\nKR067680.1\tNC_045512.2\t1\t1\t0/5000\nKR067683.1\tNC_045512.2\t1\t1\t0/5000\nKR067684.1\tNC_045512.2\t1\t1\t0/5000\nKR067689.1\tNC_045512.2\t1\t1\t0/5000\nKR067696.1\tNC_045512.2\t1\t1\t0/5000\nKR067700.1\tNC_045512.2\t1\t1\t0/5000\nKR067685.1\tNC_045512.2\t1\t1\t0/5000\nKR067701.1\tNC_045512.2\t1\t1\t0/5000\nKR067673.1\tNC_045512.2\t1\t1\t0/5000\nKR067690.1\tNC_045512.2\t1\t1\t0/5000\nKR067697.1\tNC_045512.2\t1\t1\t0/5000\nKR067686.1\tNC_045512.2\t1\t1\t0/5000\nKR067688.1\tNC_045512.2\t1\t1\t0/5000\nKR067691.1\tNC_045512.2\t1\t1\t0/5000\nKR067678.1\tNC_045512.2\t1\t1\t0/5000\nKR067693.1\tNC_045512.2\t1\t1\t0/5000\nKR067699.1\tNC_045512.2\t1\t1\t0/5000\nJX861637.1\tNC_045512.2\t1\t1\t0/5000\nKM819469.1\tNC_045512.2\t1\t1\t0/5000\nHG003324.1\tNC_045512.2\t1\t1\t0/5000\nHG003325.1\tNC_045512.2\t1\t1\t0/5000\nHG003338.1\tNC_045512.2\t1\t1\t0/5000\nHG003339.1\tNC_045512.2\t1\t1\t0/5000\nHG00…"
+            },
+            "size": 24196824,
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "name": "3-mash_dist",
+            "data_type": "genomic",
+            "resource_id": "result:e11bc669ad584adabb24ddda742c0b70:691c8cb84daa137f42a65355a9b7d1fcf41dab26360f9113fd76ca20b5954a0f",
+            "id": "691c8cb84daa137f42a65355a9b7d1fcf41dab26360f9113fd76ca20b5954a0f",
+            "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/6/3-mash_dist",
+            "sample_name": "e2e_genomic_pathogen_id"
+          },
+          {
+            "sha256": "7fc904f9cc579e83e2600ad13a06ecafe4ee6b9787a85caae551649d4e1329c5",
+            "kind": "analysis_output",
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "pipeline_result": {
+              "job_id": "7d56b5123e13438bad2fbe4098af9650",
+              "pipeline_name": "genomic_pathogen_identification",
+              "output_key": "MashIdentify.mash_dist_tsv",
+              "output_name": "mash_dist_tsv[0]",
+              "output_kind": "table",
+              "completed_at": "2026-12-25T09:34:33.907833+00:00"
+            },
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "kind": "text",
+              "preview_only": true,
+              "preview_available": true,
+              "preview": "GCF_900476375\tNC_045512.2\t1\t1\t0/5000\nGCF_000024325\tNC_045512.2\t1\t1\t0/5000\nGCF_019704135\tNC_045512.2\t1\t1\t0/5000\nGCF_030813365\tNC_045512.2\t1\t1\t0/5000\nGCF_000242595\tNC_045512.2\t1\t1\t0/5000\nGCF_000169155\tNC_045512.2\t1\t1\t0/5000\nGCF_900102435\tNC_045512.2\t1\t1\t0/5000\nGCF_000746025\tNC_045512.2\t1\t1\t0/5000\nGCF_003668575\tNC_045512.2\t1\t1\t0/5000\nGCF_003350505\tNC_045512.2\t1\t1\t0/5000\nGCF_001049895\tNC_045512.2\t1\t1\t0/5000\nGCF_002207765\tNC_045512.2\t1\t1\t0/5000\nGCF_000020485\tNC_045512.2\t1\t1\t0/5000\nGCF_900086705\tNC_045512.2\t1\t1\t0/5000\nGCF_005938195\tNC_045512.2\t1\t1\t0/5000\nGCF_001278055\tNC_045512.2\t1\t1\t0/5000\nGCF_014384795\tNC_045512.2\t1\t1\t0/5000\nGCF_000384135\tNC_045512.2\t1\t1\t0/5000\nGCF_000376385\tNC_045512.2\t1\t1\t0/5000\nGCF_000384115\tNC_045512.2\t1\t1\t0/5000\nGCF_014646935\tNC_045512.2\t1\t1\t0/5000\nGCF_003594885\tNC_045512.2\t1\t1\t0/5000\nGCF_003634695\tNC_045512.2\t1\t1\t0/5000\nGCF_004216915\tNC_045512.2\t1\t1\t0/5000\nGCF_011250645\tNC_045512.2\t1\t1\t0/5000\nGCF_011250635\tNC_045512.2\t1\t1\t0/5000\nGCF_003751635\tNC_045512.2\t1\t1\t0/5000\nGCF_023525255\tNC_045512.2…"
+            },
+            "size": 633027,
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "name": "0-mash_dist",
+            "data_type": "genomic",
+            "resource_id": "result:e11bc669ad584adabb24ddda742c0b70:710ce7adc9cbed0ce30bbb5e50e5ac6986ab51cdb20ad1e6cd3ef8358e1607d2",
+            "id": "710ce7adc9cbed0ce30bbb5e50e5ac6986ab51cdb20ad1e6cd3ef8358e1607d2",
+            "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/3/0-mash_dist",
+            "sample_name": "e2e_genomic_pathogen_id"
+          },
+          {
+            "sha256": "fb2323bafa78aa7f559f08ba63495ab274009860fc38b9a1714f55c941346f49",
+            "kind": "analysis_output",
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "pipeline_result": {
+              "job_id": "7d56b5123e13438bad2fbe4098af9650",
+              "pipeline_name": "genomic_pathogen_identification",
+              "output_key": "MashIdentify.annotated_hits_tsv",
+              "output_name": "annotated_hits_tsv",
+              "output_kind": "table",
+              "completed_at": "2026-12-25T09:34:33.907833+00:00"
+            },
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "kind": "table",
+              "preview_available": true,
+              "preview_only": true,
+              "delimiter": "tab",
+              "columns": [
+                "category",
+                "query",
+                "reference",
+                "distance",
+                "pvalue",
+                "shared_hashes",
+                "shared_frac",
+                "description",
+                "lineage"
+              ],
+              "preview_rows": [
+                [
+                  "virus",
+                  "NC_045512.2",
+                  "NC_045512.2",
+                  "0",
+                  "0",
+                  "5000/5000",
+                  "1",
+                  "Severe acute respiratory syndrome coronavirus 2 isolate Wuhan-Hu-1, complete genome",
+                  "realm:Riboviria(2559587);kingdom:Orthornavirae(2732396);phylum:Pisuviricota(2732408);class:Pisoniviricetes(2732506);order:Nidovirales(76804);family:Coronaviridae(11118);genus:Betacoronavirus(694002);species:Betacoronavirus pandemicum(3418604);taxonomy:Seve…"
+                ],
+                [
+                  "virus",
+                  "NC_045512.2",
+                  "OZ204570.1",
+                  "4.3796e-05",
+                  "0",
+                  "4993/5000",
+                  "0.9986",
+                  "Severe acute respiratory syndrome-related coronavirus genome assembly, chromosome: 1",
+                  "realm:Riboviria(2559587);kingdom:Orthornavirae(2732396);phylum:Pisuviricota(2732408);class:Pisoniviricetes(2732506);order:Nidovirales(76804);family:Coronaviridae(11118);genus:Betacoronavirus(694002);species:Betacoronavirus pandemicum(3418604);taxonomy:Seve…"
+                ],
+                [
+                  "virus",
+                  "NC_045512.2",
+                  "OU471411.1",
+                  "0.000289498",
+                  "0",
+                  "4954/5000",
+                  "0.9908",
+                  "Severe acute respiratory syndrome coronavirus 2 genome assembly, chromosome: 1",
+                  "realm:Riboviria(2559587);kingdom:Orthornavirae(2732396);phylum:Pisuviricota(2732408);class:Pisoniviricetes(2732506);order:Nidovirales(76804);family:Coronaviridae(11118);genus:Betacoronavirus(694002);species:Betacoronavirus pandemicum(3418604);taxonomy:Seve…"
+                ]
+              ]
+            },
+            "size": 714115,
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "name": "annotated_hits.tsv",
+            "data_type": "genomic",
+            "resource_id": "result:e11bc669ad584adabb24ddda742c0b70:c2bce896b5517240d602e18b0c4fc92b9233d7baad5b85f089ee60f26b088f75",
+            "id": "c2bce896b5517240d602e18b0c4fc92b9233d7baad5b85f089ee60f26b088f75",
+            "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/2/annotated_hits.tsv",
+            "sample_name": "e2e_genomic_pathogen_id"
+          },
+          {
+            "sha256": "ba3197d5df15b96531ab2e98d423d98fd704c3c012018818f03b112db2c88ab8",
+            "kind": "analysis_output",
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "pipeline_result": {
+              "job_id": "7d56b5123e13438bad2fbe4098af9650",
+              "pipeline_name": "genomic_pathogen_identification",
+              "output_key": "MashIdentify.mash_dist_tsv",
+              "output_name": "mash_dist_tsv[2]",
+              "output_kind": "table",
+              "completed_at": "2026-12-25T09:34:33.907833+00:00"
+            },
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "kind": "text",
+              "preview_only": true,
+              "preview_available": true,
+              "preview": "GCA_000826245.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000313135.1\tNC_045512.2\t1\t1\t0/10000\nGCA_002025285.2\tNC_045512.2\t1\t1\t0/10000\nGCA_000826265.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826405.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826305.1\tNC_045512.2\t1\t1\t0/10000\nGCA_002105255.2\tNC_045512.2\t1\t1\t0/10000\nGCA_000826425.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826465.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826505.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826345.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826445.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826385.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000826365.1\tNC_045512.2\t1\t1\t0/10000\nGCA_902749335.1\tNC_045512.2\t1\t1\t0/10000\nGCA_020283525.1\tNC_045512.2\t1\t1\t0/10000\nGCA_902706625.1\tNC_045512.2\t1\t1\t0/10000\nGCA_024678965.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000944355.1\tNC_045512.2\t1\t1\t0/10000\nGCA_037903475.1\tNC_045512.2\t1\t1\t0/10000\nGCA_000402015.1\tNC_045512.2\t1\t1\t0/10000\nGCA_050947105.1\tNC_045512.2\t1\t1\t0/10000\nGCA_031761385.1\tNC_045512.2\t1\t1\t0/10000\nGCA_022814895.1\tNC_045512.2\t1\t1\t0/10000\nGCA_004194705.1\tNC_045512.2\t1\t1\t0/10000\nGCA_900576815.1\tNC_04551…"
+            },
+            "size": 17080,
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3",
+            "name": "2-mash_dist",
+            "data_type": "genomic",
+            "resource_id": "result:e11bc669ad584adabb24ddda742c0b70:e06c15cf66b29ff07953a7264ba30b5b8251341c3ddf6304b04cef39dc1fba11",
+            "id": "e06c15cf66b29ff07953a7264ba30b5b8251341c3ddf6304b04cef39dc1fba11",
+            "source_path": "pipeline-artifacts/7d56b5123e13438bad2fbe4098af9650/5/2-mash_dist",
+            "sample_name": "e2e_genomic_pathogen_id"
+          },
+          {
+            "sample_id": "aca3e95237cc37f4abd5e2bf0710292a",
+            "data_type": "genomic",
+            "sample_name": "e2e_genomic_pathogen_id",
+            "importable": false,
+            "resource_id": "sample:genomic:aca3e95237cc37f4abd5e2bf0710292a",
+            "kind": "sample",
+            "project_id": "a2e7718c11b338c0bd9e00e3bafd4ea3"
+          }
+        ]
       },
-      "created": 1798195972.6343505,
+      "created": 1798423236.8393466,
       "attempts": 1
     },
     {
-      "id": "4fd196ac6ac44a74a870f86166c96ab7",
+      "id": "9db6aea1dcb042b6871bac280311e7be",
       "site": "mscan",
       "owner": "bioagent-fixed",
       "subject": "bioagent-fixed",
-      "session_id": "b9feef54-0e43-445e-a4fa-6d9a3e082792",
+      "session_id": "d44668c0-7d2d-4321-ba0e-7876b5b45ede",
       "operation": "search",
       "payload": {
         "query": "e2e_metax_abundance",
         "offset": 0
       },
-      "state": "failed",
-      "lease": "XW-0weBZyhP0ECP1yo2D9olfkoRP__k-mkn-Mc120p0",
-      "expires": 1798196093.807979,
+      "state": "succeeded",
+      "lease": "O015MoXYad6X0DTngZ7w9nLsLUSAPu6Zg53Ud6oRnvI",
+      "expires": 1798423358.2296405,
       "result": {
-        "error": "BadSqlGrammarException: \n### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list'\n### The error may exist in com/mscan/database/mapper/IFuncAssemblyResultMapper.java (best guess)\n### The error may involve defaultParameterMap\n### The error occurred while setting parameters\n### SQL: SELECT  id,sample_id,task_id,run_seconds,arg_hits_tsv,arg_hits_parquet,arg_hits_line_count,gene_annotations_tsv,gene_annotations_parquet,gene_annotations_line_count,vf_hits_tsv,vf_hits_parquet,vf_hits_line_count,mge_calls_tsv,mge_calls_parquet,mge_calls_line_count,annotation_svg,create_by,create_time,update_by,update_time,del_flag  FROM func_assembly_result  WHERE del_flag='0'     AND (sample_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?))\n### Cause: java.sql.SQLSyntaxErrorException: Unknown column 'run_seconds' in 'field list'\n; bad SQL grammar []"
+        "offset": 0,
+        "total": 5,
+        "resources": [
+          {
+            "project_id": "c1e9ff6d2ab1397dae2413e2f301de69",
+            "kind": "native_analysis_output",
+            "sample_id": "61e0e3fab2bb38f1abc24d8bee55370e",
+            "name": "8af4a0636892c823-metax_demo.profile.txt",
+            "data_type": "meta",
+            "resource_id": "native:61e0e3fab2bb38f1abc24d8bee55370e:metax:c4786b5f7d5d2e35aea6ea4b3608efe4:profilePath",
+            "program": "metax",
+            "importable": true,
+            "sample_name": "e2e_metax_abundance"
+          },
+          {
+            "size": 434,
+            "project_id": "c1e9ff6d2ab1397dae2413e2f301de69",
+            "kind": "native_analysis_record",
+            "sample_id": "61e0e3fab2bb38f1abc24d8bee55370e",
+            "name": "metax-c4786b5f7d5d2e35aea6ea4b3608efe4.json",
+            "data_type": "meta",
+            "resource_id": "native:61e0e3fab2bb38f1abc24d8bee55370e:metax:c4786b5f7d5d2e35aea6ea4b3608efe4:record",
+            "program": "metax",
+            "importable": true,
+            "sample_name": "e2e_metax_abundance"
+          },
+          {
+            "sha256": "906867d62442cd4527e1870d34bf54a7166e9202cb8d76cf5b8cf4a7b62f97a7",
+            "kind": "analysis_output",
+            "sample_id": "61e0e3fab2bb38f1abc24d8bee55370e",
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "preview_available": false,
+              "kind": "file"
+            },
+            "size": 443,
+            "project_id": "c1e9ff6d2ab1397dae2413e2f301de69",
+            "name": "results.zip",
+            "data_type": "meta",
+            "resource_id": "result:14ae2a1204414e90b3e169f1d98d2391:8b378118d928f7da0f6531e19794a96586c9b2eb9687bce651d95ff355d13d60",
+            "id": "8b378118d928f7da0f6531e19794a96586c9b2eb9687bce651d95ff355d13d60",
+            "source_path": "pipeline-bundles/143aa847ed974c11b77d6c87409d1499/results.zip",
+            "sample_name": "e2e_metax_abundance"
+          },
+          {
+            "sha256": "9b5255ffc30dd546553ce596e888bd9c5f3f53a4b199f812c01d0e4107f27b04",
+            "kind": "analysis_output",
+            "sample_id": "61e0e3fab2bb38f1abc24d8bee55370e",
+            "pipeline_result": {
+              "job_id": "143aa847ed974c11b77d6c87409d1499",
+              "pipeline_name": "metax_classification_abundance_analysis",
+              "output_key": "metax.profile",
+              "output_name": "profile",
+              "output_kind": "table",
+              "completed_at": "2026-12-25T10:27:28.860751+00:00"
+            },
+            "project_name": "Pipeline_E2E_20261225",
+            "content": {
+              "kind": "text",
+              "preview_only": true,
+              "preview_available": true,
+              "preview": "Chaphamavirus galliform3\t3052108\tspecies\t2.00000\t0.07457\t38.08212\t0.07457\t0.07318\t1.00000\t0.82300\t0.06665\t0.06556\t1.00000\nAveparvovirus galliform1\t3051983\tspecies\t1.00000\t0.04489\t22.92625\t0.04489\t0.04489\t1.00000\t0.25433\t0.02777\t0.02778\t1.00000\nAlpharetrovirus avileu\t3426267\tspecies\t1.00000\t0.03267\t16.68196\t0.03267\t0.03267\t1.00000\t0.28603\t0.02333\t0.02381\t1.00000\nSicinivirus ahiberni\t3432442\tspecies\t2.00000\t0.01939\t9.90323\t0.01939\t0.01930\t1.00000\t0.26883\t0.04042\t0.04040\t1.00000\nMegrivirus aturhepa\t3430779\tspecies\t2.00000\t0.01405\t7.17756\t0.01405\t0.01401\t1.00000\t0.36115\t0.04127\t0.04123\t1.00000\nAnativirus biphaco\t2734519\tspecies\t1.00000\t0.01024\t5.22887\t0.01024\t0.01024\t1.00000\t0.25402\t0.02218\t0.02222\t1.00000\n"
+            },
+            "size": 712,
+            "project_id": "c1e9ff6d2ab1397dae2413e2f301de69",
+            "name": "profile.txt",
+            "data_type": "meta",
+            "resource_id": "result:14ae2a1204414e90b3e169f1d98d2391:c6473fa2121e23bb823783a0da1983f7eedbed4576c98d7ab622b192d146bb0a",
+            "id": "c6473fa2121e23bb823783a0da1983f7eedbed4576c98d7ab622b192d146bb0a",
+            "source_path": "pipeline-artifacts/143aa847ed974c11b77d6c87409d1499/0/profile.txt",
+            "sample_name": "e2e_metax_abundance"
+          },
+          {
+            "sample_id": "61e0e3fab2bb38f1abc24d8bee55370e",
+            "data_type": "meta",
+            "sample_name": "e2e_metax_abundance",
+            "importable": false,
+            "resource_id": "sample:meta:61e0e3fab2bb38f1abc24d8bee55370e",
+            "kind": "sample",
+            "project_id": "c1e9ff6d2ab1397dae2413e2f301de69"
+          }
+        ]
       },
-      "created": 1798195972.6702383,
+      "created": 1798423236.875241,
+      "attempts": 1
+    },
+    {
+      "id": "99496a3e95a0445f9eb91209a6812439",
+      "site": "mscan",
+      "owner": "bioagent-fixed",
+      "subject": "bioagent-fixed",
+      "session_id": "d44668c0-7d2d-4321-ba0e-7876b5b45ede",
+      "operation": "pull",
+      "payload": {
+        "resource_id": "result:e11bc669ad584adabb24ddda742c0b70:64f41f38357997a85c73802f886d0ceee9c184a58c344d65a95137b188a20b1a"
+      },
+      "state": "succeeded",
+      "lease": "lFpciCujRQ9R7ws8Y_ZDJVDw6GgCm6Z_NI2pzc0-Ci4",
+      "expires": 1798423366.3515263,
+      "result": {
+        "file": {
+          "session_id": "d44668c0-7d2d-4321-ba0e-7876b5b45ede",
+          "path": "uploads/6373d3da21e749ecb56779e65fe2d83e_summary.tsv",
+          "workspace_path": "uploads/6373d3da21e749ecb56779e65fe2d83e_summary.tsv",
+          "name": "summary.tsv",
+          "size": 356,
+          "sha256": "fd508a55b23a7ebebbcc326f63a78e7af22637aed5543cf36e416f612a736516",
+          "kind": "upload",
+          "content_type": "text/tab-separated-values; charset=utf-8"
+        }
+      },
+      "created": 1798423244.4133456,
       "attempts": 1
     }
   ],
-  "pulled_files": []
+  "pulled_files": [
+    {
+      "workspace_path": "uploads/6373d3da21e749ecb56779e65fe2d83e_summary.tsv",
+      "size": 356,
+      "sha256": "fd508a55b23a7ebebbcc326f63a78e7af22637aed5543cf36e416f612a736516",
+      "sha_match": true
+    }
+  ]
 }
