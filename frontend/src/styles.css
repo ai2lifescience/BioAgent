@@ -349,9 +349,6 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 /* Extracted feature controls. */
 .session-menu { position: absolute; z-index: 8; right: 3px; top: 43px; min-width: 155px; display: grid; gap: 2px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 12px 28px rgba(25, 53, 57, .16); }
 .session-menu.open-up { top: auto; bottom: 43px; }
-.approval-code-wrap { display: grid; gap: 8px; }
-.approval-code { margin: 0; padding: 10px 12px; border-radius: 8px; background: #162429; color: #e8f3f2; font-size: 12px; line-height: 1.5; overflow: auto; max-height: 320px; white-space: pre; }
-.approval-code code { background: transparent; padding: 0; color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 .session-menu button { display: flex; align-items: center; gap: 8px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); padding: 8px 9px; text-align: left; font-size: 12px; }
 .session-menu button:hover { background: var(--surface-raised); } .session-menu button.danger { color: var(--danger); } .session-menu svg { width: 15px; height: 15px; flex: 0 0 auto; }
 .session-rename { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; padding: 4px; }
