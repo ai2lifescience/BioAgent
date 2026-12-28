@@ -1,0 +1,130 @@
+.chat-results {
+  container-type: inline-size;
+  margin: 16px 0 12px;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.chat-results-heading, .chat-results-actions, .chat-results-toggle, .chat-results-actions > * {
+  display: flex;
+  align-items: center;
+}
+.chat-results-heading {
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--surface-raised);
+  gap: 4px;
+}
+.chat-results-toggle, .chat-results-actions > *, .chat-results-tabs button {
+  min-height: 32px;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 8px;
+  gap: 6px;
+  text-decoration: none;
+}
+.chat-results-toggle { color: var(--ink); font-size: 13px; font-weight: 700; padding-left: 2px; }
+.chat-results-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
+.chat-results-toggle span {
+  padding: 1px 6px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  border-radius: 8px;
+  font-size: 11px;
+}
+.chat-results-actions > :hover, .chat-results-tabs button:hover, .chat-results-tabs button[aria-selected=true] {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.chat-results-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-height: 108px;
+  overflow: auto;
+  padding: 7px 10px;
+  border-block: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.chat-results-tabs button {
+  min-height: 29px;
+  white-space: nowrap;
+  max-width: min(185px, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inline-preview-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 14px;
+}
+.inline-preview-name {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.inline-preview-body {
+  padding: 2px 14px 14px;
+  max-height: min(64vh, 590px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.inline-preview-body > .viz-card { margin: 0; border: 0; padding: 0; }
+.inline-preview-body :is(.viz-card, .table-explorer, .taxonomy-viewer, .variant-viewer) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.inline-preview-body .preview-html-frame { height: min(54vh, 460px); display: block; }
+.inline-preview-body .preview-table-wrap { max-height: 355px; }
+.inline-preview-body .preview-loading { min-height: 180px; }
+.inline-preview-body .viz-segmented { flex-wrap: wrap; }
+.inline-preview-body .viz-control { max-width: 100%; }
+.inline-preview-body .viz-control select { min-width: 0; }
+.chat-results.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 8px max(0px, (100vw - 1300px) / 2);
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.chat-results.is-fullscreen .inline-preview-body { max-height: none; }
+.chat-results.is-fullscreen :is(.preview-table-wrap, .phylo-canvas-scroll) { max-height: 70vh; }
+.chat-results.is-fullscreen .preview-html-frame { height: calc(100dvh - 200px); }
+@container (max-width: 510px) {
+  .chat-results-actions span { display: none; }
+  .chat-results-heading, .chat-results-tabs { padding-inline: 6px; }
+  .chat-results-tabs button { padding-inline: 7px; }
+  .inline-preview-header, .inline-preview-body { padding-inline: 10px; }
+  .inline-preview-header .viz-segmented { margin-left: auto; }
+  .inline-preview-body .taxonomy-sunburst-grid { grid-template-columns: minmax(0, 1fr); }
+  .inline-preview-body .taxonomy-bar-row { grid-template-columns: minmax(75px, 30%) minmax(0, 1fr) auto; }
+  .inline-preview-body .coverage-row { grid-template-columns: 76px minmax(0, 1fr) 56px; gap: 6px; }
+  .inline-preview-body .viz-segmented button { padding-inline: 7px; }
+  .inline-preview-body .viz-hover-readout { height: auto; min-height: 34px; white-space: normal; flex-wrap: wrap; padding-block: 5px; }
+}
+@container (max-width: 290px) {
+  .chat-results-toggle { font-size: 11.5px; gap: 2px; padding-right: 0; }
+  .chat-results-actions > * { padding-inline: 4px; }
+  .chat-results-tabs { max-height: 112px; }
+}
+@media (max-width: 980px) {
+  .chat-results { scroll-margin-top: 56px; }
+}

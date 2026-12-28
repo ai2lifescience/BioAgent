@@ -53,7 +53,7 @@ export type LineIconName =
   | 'plus' | 'chevron' | 'more' | 'pin' | 'edit' | 'trash' | 'clip' | 'arrow' | 'refresh' | 'close'
   | 'search' | 'copy' | 'check' | 'sun' | 'moon' | 'eye' | 'logout' | 'down'
   | 'dna' | 'cube' | 'book' | 'chart' | 'filter' | 'sparkles'
-  | 'download' | 'sidebar' | 'import';
+  | 'download' | 'sidebar' | 'import' | 'expand' | 'shrink';
 
 export function LineIcon({ name, size = 18, className = '' }: { name: LineIconName; size?: number; className?: string }) {
   const paths: Record<LineIconName, string> = {
@@ -82,6 +82,8 @@ export function LineIcon({ name, size = 18, className = '' }: { name: LineIconNa
     filter: 'M3 5h18l-7 8v6l-4-2v-4L3 5Z',
     sparkles: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 3v4M17 5h4',
     download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+    expand: 'M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5',
+    shrink: 'M4 9h5V4M15 4v5h5M4 15h5v5M20 15h-5v5',
     sidebar: 'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5ZM9 3v18',
     import: 'M12 3v12M8 11l4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
   };
