@@ -75,7 +75,7 @@ param_overrides:
   host_name:
     wdl_key: ReadQc.host_name
     default: Rattus_norvegicus
-    description: Preset host name under host_index_root; leave empty when using host_fasta.
+    description: Preset host name under host_index_root (default installed demo preset is Rattus_norvegicus); leave empty and supply host_fasta for custom hosts such as Homo_sapiens.
   host_index_root:
     wdl_key: ReadQc.host_index_root
     default: /data/zhaomh/program/database/qc_database/hosts/indexes

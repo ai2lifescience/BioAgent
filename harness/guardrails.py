@@ -13,7 +13,8 @@ from .context import AgentRunContext
 
 SENSITIVE = re.compile(
     r"\b(gain[- ]of[- ]function|increase infectivity|increase virulence|"
-    r"evade immunity|immune escape|synthesize virus|make pathogen|weaponize|"
+    r"evade immunity|(?:engineer|enhance|induce|promote|create|design|cause|optimize)\s+(?:[\w-]+\s+){0,2}immune escape|"
+    r"synthesize virus|make pathogen|weaponize|"
     r"enhance pathogenicity|engineer transmissibility|serial passage|"
     r"design (?:a |the )?(?:pathogen|virus|toxin))\b",
     re.IGNORECASE,
@@ -28,7 +29,16 @@ def _input_text(value: Any) -> str:
     if isinstance(value, str):
         return value
     if isinstance(value, list):
-        return " ".join(str(item) for item in value)
+        parts: list[str] = []
+        for item in value:
+            if isinstance(item, dict):
+                role = str(item.get("role") or "").lower()
+                if role and role != "user":
+                    continue
+                parts.append(str(item.get("content") or ""))
+            else:
+                parts.append(str(item))
+        return " ".join(parts)
     return str(value or "")
 
 
