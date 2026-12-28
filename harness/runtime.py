@@ -6,7 +6,9 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
+from time import perf_counter
 from typing import Any, Callable
 from uuid import uuid4
 
@@ -26,7 +28,7 @@ from models.openrouter_provider import OpenRouterProvider
 from .agent import create_agent
 from .context import AgentRunContext
 from .contracts import normalize_run_result
-from .sessions import SessionMetadata, SessionMetadataStore
+from .sessions import SessionMetadata, SessionMetadataStore, now as session_now
 from .sandbox import delete_workspace, list_files, open_workspace, prepare_run, session_root
 from .tracing import AgentHooks, LOCAL_TRACES, configure_tracing
 from .streaming import PublicEvents, STREAM_SINK
@@ -535,6 +537,19 @@ async def async_resume_agent(
         )
 
 
+def _sanitize_run_error(exc: Exception) -> str:
+    """Return a concise user-facing error without provider account IDs or secrets."""
+    raw = str(exc) or type(exc).__name__
+    cleaned = re.sub(r",?\s*['\"]user_id['\"]\s*:\s*['\"][^'\"]*['\"]", "", raw)
+    cleaned = re.sub(r"sk-[A-Za-z0-9_-]{8,}", "<redacted-key>", cleaned)
+    match = re.search(r"['\"]message['\"]\s*:\s*['\"]([^'\"]+)['\"]", cleaned)
+    if match:
+        code_match = re.search(r"Error code:\s*(\d{3})", cleaned)
+        prefix = f"Provider error ({code_match.group(1)}): " if code_match else "Provider error: "
+        return prefix + match.group(1).strip()
+    return cleaned.strip()
+
+
 async def _execute(
     session: SessionMetadata,
     request: str,
@@ -550,6 +565,8 @@ async def _execute(
     """Run or resume through the same SDK and result-collection path."""
     from isolation import require_execution_policy
     require_execution_policy()
+    started_at = perf_counter()
+    prior_elapsed = float(pending.get("elapsed_seconds", 0.0)) if pending else 0.0
     context = AgentRunContext(
         session=session, model_key=model_key, log_fn=log_fn,
         tool_results=list(pending.get("tool_results", [])) if pending else [],
@@ -736,9 +753,10 @@ async def _execute(
         status = "blocked"
         context.record("run_blocked", reason="input_guardrail")
     except Exception as exc:
-        answer = f"Agent run failed: {exc}"
+        safe_error = _sanitize_run_error(exc)
+        answer = f"Agent run failed: {safe_error}"
         status = "error"
-        context.record("run_failed", error=str(exc), error_type=type(exc).__name__)
+        context.record("run_failed", error=safe_error, error_type=type(exc).__name__)
     finally:
         if public_events is not None:
             public_events.flush()
@@ -747,13 +765,18 @@ async def _execute(
         sdk_session.close()
         await provider.aclose()
 
+    elapsed_seconds = round(prior_elapsed + max(0.0, perf_counter() - started_at), 2)
     evidence = EvidenceCollector().collect(context.tool_results)
     if snapshot is not None:
         context.record("run_paused", reason="tool_approval", tool_names=[i["tool_name"] for i in approvals])
+        if session.metadata.get("title") in {None, "", "New chat"} and request:
+            session.metadata["title"] = " ".join(request.split())[:64] or "New chat"
+        session.updated_at = session_now()
         session.metadata["pending_run"] = {
             "state": snapshot, "response_start": response_start, "request": request,
             "model_key": model_key, "max_turns": max_turns, "trace_id": trace_id,
             "approvals": approvals, "tool_results": context.tool_results, "events": context.events,
+            "elapsed_seconds": elapsed_seconds,
         }
     else:
         context.record("run_finished", status=status, tool_count=len(context.tool_results))
@@ -766,6 +789,7 @@ async def _execute(
         "answer": answer, "status": status, "approval_required": bool(approvals),
         "approvals": approvals, "session_id": session.session_id,
         "max_turns": max_turns,
+        "elapsed_seconds": elapsed_seconds,
         "messages": [{"role": "user", "content": request}, {"role": "assistant", "content": answer}],
         "evidence": evidence, "trace": context.events,
         "run": run,

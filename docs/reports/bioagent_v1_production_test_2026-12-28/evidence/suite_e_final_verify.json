@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "id": "E2",
+      "title": "C3 Cross-App BioAgent <-> MSCAN Approved — Python Chart + website_push",
+      "passed": true,
+      "detail": "elapsed=70.7s, imgs=[{'alt': 'mscan_crossapp_summary.png', 'w': 1600, 'h': 960}], pushed=True",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_C3_crossapp_completed.png"
+      ],
+      "extra": {
+        "imgs": [
+          {
+            "alt": "mscan_crossapp_summary.png",
+            "w": 1600,
+            "h": 960
+          }
+        ],
+        "snippet": "View activity · 18 updates\n\nWorkflow Completed\n\nPulled report.tsv, signature_coverage.csv, and classified.tsv from retest_meta_kmer.\nFindings: 200,000 classified reads, 3,031 tax IDs, 5 high-confidence species; top species was Lactobacillus crispatus at 16.4685%.\nDelivered mscan_crossapp_summary.png and mscan_crossapp_report.md.\nMSCAN destination: Prod_QA_20261228 / qa_crossapp_analysis / genomic.\nPush status: succeeded; file delivery: delivered.\nTransfer/receipt ID: 7a1aeab32bde40548b563d3443dc"
+      }
+    },
+    {
+      "id": "E1",
+      "title": "B4 Cohort Approved — 2x2 Multi-Panel PNG Plot + Stats + MD Report",
+      "passed": true,
+      "detail": "elapsed=173.3s, imgs=[{'alt': 'cohort_amr_analysis.png', 'w': 3634, 'h': 2734}], has_ICU_08=True, headers={'url': 'http://127.0.0.1:8000/workspace/file?session_id=a9330ef3-4410-4847-a7f8-46966be2ce86&path=uploads%2F7acf4e4ae674448ab719e356467403d0_clinical_amr_cohort_24.csv', 'status': 200, 'content_disposition': None, 'content_type': 'text/csv; charset=utf-8'}",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_B4_cohort_completed.png"
+      ],
+      "extra": {
+        "imgs": [
+          {
+            "alt": "cohort_amr_analysis.png",
+            "w": 3634,
+            "h": 2734
+          }
+        ],
+        "headers": {
+          "url": "http://127.0.0.1:8000/workspace/file?session_id=a9330ef3-4410-4847-a7f8-46966be2ce86&path=uploads%2F7acf4e4ae674448ab719e356467403d0_clinical_amr_cohort_24.csv",
+          "status": 200,
+          "content_disposition": null,
+          "content_type": "text/csv; charset=utf-8"
+        },
+        "snippet": "View activity · 17 updates\n\nComplete\n\nFigure: outputs/python_exec/942bc1147a8d4dd2b335c5d66e87c2fd/cohort_amr_analysis.png\nReport: outputs/report_write/8c554787a86c41d0987e1571d5911b1a/cohort_amr_report.md.md\nResults: outputs/python_exec/942bc1147a8d4dd2b335c5d66e87c2fd/cohort_amr_results.json\nCleaned data: outputs/python_exec/942bc1147a8d4dd2b335c5d66e87c2fd/cohort_amr_cleaned.csv\nScript: outputs"
+      }
+    },
+    {
+      "id": "E3",
+      "title": "B5 Research & Report Completed Output Inspection",
+      "passed": true,
+      "detail": "len=9297, snippet='View activity · 30 updates\\nReliability of AI Agents for Scientific Research: Citation Accuracy, Reproducibility, and Human Oversight\\n\\nSearch date: 2026-12-28\\n\\nExecutive Summary\\n\\nEvidence from eight so'",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_b5_research_report_completed.png"
+      ],
+      "extra": {}
+    },
+    {
+      "id": "E5",
+      "title": "Page Reload Active Session Persistence (Post-Spinner)",
+      "passed": false,
+      "detail": "before=3b21e579-823, after=3b21e579-823, msgs=0, load_s=0.7",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_reload_persistence_loaded.png"
+      ],
+      "extra": {}
+    },
+    {
+      "id": "E6",
+      "title": "MSCAN UI Receipt Check for Cross-App Pushed Project (Prod_QA_20261228)",
+      "passed": false,
+      "detail": "found_Prod_QA_20261228=False",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_mscan_project_verify_prod_qa.png"
+      ],
+      "extra": {}
+    }
+  ],
+  "screenshots": [
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_C3_crossapp_completed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_B4_cohort_completed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_b5_research_report_completed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_reload_persistence_loaded.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_e_final_verify/e_mscan_project_verify_prod_qa.png"
+  ]
+}

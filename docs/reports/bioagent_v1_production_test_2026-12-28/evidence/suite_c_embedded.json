@@ -1,0 +1,121 @@
+{
+  "checks": [
+    {
+      "id": "C1",
+      "title": "Standalone /assistant/ Page (Controls, Upload, Run, Logs, New Chat, Mobile)",
+      "passed": false,
+      "detail": "welcomePrompt=True, uploads=[], models=0, status=Ready (21.9s), answer=False, newChat_cleared=True, mobile_h_overflow=0",
+      "metrics": {
+        "uploads": [],
+        "models": 0,
+        "elapsed_s": 21.9,
+        "mobile_overflow": 0
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c1_assistant_standalone_initial.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c1_assistant_standalone_answered.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c1_assistant_mobile_390.png"
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "MSCAN Embedded Assistant Drawer (Context Chips, Expand, ARG Analysis+Chart, Esc Close)",
+      "passed": true,
+      "detail": "chips=['Sample: 6e339709e2173a0fb3da8fb6792d6aa4', 'Project: a2e7718c11b338c0bd9e00e3bafd4ea3', 'Sample: e2e_genomic_func_annot', 'Tab: funcflow', 'Page: Genomic - CNCB', 'URL: http://127.0.0.1:8848/sample/genomic?sampleId=6e339709e2173a0fb3da8fb6792d6aa4&program=funcflow'], expand_toggle=True, status=Ready (46.5s), ans_len=2346, inline_imgs=[], esc_closed=False",
+      "metrics": {
+        "chips": [
+          "Sample: 6e339709e2173a0fb3da8fb6792d6aa4",
+          "Project: a2e7718c11b338c0bd9e00e3bafd4ea3",
+          "Sample: e2e_genomic_func_annot",
+          "Tab: funcflow",
+          "Page: Genomic - CNCB",
+          "URL: http://127.0.0.1:8848/sample/genomic?sampleId=6e339709e2173a0fb3da8fb6792d6aa4&program=funcflow"
+        ],
+        "expanded_ok": true,
+        "elapsed_s": 46.5,
+        "inline_imgs": [],
+        "esc_closed": false
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c2_mscan_sample_page.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c2_mscan_drawer_opened.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c2_mscan_drawer_expanded.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c2_mscan_embedded_analysis_and_chart.png"
+      ]
+    },
+    {
+      "id": "C3",
+      "title": "Cross-App BioAgent <-> MSCAN (website_search -> pull -> Python chart -> website_push -> MSCAN UI verify)",
+      "passed": false,
+      "detail": "state=approval (35.7s), pushed_ok=False, seen_in_mscan_ui=False",
+      "metrics": {
+        "elapsed_s": 35.7,
+        "pushed_ok": false,
+        "seen_in_mscan": false
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c3_crossapp_bioagent_push_result.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c3_mscan_projects_verify_pushed.png"
+      ]
+    }
+  ],
+  "bugs": [
+    {
+      "area": "C1: Standalone /assistant/ Page (Controls, Upload, Run, Logs, New Chat, Mobile)",
+      "detail": "welcomePrompt=True, uploads=[], models=0, status=Ready (21.9s), answer=False, newChat_cleared=True, mobile_h_overflow=0",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c1_assistant_standalone_initial.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c1_assistant_standalone_answered.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c1_assistant_mobile_390.png"
+      ]
+    },
+    {
+      "area": "C3: Cross-App BioAgent <-> MSCAN (website_search -> pull -> Python chart -> website_push -> MSCAN UI verify)",
+      "detail": "state=approval (35.7s), pushed_ok=False, seen_in_mscan_ui=False",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c3_crossapp_bioagent_push_result.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c3_mscan_projects_verify_pushed.png"
+      ]
+    }
+  ],
+  "console_errors": [
+    {
+      "url": "http://127.0.0.1:8000/assistant",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:8848/sample/genomic?sampleId=6e339709e2173a0fb3da8fb6792d6aa4&program=funcflow",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "url": "http://127.0.0.1:8848/sample/genomic?sampleId=6e339709e2173a0fb3da8fb6792d6aa4&program=funcflow",
+      "text": "Access to fetch at 'http://localhost:8090/authorize?response_type=code&client_id=mscan&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fcncb%2Foauth%2Fcallback&state=iBlnLlmGsCjI-GbWh5Kl4vmMl_ZeJibPPsZgcPWMpbo&code_challenge=-tT8ffsC6memRNI8n_6CBygS_73FKx_X38f-H3R0Qzw&code_challenge_method=S256' (redirected from 'http://127.0.0.1:8848/api/cncb/assistant/logout') from origin 'http://127.0.0.1:8848' has"
+    },
+    {
+      "url": "http://127.0.0.1:8848/sample/genomic?sampleId=6e339709e2173a0fb3da8fb6792d6aa4&program=funcflow",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    }
+  ],
+  "page_errors": [],
+  "failed_requests": [
+    {
+      "url": "http://127.0.0.1:8000/workspace/uploads",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:8848/api/cncb/getInfo",
+      "status": 401
+    }
+  ],
+  "screenshots": [
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c1_assistant_standalone_initial.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c1_assistant_standalone_answered.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c1_assistant_mobile_390.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c2_mscan_sample_page.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c2_mscan_drawer_opened.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c2_mscan_drawer_expanded.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c2_mscan_embedded_analysis_and_chart.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c3_crossapp_bioagent_push_result.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_c_embedded/c3_mscan_projects_verify_pushed.png"
+  ]
+}

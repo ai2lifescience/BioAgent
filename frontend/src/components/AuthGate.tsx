@@ -139,13 +139,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if ((status.mode === 'cas' || status.mode === 'oauth') && !status.user) {
     if (!loggedOut) return <main className="auth-screen"><p role="status">Redirecting to sign-in…</p></main>;
     return <main className="auth-screen"><section className="auth-card">
-      <h1>Sign in to BioAgent</h1><p>Use your CNCB account to continue.</p>
+      <h1>Sign in to Pipeline2Agent</h1><p>Use your CNCB account to continue.</p>
       {error && <p role="alert">{error}</p>}
       <button disabled={busy} onClick={startOAuthLogin}>Continue with CNCB SSO</button>
     </section></main>;
   }
   if (!status.user) return <main className="auth-screen"><form className="auth-card" onSubmit={login}>
-    <h1>{registering ? 'Create your account' : 'Sign in to BioAgent'}</h1><p>Your conversations and files stay with your account.</p>
+    <h1>{registering ? 'Create your account' : 'Sign in to Pipeline2Agent'}</h1><p>Your conversations and files stay with your account.</p>
     <label>Username<input autoComplete="username" required maxLength={100} pattern={registering ? '[A-Za-z0-9_.@\\-]+' : undefined} value={username} onChange={event => setUsername(event.target.value)} /></label>
     <label>Password<input type="password" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 12 : undefined} maxLength={1024} value={password} onChange={event => setPassword(event.target.value)} /></label>
     {registering && <><p>Use at least 12 characters.</p><label>Confirm password<input type="password" autoComplete="new-password" required value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} /></label></>}

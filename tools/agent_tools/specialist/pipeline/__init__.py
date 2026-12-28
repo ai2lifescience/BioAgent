@@ -23,7 +23,8 @@ INSTRUCTIONS = (
     "If it returns needs_input, return the missing requirements to the main agent. "
     "If proposal validation fails, ask autograph_specialist to revise the plan using that error. "
     "For a ready multi-step proposal, copy its steps into workflow-plan, including reasons and input_reasons, "
-    "then call workflow-run with the saved ID to open SDK approval. "
+    "then ALWAYS immediately call workflow-run with the saved ID to open interactive SDK Approve/Reject controls "
+    "(workflow-run itself pauses before execution; never ask the user to type a text reply to approve). "
     "For a single-step proposal, use the ordinary plan/run commands. "
     "Use existing saved workflow IDs directly for execution or status requests. "
     + PIPELINE_INSTRUCTIONS

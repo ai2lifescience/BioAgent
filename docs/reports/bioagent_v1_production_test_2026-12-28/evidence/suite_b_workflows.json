@@ -1,0 +1,325 @@
+{
+  "config_audit": {
+    "default_model": null,
+    "models_count": 7,
+    "pipelines_count": 34,
+    "templates_exposed": [
+      {
+        "name": "template_bio",
+        "title": null,
+        "available": null
+      },
+      {
+        "name": "template_nextflow",
+        "title": null,
+        "available": null
+      },
+      {
+        "name": "template_shell",
+        "title": null,
+        "available": null
+      },
+      {
+        "name": "template_snakemake",
+        "title": null,
+        "available": null
+      },
+      {
+        "name": "template_wdl",
+        "title": null,
+        "available": null
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "B1",
+      "title": "3D Protein Structure Viewer (1A3N + 3Dmol controls + RunDetails tabs)",
+      "passed": true,
+      "detail": "state=done (32.5s), viewer=True, canvas={'w': 737, 'h': 540}, controls={'Sticks': 'clicked', 'Spheres': 'clicked', 'Lines': 'clicked', 'Ribbons': 'clicked', 'Reset view': 'clicked', 'Ligands_toggle': 'True->False', 'download': 'file (560920 B)'}",
+      "metrics": {
+        "elapsed_s": 32.5,
+        "canvas": {
+          "w": 737,
+          "h": 540
+        },
+        "controls": {
+          "Sticks": "clicked",
+          "Spheres": "clicked",
+          "Lines": "clicked",
+          "Ribbons": "clicked",
+          "Reset view": "clicked",
+          "Ligands_toggle": "True->False",
+          "download": "file (560920 B)"
+        },
+        "tabs": {
+          "Runtime": {
+            "clicked": true,
+            "snippet": "succeeded\nModel\ngpt-5.6-sol\nElapsed\n0.0s\nTools\n2\nFiles\n2\nMax turns\n—"
+          },
+          "Plan & execution": {
+            "clicked": true,
+            "snippet": "This shows registered operations and runtime events, without exposing private model reasoning.\n\n1\nRequest accepted\n2\nAgent started · Pipeline2Agent\nAgent started: Pipeline2Agent.\n3\nAgent selected the next step\n4\nAgent decision received\nTokens: 12,024 in · 61 out\n5\nStarted · Download PDB structure\nRegistered operation: pdb_download\n6\nStarted · Download PDB structure\nRegistered operation: pdb_downlo"
+          },
+          "Evidence": {
+            "clicked": true,
+            "snippet": "TOOLS USED\nDownload PDB structure\nInspect protein structure\nDATABASES\npdb\nFILES\n1A3N.cif\nstructures\nLINKS\nhttps://files.rcsb.org/download/1A3N.cif\nTOOL RESULTS\nDownload PDB structure Downloaded PDB 1A3N as CIF.\nInspect protein structure ok"
+          },
+          "Trace": {
+            "clicked": true,
+            "snippet": "2026-12-28T03:37:34.089789+00:00\nrun_started\nrequest=Download PDB structure 1A3N as mmCIF, inspect its chains and ligands, and show the interactive 3D structure viewer. · model_key=gpt-5.6-sol\n2026-12-28T03:37:34.127650+00:00\nsdk_trace_started\ntrace_id=trace_a9cc046dc35e4fd1aa6eb046d9187a20\n2026-12-28T03:37:34.136727+00:00\nsdk_span_finished\ntrace_id=trace_a9cc046dc35e4fd1aa6eb046d9187a20 · span_id"
+          }
+        }
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_3dmol_initial.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_3dmol_spheres.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_rundetails_plan.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_rundetails_evidence.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_rundetails_trace.png"
+      ]
+    },
+    {
+      "id": "B2",
+      "title": "NCBI Genome Retrieval, ORF Finding & IGV Browser (NC_001422.1)",
+      "passed": true,
+      "detail": "state=done (46.0s), igv_rendered=True, igv_status=rendered (igv DOM present): Genome browser\nExplore annotations\nSEQUENCE EXPLORER\nNC_001422.1 ORF map\nNC_001422.1 · 5,386 bp · 34 feature segments\n\nDrag to pan · use + / − to zoom\nDownload , imgs=[]",
+      "metrics": {
+        "elapsed_s": 46.0,
+        "igv_rendered": true,
+        "igv_status": "rendered (igv DOM present): Genome browser\nExplore annotations\nSEQUENCE EXPLORER\nNC_001422.1 ORF map\nNC_001422.1 · 5,386 bp · 34 feature segments\n\nDrag to pan · use + / − to zoom\nDownload ",
+        "images": []
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b2_ncbi_genome_completed.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b2_ncbi_igv_expanded.png"
+      ]
+    },
+    {
+      "id": "B3",
+      "title": "Knowledge Base Ingestion & RAG Retrieval (UniProt P0A7V8)",
+      "passed": false,
+      "detail": "state=done (25.1s), len=643, has_IPR=False, has_ribosomal=False",
+      "metrics": {
+        "elapsed_s": 25.1,
+        "response_len": 643,
+        "tabs": {
+          "Runtime": {
+            "clicked": true,
+            "snippet": "succeeded\nModel\ngpt-5.6-sol\nElapsed\n0.0s\nTools\n2\nFiles\n0\nMax turns\n—"
+          },
+          "Plan & execution": {
+            "clicked": true,
+            "snippet": "This shows registered operations and runtime events, without exposing private model reasoning.\n\n1\nRequest accepted\n2\nAgent started · Pipeline2Agent\nAgent started: Pipeline2Agent.\n3\nAgent selected the next step\n4\nAgent decision received\nTokens: 12,307 in · 124 out\n5\nStarted · knowledge ingest\nRegistered operation: knowledge_ingest\n6\nStarted · knowledge ingest\nRegistered operation: knowledge_ingest\n"
+          },
+          "Evidence": {
+            "clicked": true,
+            "snippet": "TOOLS USED\nknowledge ingest\nknowledge status\nTOOL RESULTS\nknowledge ingest ok\nknowledge status ok\nknowledge status ok\nknowledge status ok"
+          },
+          "Trace": {
+            "clicked": true,
+            "snippet": "2026-12-28T03:39:17.262388+00:00\nrun_started\nrequest=Build and query a durable knowledge collection using only `knowledge_ingest`, `knowledge_status`, and `knowledge_retrieve`. ### 1. Ingest Create a new session-owned collection with these parameters: - `seed_urls`: [\"https://rest.uniprot.org/uniprotkb/P0A7V8.txt\"] - `allowed_domains`: [\"rest.uniprot.org\"] - `max_pages`: 1 - `max_depth`: 0 Poll `k"
+          }
+        }
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_knowledge_rag_completed.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_rag_rundetails_plan.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_rag_rundetails_evidence.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_rag_rundetails_trace.png"
+      ]
+    },
+    {
+      "id": "B4",
+      "title": "Complex Multi-Step Cohort CSV -> Stats -> Multi-Panel Plot -> Markdown Report",
+      "passed": false,
+      "detail": "state=approval (70.9s), plot=False ([]), stats=True, outlier_ICU_08=False, ws_outputs=3, dl=file.csv (111 B)",
+      "metrics": {
+        "elapsed_s": 70.9,
+        "images": [],
+        "outputs_count": 3,
+        "downloaded": "file.csv (111 B)"
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b4_cohort_analysis_result.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b4_cohort_workspace_outputs.png"
+      ]
+    },
+    {
+      "id": "B5",
+      "title": "Multi-Source Literature Research & Cited Report (QuickStart)",
+      "passed": false,
+      "detail": "state=timeout (240.7s), response_len=2819, citations=True",
+      "metrics": {
+        "elapsed_s": 240.7,
+        "response_len": 2819,
+        "tabs": {
+          "Runtime": {
+            "clicked": false,
+            "error": "not_found"
+          },
+          "Plan & execution": {
+            "clicked": false,
+            "error": "not_found"
+          },
+          "Evidence": {
+            "clicked": false,
+            "error": "not_found"
+          },
+          "Trace": {
+            "clicked": false,
+            "error": "not_found"
+          }
+        }
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_report_result.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_rundetails_plan.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_rundetails_evidence.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_rundetails_trace.png"
+      ]
+    },
+    {
+      "id": "B6a",
+      "title": "Pipeline Approval UI — Plan Inspection & Reject Flow",
+      "passed": true,
+      "detail": "approval_wait=23.8s, plan_expanded=True, after_reject=approval (0.0s), composer_ready=True",
+      "metrics": {
+        "approval_s": 23.8,
+        "plan_expanded": true,
+        "post_reject_state": "approval"
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6a_approval_card_expanded.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6a_after_reject.png"
+      ]
+    },
+    {
+      "id": "B6b",
+      "title": "Pipeline Approval UI — Approve Execution & Result Downloads (template_shell)",
+      "passed": false,
+      "detail": "approved=True, final_state=approval (22.9s), has_download_card=True",
+      "metrics": {
+        "approved": true,
+        "elapsed_s": 22.9,
+        "has_dl_card": true
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6b_after_approve_running.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6b_pipeline_completed.png"
+      ]
+    },
+    {
+      "id": "B6c",
+      "title": "Multi-Step Autograph Workflow Planner & Approval Card",
+      "passed": false,
+      "detail": "state=done (67.5s), no interactive approval card; response_snippet=View activity · 17 updates\n\nCannot create the approval plan yet: the bundled example contains only one single-end FASTQ:\n\nuploads/examples/metagenomic_read_quality_control-ff757fdc7db946ffaae982d60e60e5c8/qc_demo.fq.gz\n\nThe workflow require",
+      "metrics": {
+        "elapsed_s": 67.5,
+        "state": "done"
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6c_autograph_response.png"
+      ]
+    },
+    {
+      "id": "B7",
+      "title": "Concurrent Multi-Chat + Cross-Model (DeepSeek V4 Flash) + Reload Persistence",
+      "passed": false,
+      "detail": "running_badge=0, chat2_model=DeepSeek V4 Flash (Standard), chat2=done (27.1s), reload_persisted=False, chat1_done=False",
+      "metrics": {
+        "running_badges": 0,
+        "chat2_model": "DeepSeek V4 Flash (Standard)",
+        "chat2_s": 27.1,
+        "persisted": false,
+        "chat1_done": false
+      },
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b7_concurrent_chat1_running_badge.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b7_chat2_deepseek_done.png"
+      ]
+    }
+  ],
+  "bugs": [
+    {
+      "area": "B3: Knowledge Base Ingestion & RAG Retrieval (UniProt P0A7V8)",
+      "detail": "state=done (25.1s), len=643, has_IPR=False, has_ribosomal=False",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_knowledge_rag_completed.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_rag_rundetails_plan.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_rag_rundetails_evidence.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_rag_rundetails_trace.png"
+      ]
+    },
+    {
+      "area": "B4: Complex Multi-Step Cohort CSV -> Stats -> Multi-Panel Plot -> Markdown Report",
+      "detail": "state=approval (70.9s), plot=False ([]), stats=True, outlier_ICU_08=False, ws_outputs=3, dl=file.csv (111 B)",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b4_cohort_analysis_result.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b4_cohort_workspace_outputs.png"
+      ]
+    },
+    {
+      "area": "B5: Multi-Source Literature Research & Cited Report (QuickStart)",
+      "detail": "state=timeout (240.7s), response_len=2819, citations=True",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_report_result.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_rundetails_plan.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_rundetails_evidence.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_rundetails_trace.png"
+      ]
+    },
+    {
+      "area": "B6b: Pipeline Approval UI — Approve Execution & Result Downloads (template_shell)",
+      "detail": "approved=True, final_state=approval (22.9s), has_download_card=True",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6b_after_approve_running.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6b_pipeline_completed.png"
+      ]
+    },
+    {
+      "area": "B6c: Multi-Step Autograph Workflow Planner & Approval Card",
+      "detail": "state=done (67.5s), no interactive approval card; response_snippet=View activity · 17 updates\n\nCannot create the approval plan yet: the bundled example contains only one single-end FASTQ:\n\nuploads/examples/metagenomic_read_quality_control-ff757fdc7db946ffaae982d60e60e5c8/qc_demo.fq.gz\n\nThe workflow require",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6c_autograph_response.png"
+      ]
+    },
+    {
+      "area": "B7: Concurrent Multi-Chat + Cross-Model (DeepSeek V4 Flash) + Reload Persistence",
+      "detail": "running_badge=0, chat2_model=DeepSeek V4 Flash (Standard), chat2=done (27.1s), reload_persisted=False, chat1_done=False",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b7_concurrent_chat1_running_badge.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b7_chat2_deepseek_done.png"
+      ]
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "screenshots": [
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_3dmol_initial.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_3dmol_spheres.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_rundetails_trace.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_rundetails_plan.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b1_pdb_rundetails_evidence.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b2_ncbi_genome_completed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b2_ncbi_igv_expanded.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_knowledge_rag_completed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_rag_rundetails_trace.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_rag_rundetails_plan.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b3_rag_rundetails_evidence.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b4_cohort_analysis_result.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b4_cohort_workspace_outputs.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_report_result.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_rundetails_trace.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_rundetails_plan.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b5_research_rundetails_evidence.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6a_approval_card_expanded.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6a_after_reject.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6b_after_approve_running.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6b_pipeline_completed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b6c_autograph_response.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b7_concurrent_chat1_running_badge.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/suite_b_workflows/b7_chat2_deepseek_done.png"
+  ]
+}

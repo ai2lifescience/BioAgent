@@ -1,0 +1,173 @@
+{
+  "checks": [
+    {
+      "bugs": "BUG-12",
+      "title": "Internal template_* pipelines hidden from public catalog",
+      "passed": true,
+      "detail": "pipelines=29, templates=[]",
+      "screenshots": []
+    },
+    {
+      "bugs": "BUG-21",
+      "title": "+ New chat creates/selects fresh top session (not stale Nov 20 chat)",
+      "passed": true,
+      "detail": "top_row_is_active=True",
+      "screenshots": []
+    },
+    {
+      "bugs": "BUG-22",
+      "title": "Sidebar collapse/expand chevron points < when expanded and > when collapsed",
+      "passed": true,
+      "detail": "expanded_transform=matrix(-1, 0, 0, -1, 0, 0), collapsed_transform=matrix(1, 0, 0, 1, 0, 0)",
+      "screenshots": []
+    },
+    {
+      "bugs": "BUG-05,BUG-06,BUG-15",
+      "title": "Clean Workspace filename, real Download filename, dismissible & auto-clearing upload error",
+      "passed": true,
+      "detail": "dismiss_no_retry=True, cleared=True, clean_name=True, download_name='cohort_sample_check.csv'",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug15_zero_byte_dismissible.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug05_06_clean_filename_and_cleared_error.png"
+      ]
+    },
+    {
+      "bugs": "BUG-09",
+      "title": "Bottom session ... menu flips upward (.open-up) within viewport",
+      "passed": true,
+      "detail": "open_up=True, box={'x': 125, 'y': 804.40625, 'width': 155, 'height': 116.171875}",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug09_session_menu_open_up.png"
+      ]
+    },
+    {
+      "bugs": "BUG-07",
+      "title": "Tablet 900px layout — no Workspace/Sign out or Send/Turns overlaps",
+      "passed": true,
+      "detail": "{'ws_overlaps_signout': False, 'send_overlaps_turns': False, 'h_overflow': 0}",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug07_tablet_900_fixed.png"
+      ]
+    },
+    {
+      "bugs": "BUG-08",
+      "title": "Mobile 390px Composer controls inside viewport & opaque Nav Drawer",
+      "passed": true,
+      "detail": "geom={'h_overflow': 0, 'select_ok': True, 'turns_ok': True, 'select_rect': [74, 256], 'turns_rect': [317, 371]}, drawer={'bg': 'rgb(255, 255, 255)', 'z': '10'}",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug08_mobile_390_composer_fixed.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug08_mobile_nav_drawer_fixed.png"
+      ]
+    },
+    {
+      "bugs": "BUG-02,BUG-14,BUG-25",
+      "title": "Nemotron live model works, Elapsed > 0s & Max turns shown, Model persists on reload",
+      "passed": true,
+      "detail": "nem_ok=True (8.3s), rt=succeeded | Model | Nemotron | Elapsed | 3.6s | Tools | 0 | Files | 0 | Max turns | 20, persisted_model=nemotron-3-super",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug02_14_nemotron_and_runtime_metrics.png"
+      ]
+    },
+    {
+      "bugs": "BUG-01",
+      "title": "Knowledge ingest and retrieve QuickStart succeeds end-to-end (UniProt P0A7V8)",
+      "passed": true,
+      "detail": "state=done (29.7s), has_IPR=True, len=2015",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug01_knowledge_rag_fixed.png"
+      ]
+    },
+    {
+      "bugs": "BUG-10,BUG-16,BUG-18",
+      "title": "Paused approval preserves title, formatted Python code block, single .md extension",
+      "passed": false,
+      "detail": "code_block=True, backend_title='Use python_execute to print 2+2, and then use report_write with ', no_double_md=False",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug18_formatted_python_approval_code.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug10_16_title_and_single_md.png"
+      ]
+    },
+    {
+      "bugs": "BUG-13",
+      "title": "Autograph 2-step workflow opens interactive Approve/Reject card",
+      "passed": true,
+      "detail": "state=approval (42.1s)",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug13_autograph_approval_card.png"
+      ]
+    },
+    {
+      "bugs": "BUG-03,BUG-11",
+      "title": "Standalone /assistant/ upload works cleanly, header & mobile composer unclipped",
+      "passed": false,
+      "detail": "hdr_ok=True, mob_send_ok=True, uploads=[]",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug03_11_assistant_desktop_fixed.png",
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug11_assistant_mobile_fixed.png"
+      ]
+    },
+    {
+      "bugs": "BUG-19,BUG-20",
+      "title": "MSCAN drawer readable non-duplicate chips, Escape closes drawer, zero CORS logout errors",
+      "passed": false,
+      "detail": "chips=['Project: a2e7718c11b338c0bd9e00e3bafd4ea3', 'Sample: e2e_genomic_func_annot', 'Tab: funcflow', 'Page: Genomic - CNCB'], esc_closed=False, cors_errs=[]",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug19_mscan_drawer_chips_fixed.png"
+      ]
+    },
+    {
+      "bugs": "BUG-04,BUG-27",
+      "title": "Sign out lands cleanly on /?logged_out=1 with consistent Pipeline2Agent branding",
+      "passed": false,
+      "detail": "url=http://127.0.0.1:8000/, heading_ok=False",
+      "screenshots": [
+        "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug04_27_sign_out_clean_landing.png"
+      ]
+    }
+  ],
+  "console_errors": [
+    {
+      "url": "http://127.0.0.1:8848/sample/genomic?sampleId=6e339709e2173a0fb3da8fb6792d6aa4&program=funcflow",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "url": "http://127.0.0.1:8000/",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "url": "http://127.0.0.1:8000/",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ],
+  "failed_requests": [
+    {
+      "url": "http://127.0.0.1:8848/api/cncb/getInfo",
+      "status": 401
+    },
+    {
+      "url": "http://127.0.0.1:8000/sessions",
+      "status": 401
+    },
+    {
+      "url": "http://127.0.0.1:8000/runs",
+      "status": 401
+    }
+  ],
+  "screenshots": [
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug15_zero_byte_dismissible.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug05_06_clean_filename_and_cleared_error.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug09_session_menu_open_up.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug07_tablet_900_fixed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug08_mobile_390_composer_fixed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug08_mobile_nav_drawer_fixed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug02_14_nemotron_and_runtime_metrics.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug01_knowledge_rag_fixed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug18_formatted_python_approval_code.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug10_16_title_and_single_md.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug13_autograph_approval_card.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug03_11_assistant_desktop_fixed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug11_assistant_mobile_fixed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug19_mscan_drawer_chips_fixed.png",
+    "docs/reports/bioagent_v1_production_test_2026-12-28/screenshots/post_fix_verify/v_bug04_27_sign_out_clean_landing.png"
+  ]
+}

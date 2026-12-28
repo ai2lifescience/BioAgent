@@ -28,9 +28,19 @@ function bytes(value: number | string | undefined) {
   const units = ['B', 'KB', 'MB', 'GB']; const index = Math.min(Math.floor(Math.log(size) / Math.log(1024)), units.length - 1);
   return `${(size / (1024 ** index)).toFixed(index ? 1 : 0)} ${units[index]}`;
 }
-function nameOf(file: WorkspaceFile, path: string) { return file.name || path.split('/').pop() || path; }
-function fileUrl(sessionId: string, path: string) {
-  return applicationUrl(`workspace/file?session_id=${encodeURIComponent(sessionId)}&path=${encodeURIComponent(path)}`);
+function cleanName(raw: string) {
+  return raw.replace(/^[0-9a-fA-F]{32}_/, '') || raw;
+}
+function nameOf(file: WorkspaceFile, path: string) {
+  return cleanName(file.name || path.split('/').pop() || path);
+}
+function contextOf(file: WorkspaceFile, path: string) {
+  const parts = path.split('/').filter(Boolean);
+  if (parts[0] === 'outputs' && parts.length >= 3) return `${parts[1]} · ${file.kind || 'file'}`;
+  return file.remote ? 'remote output' : file.kind || 'file';
+}
+function fileUrl(sessionId: string, path: string, download = false) {
+  return applicationUrl(`workspace/file?session_id=${encodeURIComponent(sessionId)}&path=${encodeURIComponent(path)}${download ? '&download=1' : ''}`);
 }
 
 export function WorkspacePanel({
@@ -93,7 +103,7 @@ export function WorkspacePanel({
       {error && <div className="workspace-error" role="status">{error}</div>}
       <div className="workspace-filters"><input value={search} onChange={event => onSearch(event.target.value)} placeholder="Find a file" aria-label="Find a workspace file" /><select value={filter} onChange={event => onFilter(event.target.value)} aria-label="Filter workspace files"><option value="all">All files</option><option value="uploads">Inputs</option><option value="outputs">Outputs</option></select></div>
       <div className="workspace-list">
-        {!visible.length ? <div className="workspace-empty">{files.length ? 'No matching files.' : 'No files in this workspace yet.'}</div> : (['uploads', 'outputs'] as const).map(group => groups[group].length ? <div className="file-group" key={group}><div className="file-group-title"><span>{group === 'uploads' ? 'Inputs' : 'Outputs'}</span><span>{groups[group].length}</span></div>{groups[group].map(file => { const path = workspacePathOf(file); const name = nameOf(file, path); return <div className="file-item" key={path}><div className="file-info"><strong title={name}>{name}</strong><span>{bytes(file.size)} · {file.remote ? 'remote output' : file.kind || 'file'}</span><small title={path}>{path}</small></div><div className="file-actions"><a href={fileUrl(sessionId, path)} download>Download</a><button type="button" onClick={() => file.remote ? void importRemote(path) : remove(path)} disabled={busy || uploading || refreshing}>{file.remote ? 'Import' : 'Remove'}</button></div></div>; })}</div> : null)}
+        {!visible.length ? <div className="workspace-empty">{files.length ? 'No matching files.' : 'No files in this workspace yet.'}</div> : (['uploads', 'outputs'] as const).map(group => groups[group].length ? <div className="file-group" key={group}><div className="file-group-title"><span>{group === 'uploads' ? 'Inputs' : 'Outputs'}</span><span>{groups[group].length}</span></div>{groups[group].map(file => { const path = workspacePathOf(file); const name = nameOf(file, path); return <div className="file-item" key={path}><div className="file-info"><strong title={name}>{name}</strong><span>{bytes(file.size)} · {contextOf(file, path)}</span><small title={path}>{path}</small></div><div className="file-actions"><a href={fileUrl(sessionId, path, true)} download={name}>Download</a><button type="button" onClick={() => file.remote ? void importRemote(path) : remove(path)} disabled={busy || uploading || refreshing}>{file.remote ? 'Import' : 'Remove'}</button></div></div>; })}</div> : null)}
       </div>
     </section>
     {pendingDelete && <div className="workspace-delete-confirm" role="alertdialog" aria-label="Remove file confirmation"><span>Remove this file?</span><button type="button" onClick={confirmRemove}>Remove</button><button type="button" onClick={() => setPendingDelete(null)}>Cancel</button></div>}

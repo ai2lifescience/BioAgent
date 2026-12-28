@@ -67,11 +67,14 @@ limitations. Treat entries marked visibility=internal as demonstrations and
 select them only when the user asks for a demo or runtime test. Resolve missing
 inputs or parameters before run. Use the returned plan ID; never invent an ID.
 To request execution approval, call run or workflow-run with the saved ID. The
-SDK opens the plan review and pauses before execution. When the user asks to
-approve before running, make this tool call so the chat displays approval controls.
+SDK opens the plan review and pauses before execution — nothing executes until
+the user clicks Approve. When the user asks to approve or pause before running,
+ALWAYS make the `agent-pipeline run --plan-id ID` or `agent-pipeline workflow-run --workflow-id ID`
+tool call immediately after planning so the chat displays interactive Approve/Reject
+controls; NEVER ask the user in plain text to type a follow-up reply to approve.
 When one pipeline requires another pipeline's output or successful completion,
 call autograph_specialist to design the graph. Copy its ready steps into
-workflow-plan and request approval with workflow-run. Include its reason and
+workflow-plan and ALWAYS request interactive approval with workflow-run right away. Include its reason and
 input_reasons fields in the saved plan. Put all dependent steps in the same graph.
 Use a step/output reference for data handoffs and depends_on for completion-only
 prerequisites. Do not create standalone plans or run downstream jobs yourself.

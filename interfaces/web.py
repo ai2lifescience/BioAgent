@@ -14,7 +14,7 @@ import sys
 from time import perf_counter
 import time
 from typing import Any
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from Bio.PDB import MMCIFParser, PDBIO
 
@@ -198,6 +198,52 @@ def _runtime_info(
     }
 
 
+def _clean_download_name(file_path: Path) -> str:
+    """Return a safe user-facing download filename without 32-hex upload prefixes."""
+    raw = file_path.name or "download"
+    cleaned = re.sub(r"^[0-9a-fA-F]{32}_", "", raw) or raw
+    cleaned = re.sub(r'[\r\n"\\/]+', "_", cleaned).strip()
+    return cleaned or "download"
+
+
+def _content_disposition(filename: str, *, attachment: bool = False) -> str:
+    mode = "attachment" if attachment else "inline"
+    ascii_fallback = "".join(ch if 32 <= ord(ch) < 127 and ch not in {'"', "\\", ";"} else "_" for ch in filename) or "download"
+    encoded = quote(filename, safe="")
+    return f'{mode}; filename="{ascii_fallback}"; filename*=UTF-8\'\'{encoded}'
+
+
+def _enrich_web_runtime(payload: dict[str, Any], job: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Ensure web API results always carry a structured runtime dict with elapsed_seconds and max_turns."""
+    result = dict(payload)
+    raw_runtime = result.get("runtime")
+    elapsed = float(result.get("elapsed_seconds") or 0.0)
+    model_key = result.get("model_key") or (job.get("model_key") if job else None)
+    max_turns = result.get("max_turns") if result.get("max_turns") is not None else (job.get("max_turns") if job else None)
+    status = str(result.get("status") or (job.get("status") if job else "done"))
+    if isinstance(raw_runtime, dict):
+        rt = dict(raw_runtime)
+        if not rt.get("elapsed_seconds") and elapsed:
+            rt["elapsed_seconds"] = round(elapsed, 2)
+        if rt.get("max_turns") is None and max_turns is not None:
+            rt["max_turns"] = max_turns
+        if not rt.get("model_key") and model_key:
+            rt["model_key"] = model_key
+    else:
+        rt = _runtime_info(
+            result,
+            elapsed_seconds=elapsed,
+            logs=[],
+            status=status,
+            model_key=model_key,
+            max_turns=max_turns,
+        )
+    if job:
+        rt["job_id"] = job.get("run_id")
+    result["runtime"] = rt
+    return result
+
+
 def _public_job(job: dict[str, Any]) -> dict[str, Any]:
     """Return queue metadata without the original prompt or host internals."""
     result = {
@@ -205,7 +251,8 @@ def _public_job(job: dict[str, Any]) -> dict[str, Any]:
         for key in ("run_id", "session_id", "status", "model_key", "max_turns", "created_at", "updated_at", "error", "cancel_requested")
     }
     if job.get("result") is not None:
-        result["result"] = public_payload(job["result"])
+        raw_res = public_payload(job["result"])
+        result["result"] = _enrich_web_runtime(raw_res, job) if isinstance(raw_res, dict) else raw_res
     if result.get("error"):
         result["error"] = public_payload(result["error"])
     return result
@@ -274,7 +321,11 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         if path == "/config":
             from isolation import isolated_execution
             from tools.capabilities import describe
-            pipelines = pipeline_service.catalog(compact=True)
+            show_internal = os.getenv("AGENT_SHOW_INTERNAL_PIPELINES", "").strip().lower() in {"1", "true", "yes"}
+            all_pipelines = pipeline_service.catalog(compact=True)
+            pipelines = all_pipelines if show_internal else [
+                item for item in all_pipelines if item.get("visibility") != "internal"
+            ]
             self._send_json(
                 {
                     "default_model_key": DEFAULT_AGENT_MODEL_KEY,
@@ -283,8 +334,8 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
                     "files": artifact_suffix_config(),
                     "storage_limits": public_limits(),
                     "isolated_execution": isolated_execution(),
-                    # Onboarding lists all workflows; execution authorization is
-                    # enforced separately by the isolated pipeline broker.
+                    # Onboarding lists public workflows; internal template_* demos
+                    # remain hidden unless AGENT_SHOW_INTERNAL_PIPELINES=true.
                     "pipelines": pipelines,
                     "capabilities": describe(pipelines),
                 }
@@ -565,7 +616,16 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "session_id is required"}, status=400)
             return
         try:
-            self._send_json(list_session_messages(session_id))
+            payload = list_session_messages(session_id)
+            if isinstance(payload, dict):
+                messages = payload.get("messages")
+                if isinstance(messages, list):
+                    for item in messages:
+                        if isinstance(item, dict) and isinstance(item.get("result"), dict):
+                            item["result"] = _enrich_web_runtime(item["result"])
+                if isinstance(payload.get("pending_approval"), dict):
+                    payload["pending_approval"] = _enrich_web_runtime(payload["pending_approval"])
+            self._send_json(payload)
         except ValueError as exc:
             self._send_json({"error": str(exc)}, status=400)
 
@@ -692,12 +752,10 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
             job = get_run(run_id)
             if job["status"] in TERMINAL:
                 if job.get("result"):
-                    payload = dict(job["result"])
+                    payload = _enrich_web_runtime(dict(job["result"]), job)
                     payload["job_id"] = run_id
                     payload["run_status"] = job["status"]
-                    payload.setdefault("runtime", {})
-                    if isinstance(payload["runtime"], dict):
-                        payload["runtime"].update({"job_id": run_id, "status": job["status"]})
+                    payload["runtime"].update({"job_id": run_id, "status": job["status"]})
                     if not self._send_stream_event("result", payload):
                         return
                 else:
@@ -749,6 +807,8 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         except ValueError as exc:
             self._send_json({"error": str(exc)}, status=400)
             return
+        download_flag = (values.get("download") or [""])[0].strip().lower() in {"1", "true", "yes"}
+        download_name = _clean_download_name(file_path)
         access = execution_access()
         access.ownership.require(session_id)
         root = access.workspace(session_id)
@@ -756,7 +816,7 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
             from tools.infrastructure.pipeline_engine.broker import bundle_stream
             if len(file_path.parts) != 3 or file_path.name != 'results.zip': raise ValueError('Invalid bundle path.')
             with bundle_stream(root, file_path.parts[1], access=access) as stream:
-                self._stream_file(stream, 'application/zip')
+                self._stream_file(stream, 'application/zip', download_name=f'{file_path.parts[1]}_results.zip', attachment=True)
             return
         if file_path.parts[0] == 'pipeline-artifacts':
             from tools.infrastructure.pipeline_engine.broker import remote_stream
@@ -770,6 +830,7 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
                     started = True
                     self.send_response(206 if requested else 200)
                     self.send_header('Content-Type', artifact_content_type(file_path))
+                    self.send_header('Content-Disposition', _content_disposition(download_name, attachment=download_flag))
                     self.send_header('Content-Length', str(response['ContentLength']))
                     self.send_header('Accept-Ranges', 'bytes')
                     if response.get('ContentRange'): self.send_header('Content-Range', response['ContentRange'])
@@ -792,7 +853,7 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         if viewer_format != 'pdb':
             try:
                 with open_regular(root, file_path.as_posix()) as stream:
-                    self._stream_file(stream, artifact_content_type(file_path), sandbox_html=True)
+                    self._stream_file(stream, artifact_content_type(file_path), sandbox_html=True, download_name=download_name, attachment=download_flag)
             except (FileNotFoundError, OSError, ValueError):
                 self._send_json({'error': 'File not found.'}, status=404)
             return
@@ -838,7 +899,7 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         with path.open('rb') as stream:
             self._stream_file(stream, content_type, sandbox_html=sandbox_html, status=status)
 
-    def _stream_file(self, stream, content_type, *, sandbox_html=False, status=200):
+    def _stream_file(self, stream, content_type, *, sandbox_html=False, status=200, download_name: str | None = None, attachment: bool = False):
         size = os.fstat(stream.fileno()).st_size
         start, end = 0, size - 1
         requested = self.headers.get('Range')
@@ -862,6 +923,8 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
             status = 206
         self.send_response(status)
         self.send_header('Content-Type', content_type)
+        if download_name:
+            self.send_header('Content-Disposition', _content_disposition(download_name, attachment=attachment))
         self.send_header('Accept-Ranges', 'bytes')
         if status == 206: self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
         if sandbox_html and content_type.startswith('text/html'):

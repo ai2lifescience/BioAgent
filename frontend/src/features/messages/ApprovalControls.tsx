@@ -45,14 +45,24 @@ export default function ApprovalControls({ result, busy, onResult, onBusy, onPro
     const itemStatus = status[item.approval_id] || (item.approved === true ? 'Approved.' : item.approved === false ? 'Rejected.' : '');
     const disabled = busy || Boolean(itemStatus) || !result.approval_required;
     const open = planOpen[item.approval_id] ?? (result.approval_required === true && !itemStatus);
+    const rawArgs = item.arguments && typeof item.arguments === 'object' ? item.arguments as Record<string, unknown> : null;
+    const codeText = rawArgs && typeof rawArgs.code === 'string' ? rawArgs.code : '';
+    const otherArgs = rawArgs && codeText
+      ? Object.fromEntries(Object.entries(rawArgs).filter(([k]) => k !== 'code'))
+      : item.arguments;
     return <section className="approval-item" key={item.approval_id} data-approval-id={item.approval_id}>
       <strong>Review {item.tool_name || 'requested operation'}</strong>
       <details className="approval-plan" open={open} onToggle={event => {
         const expanded = event.currentTarget.open;
         setPlanOpen(prev => prev[item.approval_id] === expanded ? prev : { ...prev, [item.approval_id]: expanded });
       }}>
-        <summary>{plan && typeof plan === 'object' && 'workflow_id' in plan ? 'Workflow plan' : plan ? 'Pipeline plan' : 'Requested operation'}</summary>
-        <pre>{JSON.stringify(plan ? { action: item.arguments, plan } : item.arguments, null, 2)}</pre>
+        <summary>{plan && typeof plan === 'object' && 'workflow_id' in plan ? 'Workflow plan' : plan ? 'Pipeline plan' : codeText ? 'Python code & parameters' : 'Requested operation'}</summary>
+        {codeText ? <div className="approval-code-wrap">
+          <pre className="approval-code"><code>{codeText}</code></pre>
+          {otherArgs && typeof otherArgs === 'object' && Object.keys(otherArgs as Record<string, unknown>).length > 0 && (
+            <pre>{JSON.stringify(otherArgs, null, 2)}</pre>
+          )}
+        </div> : <pre>{JSON.stringify(plan ? { action: item.arguments, plan } : item.arguments, null, 2)}</pre>}
       </details>
       <div className="approval-actions"><button type="button" disabled={disabled} onClick={() => decide(item, true)}>Approve</button><button type="button" disabled={disabled} onClick={() => decide(item, false)}>Reject</button></div>
       {itemStatus && <p className="approval-status" role="status">{itemStatus}</p>}

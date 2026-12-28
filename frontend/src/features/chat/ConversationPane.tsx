@@ -26,10 +26,19 @@ interface Props {
 /** A mounted pane owns one conversation for its entire lifetime. Async callbacks
  * never consult the selected sidebar ID, including uploads and approval resumes. */
 export function ConversationPane({ sessionId, active, config, onStatus, onMessage, onOpenNavigation }: Props) {
+  const modelStorageKey = `agent.web.session_model.v1.${sessionId}`;
   const [messages, setMessages] = useState<Message[]>([]);
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
   const [prompt, setPrompt] = useState('');
-  const [model, setModel] = useState(config.default_model_key || config.models[0]?.key || '');
+  const [model, setModelState] = useState(() => {
+    const saved = localStorage.getItem(modelStorageKey);
+    if (saved && config.models.some(m => m.key === saved)) return saved;
+    return config.default_model_key || config.models[0]?.key || '';
+  });
+  const setModel = useCallback((value: string) => {
+    setModelState(value);
+    if (value) localStorage.setItem(modelStorageKey, value);
+  }, [modelStorageKey]);
   const [turns, setTurns] = useState(config.default_max_turns || 20);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
@@ -42,6 +51,7 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
   const [workspaceSearch, setWorkspaceSearch] = useState('');
   const [workspaceFilter, setWorkspaceFilter] = useState('all');
   const [error, setError] = useState('');
+  const [uploadError, setUploadError] = useState('');
   const [connection, setConnection] = useState('');
   const controller = useRef<AbortController | null>(null);
   const occupied = useRef(false);
@@ -100,6 +110,11 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
       const next = [...(history.messages || [])];
       if (history.pending_approval && !history.active_run) next.push({ role: 'assistant', text: String(history.pending_approval.answer || ''), result: history.pending_approval });
       setMessages(next); setFiles(workspaceFiles(workspace.workspace?.files));
+      const savedModel = localStorage.getItem(modelStorageKey);
+      if (!savedModel) {
+        const lastUsedModel = [...next].reverse().map(m => m.result?.runtime?.model_key || m.result?.model_key).find(Boolean);
+        if (lastUsedModel && config.models.some(m => m.key === lastUsedModel)) setModelState(String(lastUsedModel));
+      }
       setError(''); setLoading(false);
       if (history.active_run?.run_id) {
         setStatus(history.active_run.status as ConversationStatus);
@@ -145,7 +160,7 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
   const submit = async () => {
     const text = prompt.trim();
     if (!text || occupied.current || pending || loading || uploading) return;
-    occupied.current = true; setRunning(true); setStatus('queued'); setError(''); reset(); setPrompt('');
+    occupied.current = true; setRunning(true); setStatus('queued'); setError(''); setUploadError(''); reset(); setPrompt('');
     setActiveRunId(null); setStopping(false);
     setMessages(previous => [...previous, { role: 'user', text, created_at: nowIso() }]); onMessage(sessionId, text);
     const current = new AbortController(); controller.current = current;
@@ -171,9 +186,9 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
   };
   const upload = async (selected: FileList | File[] | null) => {
     if (!selected?.length || occupied.current || pending || loading) return;
-    occupied.current = true; setUploading(true);
+    occupied.current = true; setUploading(true); setUploadError('');
     try { await api.uploadFiles(sessionId, Array.from(selected)); await refreshFiles(); }
-    catch (caught) { setError(`Upload failed: ${(caught as Error).message}`); }
+    catch (caught) { setUploadError(`Upload failed: ${(caught as Error).message}`); }
     finally { occupied.current = false; setUploading(false); if (inputRef.current) inputRef.current.value = ''; }
   };
   const deleteFile = async (path: string) => {
@@ -186,6 +201,7 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
       <div className="mobile-actions"><button className="mobile-menu-button" onClick={onOpenNavigation} aria-label="Open navigation"><LineIcon name="chevron" /></button><button className="mobile-workspace-button" onClick={() => setWorkspaceOpen(true)}>Workspace</button></div>
       <div className="chat-scroll"><div id={active ? 'chat' : undefined} className="chat-content">
         {error && <div className="error-banner" role="status">{error}<button onClick={reconnect}>Retry connection</button></div>}
+        {uploadError && <div className="error-banner dismissible" role="status"><span>{uploadError}</span><button type="button" onClick={() => setUploadError('')} aria-label="Dismiss upload error">Dismiss</button></div>}
         {connection && <div className="run-notice" role="status">{connection}</div>}
         {loading ? <div className="conversation-loading" role="status"><span className="spinner" /><div><strong>Loading conversation</strong><span>Restoring messages and workspace files…</span></div></div>
           : messages.length || running ? messages.map((message, i) => <MessageView key={`${message.created_at || i}-${i}`} message={message} config={config} sessionId={sessionId} busy={running}
@@ -203,7 +219,7 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
         {running && <><p className="run-notice" role="status">{stopping ? 'Stopping' : status === 'queued' ? 'Queued' : 'Working'} — you can switch chats or start another conversation.</p><RunProgress entries={progress.entries} running /></>}
         {pending && !running && <p className="run-notice">Review the pending approval above before sending another message.</p>}
       </div></div>
-      <Composer models={config.models} prompt={prompt} onPromptChange={setPrompt} fileCount={files.length} running={running}
+      <Composer models={config.models} prompt={prompt} onPromptChange={setPrompt} fileCount={files.filter(f => workspacePathOf(f).startsWith('uploads/')).length} running={running}
         disabled={loading || pending || uploading} model={model} turns={turns} onModelChange={setModel} onTurnsChange={setTurns}
         onSubmit={submit} onStop={stop} stopping={stopping} stopDisabled={!activeRunId}
         onAttach={() => inputRef.current?.click()} sendId={active ? 'send' : undefined} />
