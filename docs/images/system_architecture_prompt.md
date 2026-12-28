@@ -1,4 +1,175 @@
-# Pipeline Agent figure generation prompt — refined version
+# Pipeline Agent figure generation prompts
+
+## Label spacing
+
+The [current figure](system_architecture_v7.png) is a 1448 × 1086 PNG. The
+built-in ImageGen tool edited v6 to replace
+separator dots with spaces and remove the trailing dots after DeepSeek.
+
+<details>
+<summary>Label spacing edit prompt</summary>
+
+```text
+Perform one surgical punctuation edit to this existing scientific infographic. Return the entire 1448 × 1086 diagram. Erase every small midline separator dot between words, plus all trailing dots immediately after DeepSeek. The ONLY edits are the five text lines specified below. In each line keep three distinct text groups on the SAME horizontal baseline, separated by a generous empty space. Use whitespace alone. No separator characters at all. No bullets, punctuation, periods, ellipsis, commas, dashes, bars or extra symbols. Leave all letters complete.
+
+The five corrected lines must read exactly as follows, with wide blank spaces between the three groups.
+
+1. Beneath Human in the loop
+“Goals    Feedback    Approvals”
+
+2. Beneath the LLM heading
+“Understand intent    Plan    Interpret”
+
+3. Beneath the Harness heading
+“Coordinate    Execute    Iterate”
+
+4. The list of model names at the bottom of the blue LLM panel
+“GPT     Gemini     DeepSeek”
+Center that row of exactly three names in the blue panel. The last visible character on that line must be the k in DeepSeek. Leave the space to its right completely clear.
+
+5. Under Files & data in Intelligent workspace
+“Uploaded   Intermediate   Generated”
+
+Treat all other areas as locked. Keep the existing typeface, font sizes, letter case, alignment, all illustrations and icons, thoughtful researcher, diagram connectors, white space, pale pastel panels, the top equation with its plus and equals signs, and the vivid colors of the entire Interactive results section identical to the input. Preserve the dots on letters such as i, the neural network nodes, the colored plot markers, the tree tips, all points of data and every graphical symbol. Preserve all eight plot labels exactly, including PAC. No changes whatsoever to the bottom section. No global color changes or contrast enhancement. Do not crop or add any content.
+```
+
+</details>
+
+## Soft panels and vivid results
+
+For v6, the built-in ImageGen tool combined the eight results from v4
+with the softer architecture and workspace colors from v5.
+
+<details>
+<summary>Results palette edit prompt</summary>
+
+```text
+Edit Image 1. Only lighten the background fills and ink colors of the UPPER region, from the top of the canvas down through the Intelligent workspace strip, to match the gentle pastel tones shown in Image 2. Preserve everything else from Image 1.
+
+Please protect the whole lower section “Interactive results” of Image 1 like a locked, uneditable layer. Retain the exact source pixels across the entire bottom 35 percent of image 1, including the heading and all eight miniatures and labels. Keep their precise existing hues, saturation, contrast, strokes and white space. No increased saturation, sharpening or global color grading. The first caption is “PAC”.
+
+The TOP area only should have the soft tones of Image 2. Very pale powder blue #E8F2FD behind LLM, pale lavender #F4EEFD behind Harness, faint mint #EBF9F6 behind Tools, pale mist blue #EAF3FC behind Intelligent workspace, and soft navy #1E355D ink. Preserve the figure's exact composition, researcher, arrows, chart shapes, fonts, all labels, proportions, alignment and margins. No additional content. Return the entire 1448 × 1086 diagram, 4:3 aspect ratio.
+```
+
+</details>
+
+## Soft color palette
+
+For v5, the built-in ImageGen tool used v4 for the layout and the
+[original figure](system_architecture.png) for the
+palette. The chart colors extend the original palette with muted coral,
+ochre, sage, and teal.
+
+<details>
+<summary>Color edit prompt</summary>
+
+```text
+Color correction only. Return the entire scientific architecture figure in Image 1, same landscape 4:3 aspect ratio, same dimensions, with the gentle low-saturation publication palette of Image 2.
+
+Image 1 is the only source for artwork, composition, typography, labels and charts. Image 2 is ONLY a color swatch reference. Match the airy, delicate printed appearance of Image 2. Maintain a paper-white canvas and sharp, readable shapes. Soften the color contrast through lighter inks and muted fills while preserving crisp text and fine strokes.
+
+Use these colors sampled from Image 2 throughout Image 1. The large panel backgrounds should be much closer to white, only a breath of color. LLM pale powder blue #E8F2FD, Harness pale lavender #F4EEFD, Tools faint mint #EBF9F6, Intelligent workspace lightest mist blue #EAF3FC. Use the original reference's softened navy #1E355D for the dark headings and captions, slate blue #3D567C for arrows and supporting text instead of inky black. Use the reference title colors muted cornflower #3D70AF for LLM, gentle violet #6E3DA1 for Harness, deep petrol teal #166276 for Tools. Recolor the outlines of the icons and network in harmonious soft blue and violet inks, keeping definition. Keep the warm skin tones and gentle blue shadows of the researcher, the glasses and her thoughtful hand-under-chin pose. A muted pale honey folder. Keep the full Results area white and the dividers light silver-blue.
+
+Soften ALL eight charts in the bottom grid as carefully as the top illustration. Their colors should look like harmonious, muted scientific print inks, especially the bright red, green, orange and turquoise marks. Use dusty coral #D78780, warm ochre #DFB571, eucalyptus #7DAE92, muted teal #61A29F, soft steel blue #7197C0, and dusty lilac #A896C1. Maintain distinction of categories and consistent hues across panels. No neon or primary brights, no harsh blacks. Avoid loss of definition, blur, fog, gray veils, artificial texture or drop shadows. Keep text dark enough for print.
+
+Strictly preserve every part of Image 1 except its palette. Preserve all margins and positions, the exact researcher and laptop without a speech balloon, the three matched panel heights, all icons and lettering, all arrows and their directions, AutoGraph, the single-fork Intelligent workspace strip, and the unchanged white four-column two-row results grid. Keep the exact labels “PAC”, “Phylogenetic tree”, “Taxonomy profile”, “Abundance matrix”, “Variant risk”, “Segment coverage”, “QC report”, “AMR hits table”. No edits to labels, charts, shapes or layout. Do not copy any content or layout from Image 2.
+```
+
+</details>
+
+## Researcher illustration
+
+For v4, the built-in ImageGen tool kept the layout from v3 and used the
+researcher in v2 as a reference for the pose and expression.
+
+<details>
+<summary>Researcher edit prompt</summary>
+
+```text
+Make ONE very localized edit to image 1, the 1448 × 1086 scientific figure with a white results grid. Use image 2 only as the reference for the small researcher illustration at the top. Return the entire image 1 at its original 4:3 aspect ratio.
+
+Replace just the little researcher and laptop next to “Human in the loop” in image 1 with the same warm, thoughtfully posed scientist from image 2. Restrict changes to the small area between the top equation and the panels, at approximately x=552–715 and y=60–157 in image 1. Match the pose from image 2 closely. A female researcher in three-quarter view looking attentively down toward her open slate-blue laptop, one hand resting naturally under the chin, elbow on the desk, warm peach complexion and a subtle smile, round navy glasses, dark hair neatly swept into a low bun, crisp white lab coat over a teal blouse. Delicate fine ink contours, subtle soft blue shading and natural features, like the detailed editorial illustration in image 2. Keep the laptop along the original baseline. Keep clear space above her head. Do not include the speech balloon, dialogue, or extra labels from image 2.
+
+Every other part of image 1 must remain unchanged, including the equation, the two lines of human-in-the-loop text, the dashed bidirectional arrow, the LLM, Harness and Tools regions with all existing icons and arrows, the single-fork Intelligent workspace strip, and the white Interactive results grid and all eight plots. Keep all lettering, spacing, alignment, colors and margins identical to image 1. In particular preserve the exact first caption “PAC” and keep “Taxonomy profile”, “Abundance matrix”, “Variant risk”. No additional elements, no changes to any text, no cropping or zooming.
+```
+
+</details>
+
+## Publication layout
+
+The built-in ImageGen tool used v2 as the reference for v3. The revised
+layout shows a single file routing decision and eight
+schematic examples. The plots illustrate viewer types. Their marks do not
+represent exact sample counts or values.
+
+<details>
+<summary>Publication layout edit prompt</summary>
+
+```text
+Redesign the provided Pipeline Agent figure for a computational biology journal. Deliver ONE polished, restrained, high-resolution scientific diagram, landscape 4:3, pure white canvas, with comfortable white margins on every side. The reference gives content, arrow meanings, and plot types. Improve its layout substantially. Aim for the clarity and craft of a professionally typeset journal figure with flat vector line illustrations. Reduce visual noise and use a strict consistent grid.
+
+Art direction
+Use one humanist sans serif with crisp, dark navy text, medium weight labels, semibold headings and regular secondary text. All captions readable. Use flat, very light powder blue, lavender and pale mint tints for LLM, Harness and Tools respectively, muted accents in those same three colors, slender slate-blue arrows, small consistent arrowheads, restrained teal, orange and coral chart accents. Draw all illustrations as elegant, precise scientific line icons with matching stroke weights, small areas of solid color and no effects. No glossy effects, gradients, shadows, thick outlines, rounded button shapes, nested boxes, floating cards or beige dashboard background. Generous white space and perfectly aligned text baselines. Do not copy the heavy type or crowded margins of the reference. Fill the canvas with the figure while leaving clean margins.
+
+Top
+Keep the exact equation “Pipeline Agent = LLM + Harness + Tools” once at the top, with LLM in blue, Harness in muted violet, Tools in deep teal. Under the equation, center a small, simple outline researcher at a laptop beside “Human in the loop” and “Goals · Feedback · Approvals”. Omit the speech bubble. Connect the human to Harness only with a short dashed two-way vertical arrow.
+
+Main architecture
+Place three equal-height pastel panels in a level horizontal row. Match their top and bottom edges and align all headings. Use no inner tiles. Left “LLM”, “Understand intent · Plan · Interpret”, clean three-layer network diagram leading to a set of small plan sheets, and an understated line of model names “GPT · Gemini · DeepSeek · …”. Center “Harness”, “Coordinate · Execute · Iterate”, a modest central gear with circular arrows and four small evenly spaced labeled outline icons “Agent loop”, “Handoffs”, “Context & memory”, “MCP integration”. Right “Tools”, a neat 2 by 2 array of icons with one caption per icon, DNA and protein “Bioinformatics”, workflow and server “Computational pipelines”, books and magnifier “Knowledge system”, branching and rejoining DAG “AutoGraph”. Remove all tiny explanatory lines inside Tools.
+In the left gap between panels draw a right arrow labeled “Select actions” and a left arrow labeled “Return observations”. In the right gap draw a right arrow labeled “Call tools” and a left arrow labeled “Return results”. Keep arrows separate from labels. Keep just ONE short centered arrow pointing DOWN from Harness to workspace. No connectors from LLM or Tools down to workspace.
+
+Middle — clean, simple workspace
+One full-width, shallow very pale blue-grey strip with the centered heading “Intelligent workspace”. Below it draw just one elegant left-to-right flow aligned on ONE common horizontal axis with balanced spacing. At left a SINGLE folder with a sheet of paper beside the label “Files & data” and smaller subline “Uploaded · Intermediate · Generated”. Straight arrow right into the center label “File routing” with the smaller subline “By file type and schema”. From here a SINGLE fine fork with two right-facing arrowheads leads to TWO short, left-aligned stacked destinations at right, top a small workflow icon beside “Pipeline inputs”, bottom a small display icon beside “Result viewers”. No enclosing boxes. No other icons, duplicate fork, extra labels or extra arrows. Center the three groups under the three upper panels. One small downward arrow from middle of workspace to results.
+
+Bottom — unified scientific multipanel figure
+Centered heading “Interactive results” above an airy 4-column × 2-row grid of exactly EIGHT mini plots on WHITE. Use only delicate pale grey hairlines as separators between columns and rows. No individual boxed cards. All eight miniatures have equal visual weight, same height and ample padding. Each has one centered caption below, same text size and weight throughout. Keep plot types and arrangement from reference but USE THE NEW CAPTIONS below EXACTLY. Omit plot internals such as tiny text, invented numbers and axis labels.
+Row 1 left to right
+1. “PAC” — exactly these three letters in order P then A then C. Three colored clusters of scatter points on thin x and y axes.
+2. “Phylogenetic tree” — precise rectangular dendrogram with colored tips.
+3. “Taxonomy profile” — multicolor segmented ring with white center.
+4. “Abundance matrix” — equal-height stacked composition bars with aligned baseline.
+Row 2 left to right
+5. “Variant risk” — colorful lollipop markers on a horizontal track.
+6. “Segment coverage” — eight horizontal bars, seven teal and one short coral, vertical dashed threshold.
+7. “QC report” — simplified report with navy header and teal and amber status rows.
+8. “AMR hits table” — small three-column data table with blue and teal data bars and colored risk dots.
+
+No extra footer, no numbering, no watermark. Do not use any of the old captions “Cohort PCA”, “Taxonomic sunburst”, “Cohort abundance” or “Variant lollipop”. Spell the new first caption “PAC”. Verify all labels and diagram relationships. Render at the highest native resolution.
+```
+
+</details>
+
+## Intelligent workspace and interactive results
+
+The built-in ImageGen tool created v2 using two references in this order.
+
+1. The [original architecture figure](system_architecture.png) supplied the
+   upper panels and visual style.
+2. The [viewer reference](system_architecture_viewer_reference.png) supplied
+   the layout and chart shapes for the results gallery. It uses simplified
+   illustrations based on the eight synthetic files in the **Visualization Suite
+   Showcase (All Viewers)** session. The miniatures illustrate the viewers and
+   omit individual records and most labels.
+
+### Edit prompt
+
+```text
+Edit the scientific infographic in image 1 for the Pipeline2Agent README. Image 1 is the architecture figure to revise. Image 2 is the visual reference for the eight small charts in the new bottom section. Make ONE cohesive high-resolution publication-quality landscape diagram, approximately 4:3 aspect ratio, with a white canvas and clean margins. Extend the canvas vertically so that the lower half has plenty of space. Use the same polished vector-like scientific illustration, typography, fine dark-navy strokes, flat pastel blue, lavender and mint fills as image 1. No watermark.
+
+Preserve the upper architecture of image 1 with high fidelity, including the equation “Pipeline Agent = LLM + Harness + Tools” once at the top, the researcher with “Human in the loop” and “Goals · Feedback · Approvals”, the dashed feedback link, the illustrated LLM, Harness and Tools panels and all their original text and icons, except for the bottom right cell within Tools. Preserve the two pairs of horizontal arrows with correct arrowheads and labels between LLM, Harness and Tools. Keep the network, model chips, central gear, loop, handoffs, memory and plug icons. Keep the Bioinformatics, Computational pipelines and Knowledge system cells.
+
+Change ONLY these elements:
+1. In Tools, replace the entire bottom right “Files & data” cell with “AutoGraph”. Draw a simple elegant workflow graph with one starting node branching to two parallel connected tasks and rejoining at a final checked node, and the short caption “Plan pipeline workflows”.
+2. Remove BOTH curved blue arrows below LLM and Tools entirely. There must be NO line or arrow from LLM or Tools down into the workspace. Keep a single short straight downward navy arrow directly from the center of Harness into the new workspace. White space below LLM and Tools.
+3. Replace the small Sandbox workspace with a generous nearly full-width light ice-blue band, heading “Intelligent workspace” centered in dark navy. Inside, show a clear left-to-right routing diagram. On the left place a yellow folder, document, spreadsheet and chart icons taken from the old Files & data illustration with the bold label “Files & data” and sublabel “Uploaded · Intermediate · Generated”. One right-pointing arrow leads to the center “File routing” with a small branching icon and sublabel “Detect file type and schema”. From this center a single clean fork splits to TWO rightward arrows terminating in two stacked rows on the right, one with a tiny workflow icon and the exact text “Match files to pipeline inputs”, the other with a small plot icon and the exact text “Open results in matching viewers”. These arrows stay inside the band. Never write “Sandbox”. Avoid extra text.
+4. Keep one short navy arrow downward from the center of the workspace to the final results module. DELETE the old little report footer. The last third of the entire figure must be a substantial full-width results gallery, just as wide as the workspace, with a very pale warm ivory background and heading “Interactive results” centered. Place exactly EIGHT equally sized white cards in a strictly aligned 4-column × 2-row grid as in image 2. Reproduce the eight distinct chart thumbnails and their labels from image 2 faithfully. Use the available area for large crisp miniatures, with the caption in bold navy below each chart.
+First row left to right: “Cohort PCA” (three separated green, orange and red scatter clusters), “Phylogenetic tree” (rectangular branching tree with twelve colored tips), “Taxonomic sunburst” (multicolor segmented ring and small key), “Cohort abundance” (24 multicolor stacked vertical bars).
+Second row left to right: “Variant lollipop” (colored round heads on thin vertical stems on a horizontal track), “Segment coverage” (eight horizontal depth bars, seven teal with last bar short and coral, dashed vertical threshold), “QC report” (blue report header, summary boxes and tiny teal and amber status rows), “AMR hits table” (columns “Identity”, “Coverage”, “Risk” with data bars and red, amber, green badges). Use abstract strokes for miniature table rows. Do not invent numbers, labels, or pseudo-text inside the charts. No other cards or footer.
+
+Give all labels excellent legibility and check exact spelling. Avoid shadows, textures, excessive decoration, overlapping text, cropped panels or tangled arrows. Preserve the original hierarchy of the top three modules while making the bottom two sections feel unified and easy to read.
+```
+
+## Original figure
 
 Consolidated generation brief for the approved design. The figure was created with the built-in image generation tool and refined through referenced-image edits, including `good color style.png` as a palette and typography reference. The final version is [system_architecture.png](system_architecture.png). It has no separate title, uses a simplified feed-forward LLM network, corrected Harness icons, a soft publication palette, additional title breathing room, an unboxed Files & data chart, borderless Sandbox workspace and Results panels, a plain y-axis on the bottom bar chart, and the label "Sandbox workspace".
 
