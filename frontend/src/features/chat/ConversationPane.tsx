@@ -58,6 +58,7 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
   const controller = useRef<AbortController | null>(null);
   const occupied = useRef(false);
   const lastFocusRefresh = useRef(Date.now());
+  const initialized = useRef(false);
   const approvalCompleted = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const progress = useRunProgress();
@@ -104,8 +105,8 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
     }
   }, [complete, frame, reset]);
 
-  const restore = useCallback(async (signal: AbortSignal, failedSubmission?: { error: string; draft: string }) => {
-    setLoading(true);
+  const restore = useCallback(async (signal: AbortSignal, failedSubmission?: { error: string; draft: string }, silent = false) => {
+    if (!silent && !initialized.current) setLoading(true);
     try {
       const [history, workspace] = await Promise.all([api.loadMessages(sessionId, true), api.loadWorkspace(sessionId)]);
       if (signal.aborted) return;
@@ -117,6 +118,7 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
         const lastUsedModel = [...next].reverse().map(m => m.result?.runtime?.model_key || m.result?.model_key).find(Boolean);
         if (lastUsedModel && config.models.some(m => m.key === lastUsedModel)) setModelState(String(lastUsedModel));
       }
+      initialized.current = true;
       setError(''); setLoading(false);
       if (history.active_run?.run_id) {
         setStatus(history.active_run.status as ConversationStatus);
@@ -128,7 +130,11 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
         if (failedSubmission) { setError(failedSubmission.error); setPrompt(previous => previous || failedSubmission.draft); }
       }
     } catch (caught) {
-      if (!signal.aborted) { setError(`Could not load this chat: ${(caught as Error).message}`); setStatus('reconnecting'); }
+      if (!signal.aborted) {
+        setLoading(false);
+        setError(`Could not load this chat: ${(caught as Error).message}`);
+        setStatus('reconnecting');
+      }
     }
   }, [sessionId, watch, reset]);
   useEffect(() => {
@@ -139,16 +145,15 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
   useEffect(() => {
     if (!active) return;
     const refresh = () => {
-      if (document.visibilityState === 'hidden' || occupied.current || Date.now() - lastFocusRefresh.current < 1500) return;
+      if (document.visibilityState === 'hidden' || occupied.current || !initialized.current || Date.now() - lastFocusRefresh.current < 1500) return;
       lastFocusRefresh.current = Date.now();
       controller.current?.abort();
       const current = new AbortController(); controller.current = current;
-      void restore(current.signal);
+      void restore(current.signal, undefined, true);
     };
     const visible = () => { if (document.visibilityState === 'visible') refresh(); };
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', visible);
-    refresh();
     return () => {
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', visible);
@@ -190,7 +195,11 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
     if (!selected?.length || occupied.current || pending || loading) return;
     occupied.current = true; setUploading(true); setUploadError('');
     try { await api.uploadFiles(sessionId, Array.from(selected)); await refreshFiles(); }
-    catch (caught) { setUploadError(`Upload failed: ${(caught as Error).message}`); }
+    catch (caught) {
+      const msg = caught instanceof Error ? caught.message : String(caught);
+      setUploadError(`Upload failed: ${msg}`);
+      throw caught;
+    }
     finally { occupied.current = false; setUploading(false); if (inputRef.current) inputRef.current.value = ''; }
   };
   const deleteFile = async (path: string) => {
@@ -248,6 +257,6 @@ export function ConversationPane({ sessionId, active, config, onStatus, onMessag
     <WorkspacePanel maxFileBytes={config.storage_limits?.file_bytes} sessionId={sessionId} files={files} search={workspaceSearch} filter={workspaceFilter}
       busy={running || pending || loading} uploading={uploading} mobileOpen={active && workspaceOpen} onClose={() => setWorkspaceOpen(false)}
       onSearch={setWorkspaceSearch} onFilter={setWorkspaceFilter} onUpload={upload} onRefresh={() => void refreshFiles().catch(caught => setError(String(caught)))} onDelete={deleteFile} />
-    <input ref={inputRef} hidden type="file" multiple onChange={event => void upload(event.target.files)} />
+    <input ref={inputRef} hidden type="file" multiple onChange={event => void upload(event.target.files).catch(() => undefined)} />
   </div>;
 }
