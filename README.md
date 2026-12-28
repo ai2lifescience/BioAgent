@@ -9,10 +9,12 @@ The Python entry point is `harness.run_agent`; pipeline tools use the
 
 ## System Architecture
 
-![Pipeline2Agent system architecture](docs/images/system_architecture.png)
+![The LLM selects actions, the Harness calls tools, and the Intelligent workspace routes files to pipelines and results to viewers.](docs/images/system_architecture_v7.png)
 
-*Figure 1. Pipeline2Agent system architecture, from client interfaces and
-durable execution to typed tools, specialist agents, and pipeline services.*
+*Figure 1. The Harness coordinates the LLM and tools, including AutoGraph.
+The Intelligent workspace matches files to pipeline inputs and selects
+[viewers](docs/visualizations.md) by file type and table schema. The eight
+examples illustrate results from a synthetic demo session.*
 
 ## What Pipeline2Agent Does
 
