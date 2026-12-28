@@ -66,9 +66,14 @@ function badgeOf(name: string, file: WorkspaceFile): { label: string; tone: File
   return { label: (ext || file.kind || 'FILE').slice(0, 5).toUpperCase(), tone: 'default' };
 }
 function isPreviewable(name: string, file: WorkspaceFile): 'image' | 'markdown' | 'table' | 'text' | null {
-  if (file.remote) return null;
+  const path = workspacePathOf(file);
+  if (path.startsWith('pipeline-bundles/')) return null;
   const lower = name.toLowerCase();
-  if (/\.(?:png|jpe?g|gif|webp|svg)$/.test(lower)) return 'image';
+  const size = Number(file.size || 0);
+  if (/\.(?:png|jpe?g|gif|webp|svg)$/.test(lower)) {
+    if (file.remote && size > 15 * 1024 * 1024) return null;
+    return 'image';
+  }
   if (/\.(?:md|markdown)$/.test(lower)) return 'markdown';
   if (/\.(?:csv|tsv)$/.test(lower)) return 'table';
   if (/\.(?:txt|json|py|sh|wdl|ya?ml|fasta|fa|fna|faa|bed|gff3?|gtf|vcf|log|html|xml|r|js|ts|css)$/.test(lower)) return 'text';
@@ -116,7 +121,7 @@ function parseDelimited(text: string, sep: string): string[][] {
   return rows;
 }
 
-function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; file: { path: string; name: string; kind: 'image' | 'markdown' | 'table' | 'text'; size?: number }; onClose: () => void }) {
+function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; file: { path: string; name: string; kind: 'image' | 'markdown' | 'table' | 'text'; size?: number; remote?: boolean }; onClose: () => void }) {
   const [content, setContent] = useState<string>('');
   const [truncated, setTruncated] = useState(false);
   const [loading, setLoading] = useState(file.kind !== 'image');
@@ -132,19 +137,24 @@ function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; fil
     if (file.kind === 'image') return;
     let alive = true;
     setLoading(true); setErr(''); setTruncated(false);
-    fetch(fileUrl(sessionId, file.path))
+    const limit = 200_000;
+    const useRange = Boolean(file.remote && (file.size || 0) > limit);
+    fetch(fileUrl(sessionId, file.path), useRange ? { headers: { Range: `bytes=0-${limit - 1}` } } : undefined)
       .then(async res => {
-        if (!res.ok) throw new Error(`Could not load preview (${res.status}).`);
+        if (!res.ok && res.status !== 206) throw new Error(`Could not load preview (${res.status}).`);
         const raw = await res.text();
         if (!alive) return;
-        const limit = 200_000;
-        if (raw.length > limit) { setContent(raw.slice(0, limit)); setTruncated(true); }
-        else setContent(raw);
+        if (res.status === 206 || raw.length > limit) {
+          setContent(raw.slice(0, limit));
+          setTruncated(true);
+        } else {
+          setContent(raw);
+        }
       })
       .catch(caught => { if (alive) setErr(caught instanceof Error ? caught.message : 'Preview failed.'); })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [sessionId, file.path, file.kind]);
+  }, [sessionId, file.path, file.kind, file.remote, file.size]);
 
   const tableRows = useMemo(() => {
     if (file.kind !== 'table' || !content) return [];
@@ -176,8 +186,8 @@ function FilePreviewModal({ sessionId, file, onClose }: { sessionId: string; fil
         {!loading && !err && file.kind === 'table' && (
           tableRows.length ? <div className="markdown-table-wrap preview-table-wrap">
             <table>
-              <thead><tr>{tableRows[0].map((cell, i) => <th key={i}>{cell}</th>)}</tr></thead>
-              <tbody>{tableRows.slice(1).map((row, r) => <tr key={r}>{tableRows[0].map((_, c) => <td key={c}>{row[c] ?? ''}</td>)}</tr>)}</tbody>
+              <thead><tr>{tableRows[0].map((cell, i) => <th key={i} title={cell}>{cell}</th>)}</tr></thead>
+              <tbody>{tableRows.slice(1).map((row, r) => <tr key={r}>{tableRows[0].map((_, c) => { const val = row[c] ?? ''; return <td key={c} title={val}>{val}</td>; })}</tr>)}</tbody>
             </table>
             {tableRows.length >= 101 && <p className="preview-note">Showing first 100 rows. Download the file to view all rows.</p>}
           </div> : <div className="workspace-empty">Table is empty.</div>
@@ -196,11 +206,12 @@ export function WorkspacePanel({
   onSearch, onFilter, onUpload, onRefresh, onDelete,
 }: WorkspacePanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const dragDepthRef = useRef(0);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [preview, setPreview] = useState<{ path: string; name: string; kind: 'image' | 'markdown' | 'table' | 'text'; size?: number } | null>(null);
+  const [preview, setPreview] = useState<{ path: string; name: string; kind: 'image' | 'markdown' | 'table' | 'text'; size?: number; remote?: boolean } | null>(null);
   const [typeFilter, setTypeFilter] = useState<'all' | FileTone>('all');
   const [sortBy, setSortBy] = useState<SortMode>('default');
   const [collapsed, setCollapsed] = useState<Record<'uploads' | 'outputs', boolean>>({ uploads: false, outputs: false });
@@ -266,10 +277,37 @@ export function WorkspacePanel({
   }), [visible]);
   const hasActiveFilter = Boolean(search.trim()) || filter !== 'all' || typeFilter !== 'all';
 
-  const selectFiles = (list: FileList | File[] | null | undefined) => {
-    const chosen = Array.from(list || []); if (!chosen.length || busy || uploading) return;
+  const selectFiles = (list: FileList | File[] | null | undefined, source: 'picker' | 'drop' = 'picker') => {
+    const chosen = Array.from(list || []);
+    if (uploading) { setError('Wait for the current upload to finish.'); return; }
+    if (busy) { setError('Resolve the active run or pending approval before uploading files.'); return; }
+    if (!chosen.length) {
+      if (source === 'drop') setError('No readable file was found in that drop. Click "Upload files" to select from disk.');
+      return;
+    }
+    const empty = chosen.find(file => !file.size);
+    if (empty) { setError(`${empty.name}: empty (0-byte) files cannot be uploaded.`); return; }
     if (maxFileBytes && chosen.some(file => file.size > maxFileBytes)) { setError(`Maximum file size: ${bytes(maxFileBytes)}.`); return; }
-    setError(''); void Promise.resolve(onUpload(chosen)).catch(caught => setError(caught instanceof Error ? caught.message : 'Upload failed.'));
+    setError('');
+    void Promise.resolve(onUpload(chosen)).catch(caught => setError(caught instanceof Error ? caught.message : 'Upload failed.'));
+  };
+  const extractDroppedFiles = (dt: DataTransfer | null): { files: File[]; sawDirectory: boolean } => {
+    if (!dt) return { files: [], sawDirectory: false };
+    const collected: File[] = [];
+    let sawDirectory = false;
+    if (dt.items && dt.items.length > 0) {
+      for (const item of Array.from(dt.items)) {
+        if (item.kind !== 'file') continue;
+        const entry = (item as DataTransferItem & { webkitGetAsEntry?: () => { isDirectory?: boolean } | null }).webkitGetAsEntry?.();
+        if (entry?.isDirectory) { sawDirectory = true; continue; }
+        const file = item.getAsFile();
+        if (file) collected.push(file);
+      }
+    }
+    if (!collected.length && dt.files && dt.files.length > 0) {
+      collected.push(...Array.from(dt.files));
+    }
+    return { files: collected, sawDirectory };
   };
   const refresh = () => {
     if (busy || uploading || refreshing) return;
@@ -280,7 +318,36 @@ export function WorkspacePanel({
       .catch(caught => setError(caught instanceof Error ? caught.message : 'Refresh failed.'))
       .finally(() => setRefreshing(false));
   };
-  const drop = (event: DragEvent<HTMLElement>) => { event.preventDefault(); setDragging(false); selectFiles(event.dataTransfer.files); };
+  const onDragEnter = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current += 1;
+    setDragging(true);
+  };
+  const onDragOver = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = busy || uploading ? 'none' : 'copy';
+    if (!dragging) setDragging(true);
+  };
+  const onDragLeave = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) setDragging(false);
+  };
+  const drop = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current = 0;
+    setDragging(false);
+    const { files: dropped, sawDirectory } = extractDroppedFiles(event.dataTransfer);
+    if (!dropped.length && sawDirectory) {
+      setError('Folders cannot be dropped directly — upload individual files or a .zip archive.');
+      return;
+    }
+    selectFiles(dropped, 'drop');
+  };
   const onDropKey = (event: KeyboardEvent<HTMLDivElement>) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); inputRef.current?.click(); } };
   const importRemote = async (path: string) => {
     setRefreshing(true); setError('');
@@ -300,18 +367,17 @@ export function WorkspacePanel({
   };
   const clearAllFilters = () => { onSearch(''); onFilter('all'); setTypeFilter('all'); };
 
-  return <aside className={`right-sidebar workspace-drawer ${mobileOpen ? 'mobile-open' : ''}`} aria-label="Workspace files">
+  return <aside className={`right-sidebar workspace-drawer ${mobileOpen ? 'mobile-open' : ''}`} aria-label="Workspace files" onDragEnter={onDragEnter} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={drop}>
     {mobileOpen && onClose && <button className="workspace-scrim" type="button" aria-label="Close workspace" onClick={onClose} />}
-    <section className={`panel workspace-panel ${dragging ? 'is-dragging' : ''}`} onDragEnter={event => { event.preventDefault(); setDragging(true); }} onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }} onDrop={drop}>
+    <section className={`panel workspace-panel ${dragging ? 'is-dragging' : ''}`}>
       <div className="panel-heading workspace-heading"><div><span className="eyebrow">Workspace</span><span className="panel-subtitle">{files.length} files{maxFileBytes ? ` · Up to ${bytes(maxFileBytes)}` : ''}</span></div>{mobileOpen && onClose && <button className="icon-button workspace-close" type="button" onClick={onClose} aria-label="Close workspace"><LineIcon name="close" /></button>}</div>
       <div className="workspace-actions" aria-label="Workspace actions"><button className="workspace-refresh-button" type="button" onClick={refresh} disabled={busy || uploading || refreshing} aria-busy={refreshing} aria-label={refreshing ? 'Refreshing workspace' : 'Refresh workspace'} title={refreshing ? 'Refreshing workspace' : 'Refresh workspace'}><LineIcon name="refresh" size={15} /><span>{refreshing ? 'Refreshing…' : 'Refresh'}</span></button><button className="upload-button" type="button" onClick={() => inputRef.current?.click()} disabled={busy || uploading || refreshing}><LineIcon name="clip" size={15} /><span>{uploading ? 'Uploading…' : 'Upload files'}</span></button></div>
-      <input ref={inputRef} hidden type="file" multiple onChange={event => { selectFiles(event.target.files); event.currentTarget.value = ''; }} />
-      {files.length === 0 || dragging ? (
-        <div className={`dropzone ${dragging ? 'dragging' : ''}`} role="button" tabIndex={0} onClick={() => inputRef.current?.click()} onKeyDown={onDropKey}><strong>{uploading ? 'Uploading files…' : dragging ? 'Release to upload' : 'Drop files here'}</strong><span>or choose Upload</span></div>
-      ) : (
-        <div className="workspace-summary">{bytes(totalBytes)} · drag & drop anywhere here to add files</div>
-      )}
-      {error && <div className="workspace-error" role="status">{error}</div>}
+      <input ref={inputRef} hidden type="file" multiple onChange={event => { selectFiles(event.target.files, 'picker'); event.currentTarget.value = ''; }} />
+      <div className={`dropzone ${dragging ? 'dragging' : ''} ${files.length > 0 && !dragging ? 'compact' : ''}`} role="button" tabIndex={0} onClick={() => { if (!busy && !uploading) inputRef.current?.click(); }} onKeyDown={onDropKey}>
+        <strong>{uploading ? 'Uploading files…' : dragging ? (busy ? 'Finish current run or approval first' : 'Release to upload') : files.length > 0 ? `${bytes(totalBytes)} · Drop files here to add` : 'Drop files here'}</strong>
+        {(!files.length || dragging) && <span>or choose Upload</span>}
+      </div>
+      {error && <div className="workspace-error" role="status"><span>{error}</span><button type="button" className="workspace-error-dismiss" onClick={() => setError('')} aria-label="Dismiss error"><LineIcon name="close" size={12} /></button></div>}
       <div className="workspace-search">
         <LineIcon name="search" size={13} />
         <input value={search} onChange={event => onSearch(event.target.value)} placeholder="Find by name, type, or tool…" aria-label="Find a workspace file" />
@@ -341,7 +407,7 @@ export function WorkspacePanel({
               <div className="file-title-row">
                 <span className="file-badge">{badge.label}</span>
                 {previewKind ? (
-                  <button type="button" className="file-name-btn" title={`Preview ${name}\n${path}`} onClick={() => setPreview({ path, name, kind: previewKind, size })}>{name}</button>
+                  <button type="button" className="file-name-btn" title={`Preview ${name}\n${path}`} onClick={() => setPreview({ path, name, kind: previewKind, size, remote: Boolean(file.remote) })}>{name}</button>
                 ) : (
                   <strong title={`${name}\n${path}`}>{name}</strong>
                 )}
@@ -349,7 +415,7 @@ export function WorkspacePanel({
               <span title={path}>{bytes(size)} · {context}</span>
             </div>
             <div className="file-actions">
-              {previewKind && <button type="button" className="file-action-icon file-preview-action" onClick={() => setPreview({ path, name, kind: previewKind, size })} aria-label={`Preview ${name}`} title="Preview"><LineIcon name="eye" size={14} /></button>}
+              {previewKind && <button type="button" className="file-action-icon file-preview-action" onClick={() => setPreview({ path, name, kind: previewKind, size, remote: Boolean(file.remote) })} aria-label={`Preview ${name}`} title="Preview"><LineIcon name="eye" size={14} /></button>}
               <a className="file-action-icon" href={fileUrl(sessionId, path, true)} download={name} aria-label={`Download ${name}`} title="Download"><LineIcon name="download" size={14} /></a>
               <button type="button" className={`file-action-icon ${file.remote ? 'file-import-action' : 'file-remove-action'}`} onClick={() => file.remote ? void importRemote(path) : remove(path)} disabled={busy || uploading || refreshing} aria-label={file.remote ? `Import ${name}` : `Remove ${name}`} title={file.remote ? 'Import to workspace' : 'Remove'}><LineIcon name={file.remote ? 'import' : 'trash'} size={14} /></button>
             </div>

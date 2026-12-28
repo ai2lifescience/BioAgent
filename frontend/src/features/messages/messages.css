@@ -51,8 +51,8 @@
 .run-metrics strong { font-size: 12px; overflow-wrap: anywhere; }
 .run-status-chip { align-self: start; padding: 3px 7px; border-radius: 999px; font-size: 11px; font-weight: 750; }
 .run-status-chip.ok { color: #0d6d4d; background: #e6f7ee; }
-.run-status-chip.warning { color: #895b00; background: #fff5d7; }
-.run-status-chip.error { color: #a52c20; background: #fff0ed; }
+.run-status-chip.warning { color: var(--warning-ink); background: var(--warning-bg); }
+.run-status-chip.error { color: var(--danger); background: var(--danger-bg); }
 .run-debug-note, .run-empty { margin: 0 0 11px; color: var(--muted); font-size: 12px; }
 .run-timeline { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .run-step { display: grid; grid-template-columns: 23px minmax(0, 1fr); gap: 8px; }
@@ -60,7 +60,7 @@
 .run-step-body { display: grid; gap: 1px; min-width: 0; }
 .run-step-body strong { font-size: 12px; }
 .run-step-body span { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
-.run-step.error .run-step-index { color: var(--danger); background: #fff0ed; }
+.run-step.error .run-step-index { color: var(--danger); background: var(--danger-bg); }
 .run-step.done .run-step-index { color: #0d6d4d; background: #e6f7ee; }
 .trace-log { display: grid; gap: 7px; overflow-x: auto; }
 .trace-row { display: grid; grid-template-columns: 75px 145px minmax(0, 1fr); gap: 8px; font-size: 11px; min-width: 480px; }
@@ -122,6 +122,7 @@
 .approval-meta-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--approval-inner-border); background: var(--approval-inner-bg); color: var(--approval-title); white-space: nowrap; }
 .approval-item.is-approved .approval-meta-badge, .approval-item.is-rejected .approval-meta-badge { border-color: var(--line); background: var(--surface); color: var(--muted); }
 .approval-expand-btn { border: 1px solid var(--approval-inner-border); border-radius: 7px; background: var(--surface); color: var(--muted); padding: 3px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.approval-item.is-approved .approval-expand-btn, .approval-item.is-rejected .approval-expand-btn { border-color: var(--line); }
 .approval-expand-btn:hover { color: var(--ink); border-color: var(--line-strong); }
 
 .approval-body { display: grid; gap: 10px; min-width: 0; }
