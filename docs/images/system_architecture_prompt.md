@@ -1,24 +1,31 @@
 # Pipeline Agent figure generation prompts
 
-## Current layout and illustrations
+## Current figure (Option C)
 
-The [current figure](system_architecture_with_results.png) is a 1600 × 1402 PNG.
-The [editable SVG](system_architecture_with_results.svg) contains the text, panel shapes,
-arrows, and diagram symbols. It embeds the researcher and protein artwork
-from the built-in ImageGen tool and the complete 1600 × 552
-[viewer reference](system_architecture_viewer_reference.png).
-The results occupy the bottom 552 rows of the PNG at their original resolution.
+Edit the [source SVG](system_architecture_with_results.svg) to update the figure.
+The `#interactive-results` group contains a rounded light gray panel
+(`#results-fill`, `#F3F5F7`) and eight editable charts (`#results-charts`).
+Keep the two rows of four charts free of dividers. Label the first chart **PCA**.
 
-The layout uses Lato with Arial as a fallback. The four solid fills are
+The main diagram uses Lato with Arial as a fallback. The panel fills are
 `#E8F2FD` for LLM, `#F4EEFD` for Harness, `#EBF9F6` for Tools, and
-`#EAF3FC` for the workspace. To refresh the charts, replace the embedded
-image with ID `viewer-reference` in the SVG and export at the original size.
+`#EAF3FC` for the workspace. The SVG embeds the researcher and protein artwork.
+
+Export the [full PNG](system_architecture_with_results.png) at 1600 × 1402.
+Save its bottom 552 rows as the 1600 × 552
+[viewer reference](system_architecture_viewer_reference.png). This PNG is a
+separate export. The SVG draws the charts directly.
+
+## Historical prompts
+
+The prompts below document earlier versions. Follow the current figure
+instructions above for the panel color, chart labels, and layout.
 
 <details>
 <summary>ImageGen prompts for the layout draft and final illustrations</summary>
 
 The layout draft used the prior v7 figure and the viewer reference as inputs.
-The final SVG uses the original viewer image to preserve the plotted values.
+The earlier SVG embedded the original viewer image to preserve the plotted values.
 
 ```text
 Edit the Pipeline Agent scientific figure in image 1. Image 1 is the design to preserve. Image 2 is a finished, exact replacement panel for the bottom of image 1. Produce ONE outstanding, crisp journal-quality landscape diagram. Make only these three changes.
@@ -27,7 +34,7 @@ First, even out the blotchy colors everywhere. Every large colored region should
 
 Second, in the Bioinformatics cell in Tools, keep the DNA double helix at left, and completely replace the scribbly blob next to it with a beautiful, instantly recognizable miniature protein ribbon diagram. Draw a compact well-folded globular protein with two distinct coiled alpha helices made of broad blue spiraling ribbon, a small folded sheet of two or three flat arrow-shaped beta strands in teal, and slender connecting loops. The loops join the secondary structures to form a connected folded ribbon. A precise textbook molecular cartoon with simple clean shapes readable at this small size. Two or three flat shades of blue and teal provide depth. No outline around the whole molecule, no brain shape, cloud, random squiggles or balls. Keep the two icons distinct above the word “Bioinformatics”.
 
-Third, keep the centered heading “Interactive results” once. Remove ALL existing charts below that heading and insert the full sheet in image 2 verbatim in their place. Preserve the entire 1600 × 552 reference as a single uniformly scaled intact insert. Give it the same width as the Intelligent workspace panel and adequate height without squishing the plots. Extend the bottom of the canvas a little as needed, maintaining an overall landscape format of approximately 1.2:1. Copy the white background, three thin light blue-gray vertical dividers, one light horizontal divider, and all eight plots with perfectly flat colors, uniform bars, readable dark navy labels and no surrounding frame. Retain the colored KEY next to the taxonomy ring from image 2, the blank blue QC header and empty light boxes, and the column names “Identity”, “Coverage”, “Risk” on the AMR table. No gridlines in the PAC scatter. Keep the orange vertical dashed line in Segment coverage. Captions left to right on top are exactly “PAC”, “Phylogenetic tree”, “Taxonomy profile”, “Abundance matrix”. Bottom captions are “Variant risk”, “Segment coverage”, “QC report”, “AMR hits table”. No extra text.
+Third, keep the centered heading “Interactive results” once. Remove ALL existing charts below that heading and insert the full sheet in image 2 verbatim in their place. Preserve the entire 1600 × 552 reference as a single uniformly scaled intact insert. Give it the same width as the Intelligent workspace panel and adequate height without squishing the plots. Extend the bottom of the canvas a little as needed, maintaining an overall landscape format of approximately 1.2:1. Copy the white background, three thin light blue-gray vertical dividers, one light horizontal divider, and all eight plots with perfectly flat colors, uniform bars, readable dark navy labels and no surrounding frame. Retain the colored KEY next to the taxonomy ring from image 2, the blank blue QC header and empty light boxes, and the column names “Identity”, “Coverage”, “Risk” on the AMR table. No gridlines in the PCA scatter. Keep the orange vertical dashed line in Segment coverage. Captions left to right on top are exactly “PCA”, “Phylogenetic tree”, “Taxonomy profile”, “Abundance matrix”. Bottom captions are “Variant risk”, “Segment coverage”, “QC report”, “AMR hits table”. No extra text.
 
 Everything else in image 1 must stay the same. Preserve the exact top equation, the small researcher with glasses resting her chin on her hand at the laptop, the dashed bidirectional link, the three upper modules and all their captions, icons, arrows and arrow directions. Preserve the whole Intelligent workspace section with its file routing fork. Keep the original text spelling, letter case and spacing with NO dots between words or after DeepSeek. Keep “AutoGraph”, “MCP integration” and all other labels exactly as shown. No additional content. Ensure the complete figure fits with tidy even margins, no cropping.
 ```
@@ -70,7 +77,7 @@ Center that row of exactly three names in the blue panel. The last visible chara
 5. Under Files & data in Intelligent workspace
 “Uploaded   Intermediate   Generated”
 
-Treat all other areas as locked. Keep the existing typeface, font sizes, letter case, alignment, all illustrations and icons, thoughtful researcher, diagram connectors, white space, pale pastel panels, the top equation with its plus and equals signs, and the vivid colors of the entire Interactive results section identical to the input. Preserve the dots on letters such as i, the neural network nodes, the colored plot markers, the tree tips, all points of data and every graphical symbol. Preserve all eight plot labels exactly, including PAC. No changes whatsoever to the bottom section. No global color changes or contrast enhancement. Do not crop or add any content.
+Treat all other areas as locked. Keep the existing typeface, font sizes, letter case, alignment, all illustrations and icons, thoughtful researcher, diagram connectors, white space, pale pastel panels, the top equation with its plus and equals signs, and the vivid colors of the entire Interactive results section identical to the input. Preserve the dots on letters such as i, the neural network nodes, the colored plot markers, the tree tips, all points of data and every graphical symbol. Preserve all eight plot labels exactly, including PCA. No changes whatsoever to the bottom section. No global color changes or contrast enhancement. Do not crop or add any content.
 ```
 
 </details>
@@ -86,7 +93,7 @@ with the softer architecture and workspace colors from v5.
 ```text
 Edit Image 1. Only lighten the background fills and ink colors of the UPPER region, from the top of the canvas down through the Intelligent workspace strip, to match the gentle pastel tones shown in Image 2. Preserve everything else from Image 1.
 
-Please protect the whole lower section “Interactive results” of Image 1 like a locked, uneditable layer. Retain the exact source pixels across the entire bottom 35 percent of image 1, including the heading and all eight miniatures and labels. Keep their precise existing hues, saturation, contrast, strokes and white space. No increased saturation, sharpening or global color grading. The first caption is “PAC”.
+Please protect the whole lower section “Interactive results” of Image 1 like a locked, uneditable layer. Retain the exact source pixels across the entire bottom 35 percent of image 1, including the heading and all eight miniatures and labels. Keep their precise existing hues, saturation, contrast, strokes and white space. No increased saturation, sharpening or global color grading. The first caption is “PCA”.
 
 The TOP area only should have the soft tones of Image 2. Very pale powder blue #E8F2FD behind LLM, pale lavender #F4EEFD behind Harness, faint mint #EBF9F6 behind Tools, pale mist blue #EAF3FC behind Intelligent workspace, and soft navy #1E355D ink. Preserve the figure's exact composition, researcher, arrows, chart shapes, fonts, all labels, proportions, alignment and margins. No additional content. Return the entire 1448 × 1086 diagram, 4:3 aspect ratio.
 ```
@@ -112,7 +119,7 @@ Use these colors sampled from Image 2 throughout Image 1. The large panel backgr
 
 Soften ALL eight charts in the bottom grid as carefully as the top illustration. Their colors should look like harmonious, muted scientific print inks, especially the bright red, green, orange and turquoise marks. Use dusty coral #D78780, warm ochre #DFB571, eucalyptus #7DAE92, muted teal #61A29F, soft steel blue #7197C0, and dusty lilac #A896C1. Maintain distinction of categories and consistent hues across panels. No neon or primary brights, no harsh blacks. Avoid loss of definition, blur, fog, gray veils, artificial texture or drop shadows. Keep text dark enough for print.
 
-Strictly preserve every part of Image 1 except its palette. Preserve all margins and positions, the exact researcher and laptop without a speech balloon, the three matched panel heights, all icons and lettering, all arrows and their directions, AutoGraph, the single-fork Intelligent workspace strip, and the unchanged white four-column two-row results grid. Keep the exact labels “PAC”, “Phylogenetic tree”, “Taxonomy profile”, “Abundance matrix”, “Variant risk”, “Segment coverage”, “QC report”, “AMR hits table”. No edits to labels, charts, shapes or layout. Do not copy any content or layout from Image 2.
+Strictly preserve every part of Image 1 except its palette. Preserve all margins and positions, the exact researcher and laptop without a speech balloon, the three matched panel heights, all icons and lettering, all arrows and their directions, AutoGraph, the single-fork Intelligent workspace strip, and the unchanged white four-column two-row results grid. Keep the exact labels “PCA”, “Phylogenetic tree”, “Taxonomy profile”, “Abundance matrix”, “Variant risk”, “Segment coverage”, “QC report”, “AMR hits table”. No edits to labels, charts, shapes or layout. Do not copy any content or layout from Image 2.
 ```
 
 </details>
@@ -130,7 +137,7 @@ Make ONE very localized edit to image 1, the 1448 × 1086 scientific figure with
 
 Replace just the little researcher and laptop next to “Human in the loop” in image 1 with the same warm, thoughtfully posed scientist from image 2. Restrict changes to the small area between the top equation and the panels, at approximately x=552–715 and y=60–157 in image 1. Match the pose from image 2 closely. A female researcher in three-quarter view looking attentively down toward her open slate-blue laptop, one hand resting naturally under the chin, elbow on the desk, warm peach complexion and a subtle smile, round navy glasses, dark hair neatly swept into a low bun, crisp white lab coat over a teal blouse. Delicate fine ink contours, subtle soft blue shading and natural features, like the detailed editorial illustration in image 2. Keep the laptop along the original baseline. Keep clear space above her head. Do not include the speech balloon, dialogue, or extra labels from image 2.
 
-Every other part of image 1 must remain unchanged, including the equation, the two lines of human-in-the-loop text, the dashed bidirectional arrow, the LLM, Harness and Tools regions with all existing icons and arrows, the single-fork Intelligent workspace strip, and the white Interactive results grid and all eight plots. Keep all lettering, spacing, alignment, colors and margins identical to image 1. In particular preserve the exact first caption “PAC” and keep “Taxonomy profile”, “Abundance matrix”, “Variant risk”. No additional elements, no changes to any text, no cropping or zooming.
+Every other part of image 1 must remain unchanged, including the equation, the two lines of human-in-the-loop text, the dashed bidirectional arrow, the LLM, Harness and Tools regions with all existing icons and arrows, the single-fork Intelligent workspace strip, and the white Interactive results grid and all eight plots. Keep all lettering, spacing, alignment, colors and margins identical to image 1. In particular preserve the exact first caption “PCA” and keep “Taxonomy profile”, “Abundance matrix”, “Variant risk”. No additional elements, no changes to any text, no cropping or zooming.
 ```
 
 </details>
@@ -164,7 +171,7 @@ One full-width, shallow very pale blue-grey strip with the centered heading “I
 Bottom — unified scientific multipanel figure
 Centered heading “Interactive results” above an airy 4-column × 2-row grid of exactly EIGHT mini plots on WHITE. Use only delicate pale grey hairlines as separators between columns and rows. No individual boxed cards. All eight miniatures have equal visual weight, same height and ample padding. Each has one centered caption below, same text size and weight throughout. Keep plot types and arrangement from reference but USE THE NEW CAPTIONS below EXACTLY. Omit plot internals such as tiny text, invented numbers and axis labels.
 Row 1 left to right
-1. “PAC” — exactly these three letters in order P then A then C. Three colored clusters of scatter points on thin x and y axes.
+1. “PCA” — exactly these three letters in order P then C then A. Three colored clusters of scatter points on thin x and y axes.
 2. “Phylogenetic tree” — precise rectangular dendrogram with colored tips.
 3. “Taxonomy profile” — multicolor segmented ring with white center.
 4. “Abundance matrix” — equal-height stacked composition bars with aligned baseline.
@@ -174,7 +181,7 @@ Row 2 left to right
 7. “QC report” — simplified report with navy header and teal and amber status rows.
 8. “AMR hits table” — small three-column data table with blue and teal data bars and colored risk dots.
 
-No extra footer, no numbering, no watermark. Do not use any of the old captions “Cohort PCA”, “Taxonomic sunburst”, “Cohort abundance” or “Variant lollipop”. Spell the new first caption “PAC”. Verify all labels and diagram relationships. Render at the highest native resolution.
+No extra footer, no numbering, no watermark. Do not use any of the old captions “Cohort PCA”, “Taxonomic sunburst”, “Cohort abundance” or “Variant lollipop”. Spell the new first caption “PCA”. Verify all labels and diagram relationships. Render at the highest native resolution.
 ```
 
 </details>
