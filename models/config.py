@@ -28,6 +28,15 @@ DEFAULT_MODELS: dict[str, dict[str, Any]] = {
         "cost_tier": "Standard",
         "model": os.getenv("AGENT_DEEPSEEK_V4_FLASH_MODEL", "deepseek/deepseek-v4-flash"),
     },
+    "kimi-k3.1-pro": {
+        "label": "Kimi K3.1 Pro",
+        "deployment": "OpenRouter",
+        "cost_tier": "Standard",
+        "model": os.getenv(
+            "AGENT_KIMI_K31_PRO_MODEL",
+            "moonshotai/kimi-k3.1-pro",
+        ),
+    },
     "gpt-5.6-luna": {
         "label": "GPT-5.6 Luna",
         "deployment": "OpenRouter",
@@ -46,13 +55,49 @@ DEFAULT_MODELS: dict[str, dict[str, Any]] = {
             "openai/gpt-5.6-sol",
         ),
     },
-    "gemini-3.8-flash": {
-        "label": "Gemini 3.8 Flash",
+    "gpt-6-luna": {
+        "label": "GPT-6 Luna",
+        "deployment": "OpenRouter",
+        "cost_tier": "Low-cost",
+        "model": os.getenv(
+            "AGENT_GPT_6_LUNA_MODEL",
+            "openai/gpt-6-luna",
+        ),
+    },
+    "gpt-6.1-sol": {
+        "label": "GPT-6.1 Sol",
+        "deployment": "OpenRouter",
+        "cost_tier": "Premium",
+        "model": os.getenv(
+            "AGENT_GPT_61_SOL_MODEL",
+            "openai/gpt-6.1-sol",
+        ),
+    },
+    "gemini-3.5-flash-lite": {
+        "label": "Gemini 3.5 Flash Lite",
+        "deployment": "OpenRouter",
+        "cost_tier": "Low-cost",
+        "model": os.getenv(
+            "AGENT_GEMINI_35_FLASH_LITE_MODEL",
+            "google/gemini-3.5-flash-lite",
+        ),
+    },
+    "gemini-helium": {
+        "label": "Gemini Helium",
         "deployment": "OpenRouter",
         "cost_tier": "Standard",
         "model": os.getenv(
-            "AGENT_GEMINI_38_FLASH_MODEL",
-            "google/gemini-3.8-flash",
+            "AGENT_GEMINI_HELIUM_MODEL",
+            "google/gemini-helium",
+        ),
+    },
+    "gemini-4-neon": {
+        "label": "Gemini 4 Neon",
+        "deployment": "OpenRouter",
+        "cost_tier": "Premium",
+        "model": os.getenv(
+            "AGENT_GEMINI_4_NEON_MODEL",
+            "google/gemini-4-neon",
         ),
     },
     "qwen3.8-max-0902": {
