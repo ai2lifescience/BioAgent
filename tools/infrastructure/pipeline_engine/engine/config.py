@@ -175,6 +175,11 @@ def apply_config_overrides(
     return applied
 
 
+def validate_assembly_accession(key: str, value: Any) -> None:
+    if not isinstance(value, str) or not re.fullmatch(r"GC[AF]_[0-9]{9,12}\.[0-9]+", value):
+        raise ValueError(f"{key} must be a versioned GCA or GCF assembly accession.")
+
+
 def apply_runner_param_overrides(
     runtime_config: dict[str, Any],
     requested_overrides: dict[str, Any],
@@ -205,11 +210,14 @@ def apply_runner_param_overrides(
         else:
             target_key = str(key)
             default = _get_runtime_config_value(runtime_config, target_key)
-        _set_runtime_config_value(
-            runtime_config,
-            target_key,
-            coerce_param_value(default, requested_value),
-        )
+        value = coerce_param_value(default, requested_value)
+        if isinstance(spec, dict) and spec.get("assembly_dir"):
+            # Only the installed manifest may supply the Cromwell reference directory.
+            validate_assembly_accession(key, value)
+            if runtime_config.get(target_key):
+                raise ValueError("Choose either an uploaded FASTA or an assembly accession.")
+            value = spec["assembly_dir"].rstrip("/") + "/" + value + ".fasta"
+        _set_runtime_config_value(runtime_config, target_key, value)
         applied[str(key)] = requested_value
     return applied
 
