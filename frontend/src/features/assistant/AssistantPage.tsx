@@ -40,6 +40,7 @@ export function AssistantPage() {
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [pendingApproval, setPendingApproval] = useState(false);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [stopping, setStopping] = useState(false);
   const [status, setStatus] = useState('Connecting to assistant…');
@@ -73,6 +74,7 @@ export function AssistantPage() {
     const answer = String(result.answer || 'No answer returned.');
     const activity = finishProgress(answer);
     setMessages(previous => [...previous, { role: 'assistant', text: answer, result, progress: activity, created_at: new Date().toISOString() }]);
+    setPendingApproval(Boolean(result.approval_required));
     setActiveRunId(null); setStopping(false);
     notifyRunComplete({ ...result, answer });
   }, [finishProgress, notifyRunComplete]);
@@ -96,9 +98,11 @@ export function AssistantPage() {
         const [history, workspace] = await Promise.all([api.loadMessages(created.session_id, true), api.loadWorkspace(created.session_id)]);
         if (cancelled) return;
         const restored = [...(history.messages || [])];
-        if (history.pending_approval && !history.active_run) restored.push({ role: 'assistant', text: String(history.pending_approval.answer || ''), result: history.pending_approval });
+        const hasPending = Boolean(history.pending_approval && !history.active_run);
+        if (hasPending && history.pending_approval) restored.push({ role: 'assistant', text: String(history.pending_approval.answer || ''), result: history.pending_approval });
         setMessages(restored); setFiles(workspaceFiles(workspace.workspace?.files));
-        setConfig(loaded); setSelectedModel(loaded.default_model_key || loaded.models[0]?.key || ''); setReady(true); setConfigError(''); setStatus(websiteRef.current ? 'Connected to website' : 'Ready');
+        setPendingApproval(hasPending);
+        setConfig(loaded); setSelectedModel(loaded.default_model_key || loaded.models[0]?.key || ''); setReady(true); setConfigError(''); setStatus(hasPending ? 'Waiting for approval' : websiteRef.current ? 'Connected to website' : 'Ready');
         if (history.active_run?.run_id) {
           setBusy(true); setActiveRunId(history.active_run.run_id); abortRef.current = controller;
           try { appendCompletedRun(await api.watchRun(history.active_run.run_id, controller.signal, receiveProgress)); await refreshWebsiteFiles().catch(error => appendLog(`File refresh failed: ${String(error)}`)); }
@@ -114,7 +118,7 @@ export function AssistantPage() {
   const submit = useCallback(async (event?: FormEvent) => {
     event?.preventDefault();
     const text = prompt.trim();
-    if (!text || busy || !ready || (websiteRequired && !websiteRef.current)) return;
+    if (!text || busy || pendingApproval || !ready || (websiteRequired && !websiteRef.current)) return;
     setPrompt(''); resetProgress(); setMessages(previous => [...previous, { role: 'user', text, created_at: new Date().toISOString() }]);
     setLogs([]); setBusy(true); setStopping(false); setActiveRunId(null); setStatus('Working on your request…'); setWebsiteError('');
     const controller = new AbortController(); abortRef.current = controller;
@@ -166,7 +170,7 @@ export function AssistantPage() {
     let next: string;
     try { next = websiteSession && websiteRef.current ? await newConversation() : (await api.createSession()).session_id; }
     catch (error) { setStatus(`Could not create chat: ${(error as Error).message}`); creatingChatRef.current = false; setCreatingChat(false); return; }
-    disconnect(); sessionRef.current = next; resetProgress(); setSessionId(next); setMessages([]); setFiles([]); setLogs([]); setPrompt(''); setStatus(ready ? 'Ready' : 'Connecting to assistant…');
+    disconnect(); sessionRef.current = next; resetProgress(); setSessionId(next); setMessages([]); setFiles([]); setLogs([]); setPrompt(''); setPendingApproval(false); setStatus(ready ? 'Ready' : 'Connecting to assistant…');
     postParent({ type: 'agent-ready', session_id: next });
     creatingChatRef.current = false;
     setCreatingChat(false);
@@ -188,11 +192,12 @@ export function AssistantPage() {
     {contextChips.length > 0 && <div id="contextSummary" className="assistant-context-summary" aria-label="Current workspace context">{contextChips}</div>}
     <section id="messages" className="assistant-messages" role="log" aria-live="polite">
       {!messages.length && !busy && <div className="assistant-welcome"><AssistantLogo large /><h1>How can I help?</h1><p>Ask about your results or attach a file to get started.</p><button id="welcomePrompt" className="assistant-suggestion" type="button" onClick={() => setPrompt('Help me understand a results table.')}>Help me understand a results table</button></div>}
-      {messages.map((message, index) => <div className="assistant-message-shell" key={`${message.created_at || 'message'}-${index}`}><MessageView showDetails={!embedded} message={message} config={config} sessionId={sessionId} busy={busy} onProgress={receiveProgress} onApproval={(next, meta) => { if (!meta?.intermediate) { appendCompletedRun(next); setFiles(workspaceFiles(next.workspace_files ?? next.files)); } }} onBusy={value => { if (value) resetProgress(); setBusy(value); }} />{fileLinks(message.result)}</div>)}
+      {messages.map((message, index) => <div className="assistant-message-shell" key={`${message.created_at || 'message'}-${index}`}><MessageView showDetails={!embedded} message={message} config={config} sessionId={sessionId} busy={busy} onProgress={receiveProgress} onApproval={(next, meta) => { if (meta?.intermediate) { setMessages(previous => previous.map((item, idx) => idx === index ? { ...item, text: String(next.answer || item.text), result: next } : item)); setPendingApproval(true); setStatus('Waiting for approval'); } else { appendCompletedRun(next); setFiles(workspaceFiles(next.workspace_files ?? next.files)); setStatus(next.approval_required ? 'Waiting for approval' : 'Ready'); } }} onBusy={value => { if (value) resetProgress(); setBusy(value); }} />{fileLinks(message.result)}</div>)}
+      {pendingApproval && !busy && <div className="assistant-pending-banner" role="status"><span>Resolve the pending approval above, or start a new chat.</span><button type="button" className="assistant-text-button" onClick={newChat} disabled={creatingChat}>Start new chat</button></div>}
       {busy && <RunProgress entries={progressEntries} running />}
     </section>
     <div className="assistant-progress"><span id="status" role="status">{status}</span>{configError && <button id="retryConfig" type="button" className="assistant-text-button" onClick={() => window.location.reload()}>Retry connection</button>}{websiteError && <button id="retryWebsite" type="button" className="assistant-text-button" onClick={() => window.location.reload()}>Retry website connection</button>}<details id="progressDetails" hidden={!logs.length}><summary>Logs</summary><pre id="progressLog">{logs.join('\n')}</pre></details></div>
-    <form id="composer" className="assistant-composer" onSubmit={submit}><ul id="uploadList" className="assistant-file-list" hidden={!files.length}>{files.map(file => { const label = fileLabel(file); return <li key={workspacePathOf(file)}><a href={`${apiUrl('workspace/file')}?path=${encodeURIComponent(workspacePathOf(file))}&session_id=${encodeURIComponent(sessionId)}&download=1`} download={label} title={`Download ${label}`}>{label}</a></li>; })}</ul><label className="assistant-sr-only" htmlFor="prompt">Message assistant</label><textarea id="prompt" rows={2} value={prompt} onChange={event => setPrompt(event.target.value)} onKeyDown={onPromptKeyDown} disabled={busy || creatingChat} placeholder="Ask assistant…" /><div className="assistant-model-row"><label htmlFor="model">Model</label><select id="model" disabled={busy || creatingChat || !ready} value={selectedModel} onChange={event => setSelectedModel(event.target.value)}>{config.models.map(model => <option key={model.key} value={model.key}>{modelLabel(model)}</option>)}</select></div><div className="assistant-actions"><label className={`assistant-attach ${(!ready || busy || uploading) ? 'is-disabled' : ''}`}><input id="uploadInput" type="file" multiple hidden disabled={!ready || busy || uploading} onChange={event => { void upload(event.target.files); event.currentTarget.value = ''; }} />Attach</label><button id="stop" type="button" className="assistant-stop" hidden={!busy} disabled={!activeRunId || stopping} onClick={stop}>{stopping ? 'Stopping…' : 'Stop'}</button><button id="send" type="submit" className="assistant-send" disabled={busy || creatingChat || !ready || (websiteRequired && !websiteRef.current)}>{busy ? 'Working…' : <>Send <span aria-hidden="true">↑</span></>}</button></div></form>
+    <form id="composer" className="assistant-composer" onSubmit={submit}><ul id="uploadList" className="assistant-file-list" hidden={!files.length}>{files.map(file => { const label = fileLabel(file); return <li key={workspacePathOf(file)}><a href={`${apiUrl('workspace/file')}?path=${encodeURIComponent(workspacePathOf(file))}&session_id=${encodeURIComponent(sessionId)}&download=1`} download={label} title={`Download ${label}`}>{label}</a></li>; })}</ul><label className="assistant-sr-only" htmlFor="prompt">Message assistant</label><textarea id="prompt" rows={2} value={prompt} onChange={event => setPrompt(event.target.value)} onKeyDown={onPromptKeyDown} disabled={busy || pendingApproval || creatingChat} placeholder={pendingApproval ? 'Approve or reject the pending tool call above, or start a new chat…' : 'Ask assistant…'} /><div className="assistant-model-row"><label htmlFor="model">Model</label><select id="model" disabled={busy || pendingApproval || creatingChat || !ready} value={selectedModel} onChange={event => setSelectedModel(event.target.value)}>{config.models.map(model => <option key={model.key} value={model.key}>{modelLabel(model)}</option>)}</select></div><div className="assistant-actions"><label className={`assistant-attach ${(!ready || busy || pendingApproval || uploading) ? 'is-disabled' : ''}`}><input id="uploadInput" type="file" multiple hidden disabled={!ready || busy || pendingApproval || uploading} onChange={event => { void upload(event.target.files); event.currentTarget.value = ''; }} />Attach</label><button id="stop" type="button" className="assistant-stop" hidden={!busy} disabled={!activeRunId || stopping} onClick={stop}>{stopping ? 'Stopping…' : 'Stop'}</button><button id="send" type="submit" className="assistant-send" disabled={busy || pendingApproval || creatingChat || !ready || (websiteRequired && !websiteRef.current)}>{busy ? 'Working…' : <>Send <span aria-hidden="true">↑</span></>}</button></div></form>
   </main>;
 }
 

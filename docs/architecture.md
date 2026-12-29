@@ -18,15 +18,22 @@ The system has four principles:
 
 ## System map
 
-![Pipeline2Agent system architecture](images/system_architecture.png)
+![A researcher guides the Harness, which exchanges actions and observations with the LLM, calls tools, and connects to the Intelligent workspace.](images/system_architecture_with_results.png)
 
-*Figure 1. Pipeline2Agent system architecture. Client interfaces feed durable
-execution into the shared OpenAI Agents SDK runtime, which composes typed tools,
-specialist agents, and pipeline execution services into evidence-bound outputs.*
+*Figure 1. The Intelligent workspace matches uploaded, intermediate, and generated
+files to pipeline inputs. File types and table schemas determine how the
+workspace displays results.*
 
-The figure shows the request paths, SDK tool surface, durable services, and
-website data flow. Arrows indicate calls or data flow; <-> indicates a request
-and response exchange.
+The eight [viewer examples](visualizations.md) illustrate synthetic outputs from
+the **Visualization Suite Showcase (All Viewers)** session. The top row shows
+the first two principal components, a phylogenetic tree, a taxonomy profile,
+and an abundance matrix displayed as stacked bars. The bottom row shows
+variant risk, segment coverage, a QC report, and an antimicrobial resistance
+(AMR) hits table.
+
+The diagram below traces requests through the SDK, durable services, and
+website integration. Arrows indicate calls or data flow. `<->` indicates a
+request and response exchange.
 
 ```text
   Web UI / embedded assistant                    CLI / notebook / Python API

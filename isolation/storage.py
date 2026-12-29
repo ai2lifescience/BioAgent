@@ -104,7 +104,7 @@ def release(access, identifier):
         save_reservations(access, rows)
 
 
-def publish(access, session_id, filename, source, size, *, reservation=None, stable_name=True):
+def publish(access, session_id, filename, source, size, *, reservation=None, stable_name=True, subdir=''):
     """Atomically publish a complete regular upload after quota and ownership checks."""
     from tools.infrastructure.workspace import workspace_file_metadata
     if size <= 0 or size > limits().file_bytes:
@@ -112,13 +112,15 @@ def publish(access, session_id, filename, source, size, *, reservation=None, sta
     root = access.workspace(session_id)
     safe = re.sub(r'[^A-Za-z0-9_.-]+', '_', Path(filename).name).strip('._') or 'upload.bin'
     safe = safe[:200]
-    relative = 'uploads/' + (reservation if reservation and stable_name else uuid4().hex) + '_' + safe
+    clean_subdir = re.sub(r'[^A-Za-z0-9_-]+', '', str(subdir or '').strip('/'))
+    prefix = f'uploads/{clean_subdir}/' if clean_subdir else 'uploads/'
+    relative = prefix + (reservation if reservation and stable_name else uuid4().hex) + '_' + safe
     with storage_lock(access):
         existing = root / relative
         previous_size = existing.stat().st_size if existing.is_file() and not existing.is_symlink() else 0
         check_quota(access, session_id, max(0, size - previous_size), exclude=reservation)
-        directory = root / 'uploads'
-        if directory.is_symlink(): raise ValueError('Upload directory cannot be a symlink.')
+        directory = root / 'uploads' / clean_subdir if clean_subdir else root / 'uploads'
+        if (root / 'uploads').is_symlink() or directory.is_symlink(): raise ValueError('Upload directory cannot be a symlink.')
         directory.mkdir(parents=True, exist_ok=True)
         if shutil.disk_usage(directory).free - size < limits().free_disk_bytes:
             raise ValueError('Insufficient workspace disk space for atomic publication.')

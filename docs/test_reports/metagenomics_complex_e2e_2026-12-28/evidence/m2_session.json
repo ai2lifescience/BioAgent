@@ -1,0 +1,1826 @@
+{
+  "history": {
+    "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+    "messages": [
+      {
+        "role": "user",
+        "text": "I uploaded clinical respiratory viral metagenomic reads (`clinical_h1n1_resp.fastq.gz`) from a suspected Influenza A (H1N1) patient. Please plan and run the `pathogen_variant_risk_assessment` pipeline on this file with its configured H1N1 settings, and request approval so we can execute it on Cromwell."
+      },
+      {
+        "role": "assistant",
+        "text": "I’ll locate the uploaded FASTQ, inspect the pipeline configuration, then prepare the Cromwell approval request."
+      },
+      {
+        "role": "assistant",
+        "text": "Pipeline launched on Cromwell with approval.\n\n- Input: `uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz`\n- H1N1 configured defaults; single-end mode\n- Job ID: `20107252b91f40a797969c6417cf9dcf`\n- Cromwell workflow: `af68e14d-ab3e-42ee-845b-145e87ad9d2f`\n- Status: **running**\n- Blockers: none"
+      },
+      {
+        "role": "assistant",
+        "text": "Pipeline completed successfully on Cromwell.\n\n- Job: `20107252b91f40a797969c6417cf9dcf`\n- Workflow: `af68e14d-ab3e-42ee-845b-145e87ad9d2f`\n- All 8 influenza segments were covered; mean depth ranged from 25.02× (NA) to 60.97× (MP).\n- Risk report: `pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/0/final_variant_risk_report.tsv`\n- Segment depths: `pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/1/segments.tsv`\n- Complete archive: `pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/2/risk_assessment_output.tar`\n- Results bundle: `pipeline-bundles/20107252b91f40a797969c6417cf9dcf/results.zip`",
+        "result": {
+          "result_contract_version": 1,
+          "answer": "Pipeline completed successfully on Cromwell.\n\n- Job: `20107252b91f40a797969c6417cf9dcf`\n- Workflow: `af68e14d-ab3e-42ee-845b-145e87ad9d2f`\n- All 8 influenza segments were covered; mean depth ranged from 25.02× (NA) to 60.97× (MP).\n- Risk report: `pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/0/final_variant_risk_report.tsv`\n- Segment depths: `pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/1/segments.tsv`\n- Complete archive: `pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/2/risk_assessment_output.tar`\n- Results bundle: `pipeline-bundles/20107252b91f40a797969c6417cf9dcf/results.zip`",
+          "status": "ok",
+          "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+          "approval_required": false,
+          "approvals": [],
+          "evidence": {
+            "retrieval_date": "2026-12-28",
+            "tools": [
+              "pipeline_shell"
+            ],
+            "databases": [],
+            "query_terms": [],
+            "record_ids": [],
+            "citations": [],
+            "urls": [],
+            "files": [
+              "uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+              "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/0/final_variant_risk_report.tsv",
+              "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/1/segments.tsv",
+              "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/2/risk_assessment_output.tar",
+              "pipeline-bundles/20107252b91f40a797969c6417cf9dcf/results.zip"
+            ],
+            "outputs": [
+              {
+                "tool": "pipeline_shell",
+                "status": "ok"
+              },
+              {
+                "tool": "pipeline_shell",
+                "status": "ok"
+              },
+              {
+                "tool": "pipeline_shell",
+                "status": "ok"
+              },
+              {
+                "tool": "pipeline_shell",
+                "status": "ok"
+              },
+              {
+                "tool": "pipeline_shell",
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "plan_id": "20107252b91f40a797969c6417cf9dcf",
+                "status": "planned",
+                "command": "agent-pipeline run --plan-id 20107252b91f40a797969c6417cf9dcf"
+              },
+              {
+                "tool": "pipeline_shell",
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "plan_id": "20107252b91f40a797969c6417cf9dcf",
+                "status": "queued",
+                "pipeline_name": "pathogen_variant_risk_assessment"
+              },
+              {
+                "tool": "pipeline_shell",
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "plan_id": "20107252b91f40a797969c6417cf9dcf",
+                "status": "running",
+                "pipeline_name": "pathogen_variant_risk_assessment"
+              },
+              {
+                "tool": "pipeline_shell",
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "plan_id": "20107252b91f40a797969c6417cf9dcf",
+                "bundle_path": "pipeline-bundles/20107252b91f40a797969c6417cf9dcf/results.zip",
+                "status": "succeeded",
+                "error": null,
+                "pipeline_name": "pathogen_variant_risk_assessment"
+              }
+            ],
+            "tool_outputs": [
+              {
+                "tool": "pipeline_shell",
+                "status": "ok"
+              },
+              {
+                "tool": "pipeline_shell",
+                "status": "ok"
+              },
+              {
+                "tool": "pipeline_shell",
+                "status": "ok"
+              },
+              {
+                "tool": "pipeline_shell",
+                "status": "ok"
+              },
+              {
+                "tool": "pipeline_shell",
+                "status": "planned",
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "plan_id": "20107252b91f40a797969c6417cf9dcf",
+                "command": "agent-pipeline run --plan-id 20107252b91f40a797969c6417cf9dcf"
+              },
+              {
+                "tool": "pipeline_shell",
+                "status": "queued",
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "plan_id": "20107252b91f40a797969c6417cf9dcf",
+                "pipeline_name": "pathogen_variant_risk_assessment"
+              },
+              {
+                "tool": "pipeline_shell",
+                "status": "running",
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "plan_id": "20107252b91f40a797969c6417cf9dcf",
+                "pipeline_name": "pathogen_variant_risk_assessment"
+              }
+            ],
+            "tool_errors": []
+          },
+          "trace": [
+            {
+              "timestamp": "2026-12-28T06:16:13.311545+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "run_started",
+              "data": {
+                "request": "I uploaded clinical respiratory viral metagenomic reads (`clinical_h1n1_resp.fastq.gz`) from a suspected Influenza A (H1N1) patient. Please plan and run the `pathogen_variant_risk_assessment` pipeline on this file with its configured H1N1 settings, and request approval so we can execute it on Cromwell.",
+                "model_key": "gpt-5.6-sol"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:13.350999+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_trace_started",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:13.361096+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_4f51cdc9abab4937a1f96123",
+                "parent_id": "span_8363db0728784fc6afae03d4",
+                "span_type": "guardrail",
+                "name": "bio_safety_input",
+                "model": null,
+                "started_at": "2026-12-28T06:16:13.360186+00:00",
+                "ended_at": "2026-12-28T06:16:13.360342+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:13.363380+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_81651b2fbdb040449521d648",
+                "parent_id": "span_1155634216714fbcafffa617",
+                "span_type": "custom",
+                "name": "sandbox.running",
+                "model": null,
+                "started_at": "2026-12-28T06:16:13.362446+00:00",
+                "ended_at": "2026-12-28T06:16:13.362608+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:13.364408+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_a145bd2be5a94db19d84b694",
+                "parent_id": "span_1155634216714fbcafffa617",
+                "span_type": "custom",
+                "name": "sandbox.running",
+                "model": null,
+                "started_at": "2026-12-28T06:16:13.363559+00:00",
+                "ended_at": "2026-12-28T06:16:13.363685+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:13.371309+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_15d8f10f540f40bf8e853fcd",
+                "parent_id": "span_1155634216714fbcafffa617",
+                "span_type": "custom",
+                "name": "sandbox.exec",
+                "model": null,
+                "started_at": "2026-12-28T06:16:13.364900+00:00",
+                "ended_at": "2026-12-28T06:16:13.370165+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:13.377201+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_0b8732172d0e4e079aa5022a",
+                "parent_id": "span_1155634216714fbcafffa617",
+                "span_type": "custom",
+                "name": "sandbox.exec",
+                "model": null,
+                "started_at": "2026-12-28T06:16:13.371517+00:00",
+                "ended_at": "2026-12-28T06:16:13.376158+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:13.379138+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_1155634216714fbcafffa617",
+                "parent_id": "span_8363db0728784fc6afae03d4",
+                "span_type": "custom",
+                "name": "sandbox.prepare_agent",
+                "model": null,
+                "started_at": "2026-12-28T06:16:13.361257+00:00",
+                "ended_at": "2026-12-28T06:16:13.378167+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:13.383506+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "agent_started",
+              "data": {
+                "agent": "Pipeline2Agent",
+                "message": "Agent started: Pipeline2Agent."
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:13.462408+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "model_requested",
+              "data": {
+                "agent": "Pipeline2Agent"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:20.504118+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_07358be0e23c43a2bb80c2c6",
+                "parent_id": "span_cea77ef030884f94a4bbedfd",
+                "span_type": "generation",
+                "name": null,
+                "model": "openai/gpt-5.6-sol",
+                "started_at": "2026-12-28T06:16:13.468700+00:00",
+                "ended_at": "2026-12-28T06:16:20.503072+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:20.521683+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "model_responded",
+              "data": {
+                "agent": "Pipeline2Agent",
+                "input_tokens": 12066,
+                "output_tokens": 222
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:20.525342+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_tool_started",
+              "data": {
+                "tool": "pipeline_specialist"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:20.538127+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_3e5d25086460455b8401d96d",
+                "parent_id": "span_46c834b41b6f49fa97f467bd",
+                "span_type": "guardrail",
+                "name": "bio_safety_input",
+                "model": null,
+                "started_at": "2026-12-28T06:16:20.536894+00:00",
+                "ended_at": "2026-12-28T06:16:20.537153+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:22.695264+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_c5d7cc00294e41c29fedfa96",
+                "parent_id": "span_922d9a060cc547d2a688b5d4",
+                "span_type": "generation",
+                "name": null,
+                "model": "openai/gpt-5.6-sol",
+                "started_at": "2026-12-28T06:16:20.540256+00:00",
+                "ended_at": "2026-12-28T06:16:22.694201+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:22.739152+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_command_finished",
+              "data": {
+                "command": "agent-pipeline files",
+                "status": "ok"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:22.742262+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_492bf2bb1cae4967bb35b030",
+                "parent_id": "span_922d9a060cc547d2a688b5d4",
+                "span_type": "function",
+                "name": "pipeline_shell",
+                "model": null,
+                "started_at": "2026-12-28T06:16:22.713190+00:00",
+                "ended_at": "2026-12-28T06:16:22.741282+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:23.593697+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_command_finished",
+              "data": {
+                "command": "agent-pipeline catalog --offset 0 --limit 32",
+                "status": "ok"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:23.596752+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_a8742f96c50c4429a17c169d",
+                "parent_id": "span_922d9a060cc547d2a688b5d4",
+                "span_type": "function",
+                "name": "pipeline_shell",
+                "model": null,
+                "started_at": "2026-12-28T06:16:22.742577+00:00",
+                "ended_at": "2026-12-28T06:16:23.595963+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:23.598406+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_922d9a060cc547d2a688b5d4",
+                "parent_id": "span_6649fe8750714b65bd661b91",
+                "span_type": "turn",
+                "name": null,
+                "model": null,
+                "started_at": "2026-12-28T06:16:20.538702+00:00",
+                "ended_at": "2026-12-28T06:16:23.597664+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:25.550590+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_3030efb18b9c49dabe2998d7",
+                "parent_id": "span_135b2abed4364c8184159987",
+                "span_type": "generation",
+                "name": null,
+                "model": "openai/gpt-5.6-sol",
+                "started_at": "2026-12-28T06:16:23.616334+00:00",
+                "ended_at": "2026-12-28T06:16:25.549532+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:26.421880+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_command_finished",
+              "data": {
+                "command": "agent-pipeline catalog --offset 9 --limit 32",
+                "status": "ok"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:26.424978+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_2f17f508dd0342efb3853234",
+                "parent_id": "span_135b2abed4364c8184159987",
+                "span_type": "function",
+                "name": "pipeline_shell",
+                "model": null,
+                "started_at": "2026-12-28T06:16:25.571499+00:00",
+                "ended_at": "2026-12-28T06:16:26.424213+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:27.241634+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_command_finished",
+              "data": {
+                "command": "agent-pipeline catalog --pipeline pathogen_variant_risk_assessment",
+                "status": "ok"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:27.245922+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_7eba9dce864141508ed57883",
+                "parent_id": "span_135b2abed4364c8184159987",
+                "span_type": "function",
+                "name": "pipeline_shell",
+                "model": null,
+                "started_at": "2026-12-28T06:16:26.425243+00:00",
+                "ended_at": "2026-12-28T06:16:27.244881+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:27.248925+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_135b2abed4364c8184159987",
+                "parent_id": "span_6649fe8750714b65bd661b91",
+                "span_type": "turn",
+                "name": null,
+                "model": null,
+                "started_at": "2026-12-28T06:16:23.614222+00:00",
+                "ended_at": "2026-12-28T06:16:27.247978+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:30.035920+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_5325ff86474942cbb6be10bd",
+                "parent_id": "span_06ded5b022ae472895432e7b",
+                "span_type": "generation",
+                "name": null,
+                "model": "openai/gpt-5.6-sol",
+                "started_at": "2026-12-28T06:16:27.270828+00:00",
+                "ended_at": "2026-12-28T06:16:30.034767+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:30.459613+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_command_finished",
+              "data": {
+                "command": "agent-pipeline plan --pipeline pathogen_variant_risk_assessment --input read1=uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz --param pathogen=H1N1",
+                "status": "planned"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:30.463612+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_1a6e8ec8bf624a419ac874fa",
+                "parent_id": "span_06ded5b022ae472895432e7b",
+                "span_type": "function",
+                "name": "pipeline_shell",
+                "model": null,
+                "started_at": "2026-12-28T06:16:30.049522+00:00",
+                "ended_at": "2026-12-28T06:16:30.462600+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:30.465943+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_06ded5b022ae472895432e7b",
+                "parent_id": "span_6649fe8750714b65bd661b91",
+                "span_type": "turn",
+                "name": null,
+                "model": null,
+                "started_at": "2026-12-28T06:16:27.266918+00:00",
+                "ended_at": "2026-12-28T06:16:30.464998+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.411710+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_e367b32d2aac4493905b22ae",
+                "parent_id": "span_75e23e4090674503bbcbd147",
+                "span_type": "generation",
+                "name": null,
+                "model": "openai/gpt-5.6-sol",
+                "started_at": "2026-12-28T06:16:30.492716+00:00",
+                "ended_at": "2026-12-28T06:16:32.410657+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.445480+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_c8062d912bd54f6dab0120f2",
+                "parent_id": "span_75e23e4090674503bbcbd147",
+                "span_type": "function",
+                "name": "pipeline_shell",
+                "model": null,
+                "started_at": "2026-12-28T06:16:32.435015+00:00",
+                "ended_at": "2026-12-28T06:16:32.444495+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.447125+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_75e23e4090674503bbcbd147",
+                "parent_id": "span_6649fe8750714b65bd661b91",
+                "span_type": "turn",
+                "name": null,
+                "model": null,
+                "started_at": "2026-12-28T06:16:30.489889+00:00",
+                "ended_at": "2026-12-28T06:16:32.446197+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.451380+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_6649fe8750714b65bd661b91",
+                "parent_id": "span_46c834b41b6f49fa97f467bd",
+                "span_type": "agent",
+                "name": "pipeline_specialist",
+                "model": null,
+                "started_at": "2026-12-28T06:16:20.538526+00:00",
+                "ended_at": "2026-12-28T06:16:32.450472+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.452339+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_46c834b41b6f49fa97f467bd",
+                "parent_id": "span_66c0b97391d44a1ea2e10eef",
+                "span_type": "task",
+                "name": "Pipeline2Agent",
+                "model": null,
+                "started_at": "2026-12-28T06:16:20.528334+00:00",
+                "ended_at": "2026-12-28T06:16:32.451492+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.453889+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_66c0b97391d44a1ea2e10eef",
+                "parent_id": "span_cea77ef030884f94a4bbedfd",
+                "span_type": "function",
+                "name": "pipeline_specialist",
+                "model": null,
+                "started_at": "2026-12-28T06:16:20.524348+00:00",
+                "ended_at": "2026-12-28T06:16:32.452969+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.455381+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_cea77ef030884f94a4bbedfd",
+                "parent_id": "span_ac98f87dca8541e88438d35f",
+                "span_type": "turn",
+                "name": null,
+                "model": null,
+                "started_at": "2026-12-28T06:16:13.382897+00:00",
+                "ended_at": "2026-12-28T06:16:32.454522+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.486734+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_ac98f87dca8541e88438d35f",
+                "parent_id": "span_8363db0728784fc6afae03d4",
+                "span_type": "agent",
+                "name": "Pipeline2Agent",
+                "model": null,
+                "started_at": "2026-12-28T06:16:13.382688+00:00",
+                "ended_at": "2026-12-28T06:16:32.485729+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.487725+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_8363db0728784fc6afae03d4",
+                "parent_id": null,
+                "span_type": "task",
+                "name": "Pipeline2Agent",
+                "model": null,
+                "started_at": "2026-12-28T06:16:13.351184+00:00",
+                "ended_at": "2026-12-28T06:16:32.486847+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.488051+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_trace_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:32.568218+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "run_paused",
+              "data": {
+                "reason": "tool_approval",
+                "tool_names": [
+                  "pipeline_shell"
+                ]
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:39.306299+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "approval_decision",
+              "data": {
+                "approved": true,
+                "tool_name": "pipeline_shell"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:39.321289+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_trace_started",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:39.329098+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_616a43cf8db4420695fcaa0b",
+                "parent_id": "span_419815615a084eec86f0d017",
+                "span_type": "custom",
+                "name": "sandbox.running",
+                "model": null,
+                "started_at": "2026-12-28T06:16:39.328355+00:00",
+                "ended_at": "2026-12-28T06:16:39.328485+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:39.329942+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_03e307b3e0a6439abe8dfe6a",
+                "parent_id": "span_419815615a084eec86f0d017",
+                "span_type": "custom",
+                "name": "sandbox.running",
+                "model": null,
+                "started_at": "2026-12-28T06:16:39.329246+00:00",
+                "ended_at": "2026-12-28T06:16:39.329333+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:39.356128+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_b1a6a8ca772a4d2c91692595",
+                "parent_id": "span_419815615a084eec86f0d017",
+                "span_type": "custom",
+                "name": "sandbox.exec",
+                "model": null,
+                "started_at": "2026-12-28T06:16:39.330333+00:00",
+                "ended_at": "2026-12-28T06:16:39.354951+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:39.362488+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_7a6c35d7c8f54a40bd02a70d",
+                "parent_id": "span_419815615a084eec86f0d017",
+                "span_type": "custom",
+                "name": "sandbox.exec",
+                "model": null,
+                "started_at": "2026-12-28T06:16:39.356357+00:00",
+                "ended_at": "2026-12-28T06:16:39.361463+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:39.364441+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_419815615a084eec86f0d017",
+                "parent_id": "span_e19ab029efd84606883e83ef",
+                "span_type": "custom",
+                "name": "sandbox.prepare_agent",
+                "model": null,
+                "started_at": "2026-12-28T06:16:39.327372+00:00",
+                "ended_at": "2026-12-28T06:16:39.363455+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:41.448466+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_command_finished",
+              "data": {
+                "command": "agent-pipeline run --plan-id 20107252b91f40a797969c6417cf9dcf",
+                "status": "queued"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:41.451675+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_8a665a9c072b46bd9e0efe01",
+                "parent_id": "span_391b10aa27664ab5a87e0dd6",
+                "span_type": "function",
+                "name": "pipeline_shell",
+                "model": null,
+                "started_at": "2026-12-28T06:16:39.407082+00:00",
+                "ended_at": "2026-12-28T06:16:41.450685+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:44.658700+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_e57a645cfceb434598f7767a",
+                "parent_id": "span_8d22b833217b44289adbc6cc",
+                "span_type": "generation",
+                "name": null,
+                "model": "openai/gpt-5.6-sol",
+                "started_at": "2026-12-28T06:16:41.537073+00:00",
+                "ended_at": "2026-12-28T06:16:44.657598+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:44.767241+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_command_finished",
+              "data": {
+                "command": "agent-pipeline status --job-id 20107252b91f40a797969c6417cf9dcf",
+                "status": "running"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:44.770372+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_adea89a5e29e4307ab1930de",
+                "parent_id": "span_8d22b833217b44289adbc6cc",
+                "span_type": "function",
+                "name": "pipeline_shell",
+                "model": null,
+                "started_at": "2026-12-28T06:16:44.688184+00:00",
+                "ended_at": "2026-12-28T06:16:44.769390+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:44.772134+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_8d22b833217b44289adbc6cc",
+                "parent_id": "span_5429ed9a654b41ab862b5be1",
+                "span_type": "turn",
+                "name": null,
+                "model": null,
+                "started_at": "2026-12-28T06:16:41.483222+00:00",
+                "ended_at": "2026-12-28T06:16:44.771185+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.588806+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_c9d0321211234aaa957fb72c",
+                "parent_id": "span_b354a04d34ff45908d95c2fb",
+                "span_type": "generation",
+                "name": null,
+                "model": "openai/gpt-5.6-sol",
+                "started_at": "2026-12-28T06:16:44.795437+00:00",
+                "ended_at": "2026-12-28T06:16:49.587758+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.602645+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_b354a04d34ff45908d95c2fb",
+                "parent_id": "span_5429ed9a654b41ab862b5be1",
+                "span_type": "turn",
+                "name": null,
+                "model": null,
+                "started_at": "2026-12-28T06:16:44.792778+00:00",
+                "ended_at": "2026-12-28T06:16:49.601606+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.613870+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "guardrail_completed",
+              "data": {
+                "guardrail": "output",
+                "warnings": []
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.614737+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_17ffa9c026904658a8c57991",
+                "parent_id": "span_5429ed9a654b41ab862b5be1",
+                "span_type": "guardrail",
+                "name": "bio_evidence_output",
+                "model": null,
+                "started_at": "2026-12-28T06:16:49.613366+00:00",
+                "ended_at": "2026-12-28T06:16:49.613908+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.615822+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_5429ed9a654b41ab862b5be1",
+                "parent_id": "span_391b10aa27664ab5a87e0dd6",
+                "span_type": "agent",
+                "name": "pipeline_specialist",
+                "model": null,
+                "started_at": "2026-12-28T06:16:41.482993+00:00",
+                "ended_at": "2026-12-28T06:16:49.614969+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.616798+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_391b10aa27664ab5a87e0dd6",
+                "parent_id": "span_d154d148c82b4c67b0d77f07",
+                "span_type": "task",
+                "name": "Pipeline2Agent",
+                "model": null,
+                "started_at": "2026-12-28T06:16:39.389547+00:00",
+                "ended_at": "2026-12-28T06:16:49.615960+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.623801+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_tool_finished",
+              "data": {
+                "tool": "pipeline_specialist"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.624742+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_d154d148c82b4c67b0d77f07",
+                "parent_id": "span_e19ab029efd84606883e83ef",
+                "span_type": "function",
+                "name": "pipeline_specialist",
+                "model": null,
+                "started_at": "2026-12-28T06:16:39.378418+00:00",
+                "ended_at": "2026-12-28T06:16:49.623939+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.657907+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_2c58fd10a58a42d78787e7ef",
+                "parent_id": "span_9a30c47301a3464da5cbe5b4",
+                "span_type": "custom",
+                "name": "sandbox.running",
+                "model": null,
+                "started_at": "2026-12-28T06:16:49.656699+00:00",
+                "ended_at": "2026-12-28T06:16:49.656894+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.664164+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_284859d7797d42a7ad99b931",
+                "parent_id": "span_9a30c47301a3464da5cbe5b4",
+                "span_type": "custom",
+                "name": "sandbox.exec",
+                "model": null,
+                "started_at": "2026-12-28T06:16:49.658590+00:00",
+                "ended_at": "2026-12-28T06:16:49.663149+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.669380+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_399a9ac9763f47e9b2d3951d",
+                "parent_id": "span_9a30c47301a3464da5cbe5b4",
+                "span_type": "custom",
+                "name": "sandbox.exec",
+                "model": null,
+                "started_at": "2026-12-28T06:16:49.664285+00:00",
+                "ended_at": "2026-12-28T06:16:49.668358+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.670441+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_9a30c47301a3464da5cbe5b4",
+                "parent_id": "span_e19ab029efd84606883e83ef",
+                "span_type": "custom",
+                "name": "sandbox.prepare_agent",
+                "model": null,
+                "started_at": "2026-12-28T06:16:49.655519+00:00",
+                "ended_at": "2026-12-28T06:16:49.669512+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.672436+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "agent_started",
+              "data": {
+                "agent": "Pipeline2Agent",
+                "message": "Agent started: Pipeline2Agent."
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:49.680579+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "model_requested",
+              "data": {
+                "agent": "Pipeline2Agent"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.657618+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_3b6d2cc44f7e4fa6a0fd7b0e",
+                "parent_id": "span_bc070dbd8c934e90a79b19c7",
+                "span_type": "generation",
+                "name": null,
+                "model": "openai/gpt-5.6-sol",
+                "started_at": "2026-12-28T06:16:49.681112+00:00",
+                "ended_at": "2026-12-28T06:16:52.656577+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.669037+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "model_responded",
+              "data": {
+                "agent": "Pipeline2Agent",
+                "input_tokens": 12671,
+                "output_tokens": 124
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.673220+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "agent_finished",
+              "data": {
+                "agent": "Pipeline2Agent",
+                "message": "Agent finished: Pipeline2Agent."
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.680881+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_bc070dbd8c934e90a79b19c7",
+                "parent_id": "span_22c8ef7968654ca7949a0d8c",
+                "span_type": "turn",
+                "name": null,
+                "model": null,
+                "started_at": "2026-12-28T06:16:49.671853+00:00",
+                "ended_at": "2026-12-28T06:16:52.679889+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.692065+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "guardrail_completed",
+              "data": {
+                "guardrail": "output",
+                "warnings": []
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.693004+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_e1a89ae4829e4a2a9b82e370",
+                "parent_id": "span_22c8ef7968654ca7949a0d8c",
+                "span_type": "guardrail",
+                "name": "bio_evidence_output",
+                "model": null,
+                "started_at": "2026-12-28T06:16:52.691594+00:00",
+                "ended_at": "2026-12-28T06:16:52.692103+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.697257+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_22c8ef7968654ca7949a0d8c",
+                "parent_id": "span_e19ab029efd84606883e83ef",
+                "span_type": "agent",
+                "name": "Pipeline2Agent",
+                "model": null,
+                "started_at": "2026-12-28T06:16:49.671664+00:00",
+                "ended_at": "2026-12-28T06:16:52.696250+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.698262+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_e19ab029efd84606883e83ef",
+                "parent_id": null,
+                "span_type": "task",
+                "name": "Pipeline2Agent",
+                "model": null,
+                "started_at": "2026-12-28T06:16:39.321445+00:00",
+                "ended_at": "2026-12-28T06:16:52.697385+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.698589+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_trace_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:16:52.789481+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_job_status",
+              "data": {
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "pipeline_name": "pathogen_variant_risk_assessment",
+                "status": "running"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.647284+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_job_status",
+              "data": {
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "pipeline_name": "pathogen_variant_risk_assessment",
+                "status": "succeeded"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.894001+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "pipeline_completion_collected",
+              "data": {
+                "job_id": "20107252b91f40a797969c6417cf9dcf",
+                "status": "succeeded"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.905124+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_trace_started",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.937117+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_8101f9cfc59c47a6b16f2578",
+                "parent_id": "span_9580beffd6fa43d5a8d6e13a",
+                "span_type": "guardrail",
+                "name": "bio_safety_input",
+                "model": null,
+                "started_at": "2026-12-28T06:17:09.916275+00:00",
+                "ended_at": "2026-12-28T06:17:09.936127+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.939865+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_1b6d95ba16684cea81608020",
+                "parent_id": "span_91b8458d7c1f473f8f933ff6",
+                "span_type": "custom",
+                "name": "sandbox.running",
+                "model": null,
+                "started_at": "2026-12-28T06:17:09.938801+00:00",
+                "ended_at": "2026-12-28T06:17:09.938991+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.941030+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_8f51750b384341169f8b6639",
+                "parent_id": "span_91b8458d7c1f473f8f933ff6",
+                "span_type": "custom",
+                "name": "sandbox.running",
+                "model": null,
+                "started_at": "2026-12-28T06:17:09.940067+00:00",
+                "ended_at": "2026-12-28T06:17:09.940191+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.947161+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_46575c728c894721b6e7592e",
+                "parent_id": "span_91b8458d7c1f473f8f933ff6",
+                "span_type": "custom",
+                "name": "sandbox.exec",
+                "model": null,
+                "started_at": "2026-12-28T06:17:09.941577+00:00",
+                "ended_at": "2026-12-28T06:17:09.946218+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.952319+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_1f65d88a7e9244c6bff9be49",
+                "parent_id": "span_91b8458d7c1f473f8f933ff6",
+                "span_type": "custom",
+                "name": "sandbox.exec",
+                "model": null,
+                "started_at": "2026-12-28T06:17:09.947269+00:00",
+                "ended_at": "2026-12-28T06:17:09.951378+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.954075+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_91b8458d7c1f473f8f933ff6",
+                "parent_id": "span_9580beffd6fa43d5a8d6e13a",
+                "span_type": "custom",
+                "name": "sandbox.prepare_agent",
+                "model": null,
+                "started_at": "2026-12-28T06:17:09.937321+00:00",
+                "ended_at": "2026-12-28T06:17:09.953172+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.956083+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "agent_started",
+              "data": {
+                "agent": "Pipeline2Agent",
+                "message": "Agent started: Pipeline2Agent."
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:09.992039+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "model_requested",
+              "data": {
+                "agent": "Pipeline2Agent"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:13.981947+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_e9c8353a4e21449fb64e8fcf",
+                "parent_id": "span_bb191b878a3b49ca894b56af",
+                "span_type": "generation",
+                "name": null,
+                "model": "openai/gpt-5.6-sol",
+                "started_at": "2026-12-28T06:17:09.999194+00:00",
+                "ended_at": "2026-12-28T06:17:13.980905+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:13.991045+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "model_responded",
+              "data": {
+                "agent": "Pipeline2Agent",
+                "input_tokens": 44914,
+                "output_tokens": 224
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:13.993999+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "agent_finished",
+              "data": {
+                "agent": "Pipeline2Agent",
+                "message": "Agent finished: Pipeline2Agent."
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:14.000786+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_bb191b878a3b49ca894b56af",
+                "parent_id": "span_316c2ff7876e46c8a35d1fce",
+                "span_type": "turn",
+                "name": null,
+                "model": null,
+                "started_at": "2026-12-28T06:17:09.955438+00:00",
+                "ended_at": "2026-12-28T06:17:13.999818+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:14.012029+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "guardrail_completed",
+              "data": {
+                "guardrail": "output",
+                "warnings": []
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:14.012963+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_ac4784b216934dc1a9568e1c",
+                "parent_id": "span_316c2ff7876e46c8a35d1fce",
+                "span_type": "guardrail",
+                "name": "bio_evidence_output",
+                "model": null,
+                "started_at": "2026-12-28T06:17:14.011522+00:00",
+                "ended_at": "2026-12-28T06:17:14.012069+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:14.018022+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_316c2ff7876e46c8a35d1fce",
+                "parent_id": "span_9580beffd6fa43d5a8d6e13a",
+                "span_type": "agent",
+                "name": "Pipeline2Agent",
+                "model": null,
+                "started_at": "2026-12-28T06:17:09.955267+00:00",
+                "ended_at": "2026-12-28T06:17:14.016900+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:14.019101+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_span_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7",
+                "span_id": "span_9580beffd6fa43d5a8d6e13a",
+                "parent_id": null,
+                "span_type": "task",
+                "name": "Pipeline2Agent",
+                "model": null,
+                "started_at": "2026-12-28T06:17:09.905384+00:00",
+                "ended_at": "2026-12-28T06:17:14.018215+00:00",
+                "has_error": false
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:14.019410+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "sdk_trace_finished",
+              "data": {
+                "trace_id": "trace_6e989c2f85c24fa1990bb90147c317f7"
+              }
+            },
+            {
+              "timestamp": "2026-12-28T06:17:14.069356+00:00",
+              "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+              "event": "run_finished",
+              "data": {
+                "status": "ok",
+                "tool_count": 8
+              }
+            }
+          ],
+          "workspace_files": [
+            {
+              "path": "uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+              "workspace_path": "uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+              "name": "e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+              "size": 1662706,
+              "modified_at": 1798438567608213800,
+              "kind": "upload",
+              "content_type": "application/gzip"
+            }
+          ],
+          "artifacts": [],
+          "files": [
+            {
+              "path": "uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+              "workspace_path": "uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+              "name": "e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+              "size": 1662706,
+              "modified_at": 1798438567608213800,
+              "kind": "upload",
+              "content_type": "application/gzip"
+            }
+          ],
+          "max_turns": 20,
+          "elapsed_seconds": 54.09,
+          "messages": [
+            {
+              "role": "user",
+              "content": "I uploaded clinical respiratory viral metagenomic reads (`clinical_h1n1_resp.fastq.gz`) from a suspected Influenza A (H1N1) patient. Please plan and run the `pathogen_variant_risk_assessment` pipeline on this file with its configured H1N1 settings, and request approval so we can execute it on Cromwell."
+            },
+            {
+              "role": "assistant",
+              "content": "Pipeline completed successfully on Cromwell.\n\n- Job: `20107252b91f40a797969c6417cf9dcf`\n- Workflow: `af68e14d-ab3e-42ee-845b-145e87ad9d2f`\n- All 8 influenza segments were covered; mean depth ranged from 25.02× (NA) to 60.97× (MP).\n- Risk report: `pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/0/final_variant_risk_report.tsv`\n- Segment depths: `pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/1/segments.tsv`\n- Complete archive: `pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/2/risk_assessment_output.tar`\n- Results bundle: `pipeline-bundles/20107252b91f40a797969c6417cf9dcf/results.zip`"
+            }
+          ],
+          "run": {
+            "run_id": "56614390-1b70-4f92-b6ca-0a02485e98f5",
+            "session_dir": ".",
+            "runtime_dir": "runs/56614390-1b70-4f92-b6ca-0a02485e98f5",
+            "workspace_dir": "outputs"
+          },
+          "approval_decision": {
+            "approved": true,
+            "approval_id": "1946015f139246beb6139ccc634a7e00",
+            "tool_name": "pipeline_shell",
+            "arguments": {
+              "commands": [
+                "agent-pipeline run --plan-id 20107252b91f40a797969c6417cf9dcf"
+              ],
+              "max_output_length": 30000,
+              "timeout_ms": 30000
+            },
+            "plan": {
+              "pipeline_name": "pathogen_variant_risk_assessment",
+              "engine": "wdl",
+              "inputs": {
+                "read1": [
+                  {
+                    "path": "uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+                    "sha256": "ab2db3d3d28e3c7b3edc9913f43cf14e2e333c035994ea91132f0a78526519c6",
+                    "size": 1662706
+                  }
+                ]
+              },
+              "parameters": {
+                "pathogen": "H1N1"
+              },
+              "cores": 1,
+              "timeout_seconds": 86400,
+              "max_memory_mb": 8192,
+              "dry_run": false,
+              "definition_sha256": "24c1c3b1a80a0ee62c034489fc39c0ccb5e9029998ef163bfcd93467b36dde9d",
+              "outputs": {
+                "final_report": {
+                  "name": "final_report",
+                  "label": "Final variant risk report",
+                  "config_key": "",
+                  "default": "data/output/final_variant_risk_report.tsv",
+                  "kind": "table",
+                  "required": true,
+                  "description": "Final variant risk report produced by this workflow.",
+                  "nextflow_output": "",
+                  "wdl_output": "VariantRisk.final_report"
+                },
+                "segments": {
+                  "name": "segments",
+                  "label": "Segment depth summary",
+                  "config_key": "",
+                  "default": "data/output/segments.tsv",
+                  "kind": "table",
+                  "required": true,
+                  "description": "Segment depth summary produced by this workflow.",
+                  "nextflow_output": "",
+                  "wdl_output": "VariantRisk.segments"
+                },
+                "output_archive": {
+                  "name": "output_archive",
+                  "label": "Complete risk assessment output",
+                  "config_key": "",
+                  "default": "data/output/risk_assessment_output.tar",
+                  "kind": "archive",
+                  "required": true,
+                  "description": "Complete risk assessment output produced by this workflow.",
+                  "nextflow_output": "",
+                  "wdl_output": "VariantRisk.output_tar"
+                }
+              },
+              "wdl_engine": "cromwell",
+              "immutable_input_snapshot": true
+            }
+          },
+          "runtime": {
+            "status": "ok",
+            "elapsed_seconds": 54.09,
+            "model_key": "gpt-5.6-sol",
+            "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+            "run_id": "56614390-1b70-4f92-b6ca-0a02485e98f5",
+            "runtime_dir": "runs/56614390-1b70-4f92-b6ca-0a02485e98f5",
+            "runtime": "agents_sdk",
+            "max_turns": 20,
+            "tools": [
+              "pipeline_shell"
+            ],
+            "files": [
+              "uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+              "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/0/final_variant_risk_report.tsv",
+              "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/1/segments.tsv",
+              "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/2/risk_assessment_output.tar",
+              "pipeline-bundles/20107252b91f40a797969c6417cf9dcf/results.zip"
+            ],
+            "file_count": 5,
+            "tool_count": 1,
+            "trace_count": 99,
+            "last_event": "run_finished",
+            "logs": []
+          },
+          "model_key": "gpt-5.6-sol"
+        }
+      },
+      {
+        "role": "user",
+        "text": "Excellent! Now let's complete the full translational viral metagenomic surveillance investigation:\n1. Synchronize the completed `pathogen_variant_risk_assessment` Cromwell pipeline job to MSCAN project `MetaBench_20261228`, sample `m2_h1n1_surveillance` (sample_type `meta`, create if missing) using `website_result_sync`, and verify the transfer status.\n2. Retrieve the Influenza A (H1N1) Neuraminidase reference segment from NCBI (`NC_026434.1`, or `CY121682.1` if unavailable), identify its ORFs (`sequence_find_orfs`), and render an interactive genome browser map (`genome_render_map`).\n3. Download and inspect the 3D crystal structure of 2009 pandemic H1N1 Influenza Neuraminidase bound to Oseltamivir (PDB `3TI6`) using `pdb_download` and `structure_inspect` so we can inspect its active site and ligand in 3D.\n4. Ingest the UniProt record for H1N1 Neuraminidase (`https://rest.uniprot.org/uniprotkb/C3W5S3.txt`) into a durable knowledge collection `h1n1_surveillance_kb` using `knowledge_ingest`, query it with `knowledge_retrieve` for active site / oseltamivir resistance (H275Y), and also search PubMed (`pubmed_search`) for recent H1N1 neuraminidase H275Y surveillance studies.\n5. Write a comprehensive clinical surveillance report named `h1n1_surveillance_report.md` via `report_write` combining our pipeline's HA/NA risk scores, genomic/ORF features, 3D structural active-site context, and cited RAG/PubMed evidence, and push `h1n1_surveillance_report.md` to MSCAN project `MetaBench_20261228`, sample `m2_h1n1_surveillance` via `website_push`."
+      },
+      {
+        "role": "assistant",
+        "text": "I’ll synchronize the pipeline first, while retrieving the NA sequence, structure, and literature evidence in parallel."
+      },
+      {
+        "role": "assistant",
+        "text": "The MSCAN result import succeeded. Next I’m mapping the NA ORF, inspecting 3TI6, and repairing the knowledge-collection creation."
+      },
+      {
+        "role": "assistant",
+        "text": "The NA reference has a full-length 1–1410 ORF, and 3TI6 resolves the inhibitor complex at 1.69 Å. I’ll render the map and finish indexing the UniProt evidence."
+      },
+      {
+        "role": "assistant",
+        "text": "The map renderer rejected the slash-containing sequence ID; I’m retrying with the file’s sole record selected implicitly and retrieving the indexed UniProt evidence."
+      },
+      {
+        "role": "assistant",
+        "text": "I’m normalizing the FASTA record ID so the browser can render, then I’ll synthesize the clinical report from the verified pipeline and evidence outputs."
+      },
+      {
+        "role": "assistant",
+        "text": "The interactive map is ready. I’m drafting the integrated report with explicit confidence cautions, then I’ll push it to the same MSCAN sample."
+      },
+      {
+        "role": "assistant",
+        "text": "Investigation completed successfully.\n\n- Pipeline result synchronized to MSCAN; transfer `7d4f79c20fde49bd8dc166a002f91407` verified **succeeded**.\n- NA reference retrieved; full-length ORF is 1–1410 nt.\n- Interactive map: `outputs/genome_render_map/4e61707a3c8c4d69a6f5dc31929804b3/genome_map.json`\n- 3TI6 downloaded/inspected at 1.69 Å: `outputs/structures/3TI6.cif`\n- UniProt indexed in collection `kb_b2b8aa68d85c4323b417439cfe04a199`; PubMed evidence included.\n- Report: `outputs/report_write/0a6a08c8a98d4aa799f837eb3a5b7ab5/h1n1_surveillance_report.md`\n- Report pushed to MSCAN successfully; transfer `5c31cc6374ba45e1a9390efb0cb7f672`.\n\nKey finding: no H275Y or positive antiviral-resistance annotation was detected, but NA codon 275 should be manually confirmed given 25.02× mean NA depth."
+      }
+    ],
+    "pending_approval": null
+  },
+  "workspace": {
+    "session_id": "7fca54d9-e8b5-464e-8834-3c9977e4fe88",
+    "workspace": {
+      "file_count": 17,
+      "files": [
+        {
+          "path": "uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+          "workspace_path": "uploads/e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+          "name": "e05133bc280049d8a3b08fdab6d0a428_clinical_h1n1_resp.fastq.gz",
+          "size": 1662706,
+          "modified_at": 1798438567608213800,
+          "kind": "upload",
+          "content_type": "application/gzip"
+        },
+        {
+          "path": "outputs/h1n1_na_reference/NC_026434.1.fasta",
+          "workspace_path": "outputs/h1n1_na_reference/NC_026434.1.fasta",
+          "name": "NC_026434.1.fasta",
+          "size": 1454,
+          "modified_at": 1798439178563972400,
+          "kind": "sequence",
+          "content_type": "text/plain; charset=utf-8"
+        },
+        {
+          "path": "outputs/h1n1_na_reference/NC_026434.1.metadata.json",
+          "workspace_path": "outputs/h1n1_na_reference/NC_026434.1.metadata.json",
+          "name": "NC_026434.1.metadata.json",
+          "size": 1196,
+          "modified_at": 1798439178563972400,
+          "kind": "config",
+          "content_type": "application/json; charset=utf-8"
+        },
+        {
+          "path": "outputs/pubmed_search/914e85c2c307431798ad09c247a029c0/evidence.json",
+          "workspace_path": "outputs/pubmed_search/914e85c2c307431798ad09c247a029c0/evidence.json",
+          "name": "evidence.json",
+          "size": 20757,
+          "modified_at": 1798439186137031400,
+          "kind": "config",
+          "content_type": "application/json; charset=utf-8"
+        },
+        {
+          "path": "outputs/structures/3TI6.cif",
+          "workspace_path": "outputs/structures/3TI6.cif",
+          "name": "3TI6.cif",
+          "size": 1390130,
+          "modified_at": 1798439193719090200,
+          "kind": "structure",
+          "content_type": "chemical/x-mmcif; charset=utf-8"
+        },
+        {
+          "path": "outputs/sequence_find_orfs/5049de1ac3f14a0cb01aff755fb2c2a0/features.json",
+          "workspace_path": "outputs/sequence_find_orfs/5049de1ac3f14a0cb01aff755fb2c2a0/features.json",
+          "name": "features.json",
+          "size": 816,
+          "modified_at": 1798439204718175700,
+          "kind": "config",
+          "content_type": "application/json; charset=utf-8"
+        },
+        {
+          "path": "outputs/sequence_find_orfs/78210ca3d0904c58892d4667bd7e439c/reference.fasta",
+          "workspace_path": "outputs/sequence_find_orfs/78210ca3d0904c58892d4667bd7e439c/reference.fasta",
+          "name": "reference.fasta",
+          "size": 1433,
+          "modified_at": 1798439204719175700,
+          "kind": "sequence",
+          "content_type": "text/plain; charset=utf-8"
+        },
+        {
+          "path": "outputs/knowledge_retrieve/a5fa54955c9746dd8f6d9e3ca5604493/knowledge_evidence.json",
+          "workspace_path": "outputs/knowledge_retrieve/a5fa54955c9746dd8f6d9e3ca5604493/knowledge_evidence.json",
+          "name": "knowledge_evidence.json",
+          "size": 12030,
+          "modified_at": 1798439222927317200,
+          "kind": "config",
+          "content_type": "application/json; charset=utf-8"
+        },
+        {
+          "path": "outputs/h1n1_na_reference/NC_026434.1_igv.fasta",
+          "workspace_path": "outputs/h1n1_na_reference/NC_026434.1_igv.fasta",
+          "name": "NC_026434.1_igv.fasta",
+          "size": 1864,
+          "modified_at": 1798439261514617000,
+          "kind": "sequence",
+          "content_type": "text/plain; charset=utf-8"
+        },
+        {
+          "path": "outputs/sequence_find_orfs/ac06208ed7cf413985d94de790fa949c/features.json",
+          "workspace_path": "outputs/sequence_find_orfs/ac06208ed7cf413985d94de790fa949c/features.json",
+          "name": "features.json",
+          "size": 1890,
+          "modified_at": 1798439270003683000,
+          "kind": "config",
+          "content_type": "application/json; charset=utf-8"
+        },
+        {
+          "path": "outputs/sequence_find_orfs/d6c9085fede6424e9ed4a5869ec499a1/reference.fasta",
+          "workspace_path": "outputs/sequence_find_orfs/d6c9085fede6424e9ed4a5869ec499a1/reference.fasta",
+          "name": "reference.fasta",
+          "size": 1864,
+          "modified_at": 1798439270003683000,
+          "kind": "sequence",
+          "content_type": "text/plain; charset=utf-8"
+        },
+        {
+          "path": "outputs/genome_render_map/4e61707a3c8c4d69a6f5dc31929804b3/genome_map.json",
+          "workspace_path": "outputs/genome_render_map/4e61707a3c8c4d69a6f5dc31929804b3/genome_map.json",
+          "name": "genome_map.json",
+          "size": 2664,
+          "modified_at": 1798439278927752200,
+          "kind": "genome_map",
+          "content_type": "application/json; charset=utf-8"
+        },
+        {
+          "path": "outputs/genome_render_map/4e61707a3c8c4d69a6f5dc31929804b3/reference.fasta",
+          "workspace_path": "outputs/genome_render_map/4e61707a3c8c4d69a6f5dc31929804b3/reference.fasta",
+          "name": "reference.fasta",
+          "size": 1864,
+          "modified_at": 1798439278927752200,
+          "kind": "sequence",
+          "content_type": "text/plain; charset=utf-8"
+        },
+        {
+          "path": "outputs/report_write/0a6a08c8a98d4aa799f837eb3a5b7ab5/h1n1_surveillance_report.md",
+          "workspace_path": "outputs/report_write/0a6a08c8a98d4aa799f837eb3a5b7ab5/h1n1_surveillance_report.md",
+          "name": "h1n1_surveillance_report.md",
+          "size": 8120,
+          "modified_at": 1798439322152088000,
+          "kind": "text",
+          "content_type": "text/markdown; charset=utf-8"
+        },
+        {
+          "name": "final_variant_risk_report.tsv",
+          "path": "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/0/final_variant_risk_report.tsv",
+          "workspace_path": "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/0/final_variant_risk_report.tsv",
+          "size": 59926,
+          "remote": true,
+          "artifact_id": "20107252b91f40a797969c6417cf9dcf:0",
+          "pipeline_result": {
+            "job_id": "20107252b91f40a797969c6417cf9dcf",
+            "pipeline_name": "pathogen_variant_risk_assessment",
+            "output_key": "VariantRisk.final_report",
+            "output_name": "final_report",
+            "output_kind": "table",
+            "completed_at": "2026-12-28T06:17:09.610555+00:00"
+          }
+        },
+        {
+          "name": "segments.tsv",
+          "path": "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/1/segments.tsv",
+          "workspace_path": "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/1/segments.tsv",
+          "size": 403,
+          "remote": true,
+          "artifact_id": "20107252b91f40a797969c6417cf9dcf:1",
+          "pipeline_result": {
+            "job_id": "20107252b91f40a797969c6417cf9dcf",
+            "pipeline_name": "pathogen_variant_risk_assessment",
+            "output_key": "VariantRisk.segments",
+            "output_name": "segments",
+            "output_kind": "table",
+            "completed_at": "2026-12-28T06:17:09.610555+00:00"
+          }
+        },
+        {
+          "name": "risk_assessment_output.tar",
+          "path": "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/2/risk_assessment_output.tar",
+          "workspace_path": "pipeline-artifacts/20107252b91f40a797969c6417cf9dcf/2/risk_assessment_output.tar",
+          "size": 5160960,
+          "remote": true,
+          "artifact_id": "20107252b91f40a797969c6417cf9dcf:2",
+          "pipeline_result": {
+            "job_id": "20107252b91f40a797969c6417cf9dcf",
+            "pipeline_name": "pathogen_variant_risk_assessment",
+            "output_key": "VariantRisk.output_tar",
+            "output_name": "output_archive",
+            "output_kind": "archive",
+            "completed_at": "2026-12-28T06:17:09.610555+00:00"
+          }
+        }
+      ],
+      "capabilities": [
+        "list",
+        "upload",
+        "read",
+        "download",
+        "delete"
+      ]
+    }
+  }
+}

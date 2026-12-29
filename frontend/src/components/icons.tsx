@@ -49,8 +49,14 @@ export function AgentIcon({ size = 40, className = '', title }: { size?: number;
   );
 }
 
-export function LineIcon({ name, size = 18, className = '' }: { name: 'plus' | 'chevron' | 'more' | 'pin' | 'edit' | 'trash' | 'clip' | 'arrow' | 'refresh' | 'close'; size?: number; className?: string }) {
-  const paths = {
+export type LineIconName =
+  | 'plus' | 'chevron' | 'more' | 'pin' | 'edit' | 'trash' | 'clip' | 'arrow' | 'refresh' | 'close'
+  | 'search' | 'copy' | 'check' | 'sun' | 'moon' | 'eye' | 'logout' | 'down'
+  | 'dna' | 'cube' | 'book' | 'chart' | 'filter' | 'sparkles'
+  | 'download' | 'sidebar' | 'import' | 'expand' | 'shrink';
+
+export function LineIcon({ name, size = 18, className = '' }: { name: LineIconName; size?: number; className?: string }) {
+  const paths: Record<LineIconName, string> = {
     plus: 'M12 5v14M5 12h14',
     chevron: 'm9 18 6-6-6-6',
     more: 'M5 12h.01M12 12h.01M19 12h.01',
@@ -61,6 +67,25 @@ export function LineIcon({ name, size = 18, className = '' }: { name: 'plus' | '
     arrow: 'M5 12h14M13 6l6 6-6 6',
     refresh: 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6',
     close: 'M6 6l12 12M18 6 6 18',
-  } as const;
-  return <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={paths[name]} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+    search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.35-4.35',
+    copy: 'M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1',
+    check: 'M20 6 9 17l-5-5',
+    sun: 'M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
+    moon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z',
+    eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+    logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+    down: 'M12 5v14M6 13l6 6 6-6',
+    dna: 'M2 15c6.667-6 13.333 0 20-6M9 22c1.798-1.998 2.518-3.995 2.807-5.993M15 2c-1.798 1.998-2.518 3.995-2.807 5.993M17 6l-2.5-2.5M14 8l-1-1M7 18l2.5 2.5M3.5 14.5l.5.5M20 9l.5.5M6.5 12.5l1 1M16.5 10.5l1 1M10 16l1.5 1.5',
+    cube: 'M12 2 3 7v10l9 5 9-5V7l-9-5ZM3 7l9 5 9-5M12 22V12',
+    book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z',
+    chart: 'M4 20h16M7 16v-5M12 16V7M17 16v-8',
+    filter: 'M3 5h18l-7 8v6l-4-2v-4L3 5Z',
+    sparkles: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 3v4M17 5h4',
+    download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+    expand: 'M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5',
+    shrink: 'M4 9h5V4M15 4v5h5M4 15h5v5M20 15h-5v5',
+    sidebar: 'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5ZM9 3v18',
+    import: 'M12 3v12M8 11l4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+  };
+  return <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={paths[name]} stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }

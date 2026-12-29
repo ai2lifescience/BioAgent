@@ -1,6 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import './auth.css';
 import { applicationUrl } from '../applicationUrl';
+
+export interface AuthContextValue {
+  mode: 'singleuser' | 'multiuser' | 'cas' | 'oauth';
+  user: { id: string; name: string } | null;
+  busy: boolean;
+  error: string;
+  logout: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+export function useAuth() { return useContext(AuthContext); }
 
 type Status = {
   mode: 'singleuser' | 'multiuser' | 'cas' | 'oauth';
@@ -24,7 +35,7 @@ export function installAuthEvents() {
   };
 }
 
-export function AuthGate({ children }: { children: ReactNode }) {
+export function AuthGate({ children, hideTopBar = false }: { children: ReactNode; hideTopBar?: boolean }) {
   const [status, setStatus] = useState<Status | null>(null);
   const [error, setError] = useState('');
   const [username, setUsername] = useState('');
@@ -152,8 +163,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
     {error && <p role="alert">{error}</p>}<button disabled={busy} type="submit">{busy ? 'Please wait…' : registering ? 'Create account' : 'Sign in'}</button>
     {status.registration_enabled && <button className="auth-switch" type="button" disabled={busy} onClick={() => { setRegistering(!registering); setError(''); setPassword(''); setConfirmPassword(''); }}>{registering ? 'Already registered? Sign in' : 'Create account'}</button>}
   </form></main>;
-  return <div className="auth-shell" key={status.user.id}>
-    {status.mode !== 'singleuser' && <div className="auth-bar"><span>{status.user.name}</span>{error && <span role="alert">{error}</span>}<button disabled={busy} onClick={logout}>Sign out</button></div>}
-    <div className="auth-content">{children}</div>
-  </div>;
+  return <AuthContext.Provider value={{ mode: status.mode, user: status.user, busy, error, logout }}>
+    <div className="auth-shell" key={status.user.id}>
+      {!hideTopBar && status.mode !== 'singleuser' && <div className="auth-bar"><span>{status.user.name}</span>{error && <span role="alert">{error}</span>}<button disabled={busy} onClick={logout}>Sign out</button></div>}
+      <div className="auth-content">{children}</div>
+    </div>
+  </AuthContext.Provider>;
 }

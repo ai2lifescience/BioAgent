@@ -421,7 +421,7 @@ def materialize(root, path, *, access):
             with remote_stream(root, path, access=access) as (response, _), source.open('wb') as output:
                 actual = copy_stream(response['Body'], output, item['size'])
             if actual['size'] != item['size']: raise ValueError('Incomplete remote artifact.')
-            return publish(access, root.name, Path(path).name, source, item['size'], reservation=reservation)
+            return publish(access, root.name, Path(path).name, source, item['size'], reservation=reservation, subdir='imported')
     finally:
         release(access, reservation)
 

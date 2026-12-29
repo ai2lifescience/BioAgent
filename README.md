@@ -9,10 +9,12 @@ The Python entry point is `harness.run_agent`; pipeline tools use the
 
 ## System Architecture
 
-![Pipeline2Agent system architecture](docs/images/system_architecture.png)
+![The LLM selects actions, the Harness calls tools, and the Intelligent workspace routes files to pipelines and results to viewers.](docs/images/system_architecture_with_results.png)
 
-*Figure 1. Pipeline2Agent system architecture, from client interfaces and
-durable execution to typed tools, specialist agents, and pipeline services.*
+*Figure 1. The Harness coordinates the LLM and tools, including AutoGraph.
+The Intelligent workspace matches files to pipeline inputs and selects
+[viewers](docs/visualizations.md) by file type and table schema. The eight
+examples illustrate results from a synthetic demo session.*
 
 ## What Pipeline2Agent Does
 
@@ -110,7 +112,10 @@ Cromwell/S3. For [Cromwell execution](docs/web_usage.md#wdl-execution-backend),
 [SOCKS proxy configuration](docs/web_usage.md#proxy-and-lan-access), or LAN access,
 see the web usage guide.
 
-![Pipeline2Agent web interface](docs/images/web_ui.png)
+![Pipeline2Agent new chat screen with conversation history on the left, Quick starts and pipeline filters in the center, and the Workspace file panel on the right.](docs/images/web_ui.png)
+
+*Figure 3. Choose a Quick start or pipeline to fill the message box. You can
+edit the request and attach files before sending it.*
 
 ### 5. Use Pipeline2Agent
 

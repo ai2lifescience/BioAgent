@@ -90,6 +90,11 @@ def _safe_environment(run_dir: Path, input_map: dict[str, str]) -> dict[str, str
             "TMPDIR": str(run_dir / "tmp"),
             "PYTHONNOUSERSITE": "1",
             "MPLBACKEND": "Agg",
+            "OPENBLAS_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "NUMEXPR_NUM_THREADS": "1",
+            "VECLIB_MAXIMUM_THREADS": "1",
             # These values are relative to the interpreter's working directory.
             "BIOAGENT_INPUT_DIR": "inputs",
             "BIOAGENT_OUTPUT_DIR": ".",
