@@ -1,16 +1,16 @@
 name: strain-coptr
 display_name: Metagenomic growth rate calculation
-description: Estimate genome-by-sample replication rates as log2(PTR) from metagenomic reads with the configured CoPTR reference and index resources.
+description: Estimate genome-by-sample replication rates as log2(PTR) from metagenomic reads with one selected reference genome.
 visibility: public
 use_when:
 - the user has single-end or paired-end metagenomic FASTQ reads and wants CoPTR replication-rate estimates
-- the CoPTR reference genomes and index are available at paths visible to the Cromwell task container
+- the user selects an MSCAN assembly accession or supplies a reference FASTA
 avoid_when:
 - the user still needs read quality control, adapter trimming, or host removal
 - the user wants taxonomic profiling, assembly, or clinical risk interpretation
-input_summary: Required read 1, optional read 2,  and sample parameters.
+input_summary: Metagenome (CoPTR) requires read1 and optional read2. Ask for a reference by Species, Taxid or uploaded FASTA. Require a user-selected MSCAN assembly_accession or an assembly_fasta upload.
 output_summary: One CSV containing genome-by-sample log2(PTR) estimates.
-limitations: Results depend on read quality, reference genomes, CoPTR index, minimum-read threshold, Docker image, and Cromwell execution. The reference and index directories must already be visible inside the task container.
+limitations: Select one reference assembly. CoPTR builds its index for this run. A header-only CSV contains no growth estimates.
 examples:
 - Estimate CoPTR replication rates from this paired-end metagenomic sample.
 - Run single-end CoPTR analysis and return the log2(PTR) CSV.
@@ -28,7 +28,7 @@ resources:
 inputs:
   read1:
     label: Read 1 FASTQ
-    wdl_key: StrainCoPTR.fastq_r1
+    wdl_key: StrainCoPTRV2.fastq_r1
     required: true
     accepts:
     - .fastq
@@ -38,7 +38,7 @@ inputs:
     description: Required single-end read or paired-end read 1.
   read2:
     label: Read 2 FASTQ
-    wdl_key: StrainCoPTR.fastq_r2
+    wdl_key: StrainCoPTRV2.fastq_r2
     required: false
     accepts:
     - .fastq
@@ -46,32 +46,44 @@ inputs:
     - .fastq.gz
     - .fq.gz
     description: Optional paired-end read 2.
+  assembly_fasta:
+    label: Reference genome FASTA
+    wdl_key: StrainCoPTRV2.assembly_fasta
+    required: false
+    accepts: [.fasta, .fa, .fna, .fas]
+    description: Upload one uncompressed reference FASTA or select an MSCAN assembly accession.
 param_overrides:
+  assembly_accession:
+    wdl_key: StrainCoPTRV2.assembly_fasta
+    assembly_dir: /data/zhaomh/program/database/strain_database/coptr/ref_genomes
+    required_unless_input: assembly_fasta
+    type: string
+    description: Ask for a species or Taxid to search MSCAN and have the user select a versioned GCA or GCF assembly accession, or request an uploaded reference FASTA instead.
   sample_id:
-    wdl_key: StrainCoPTR.sample_id
+    wdl_key: StrainCoPTRV2.sample_id
     default: SAMPLE
   min_reads:
-    wdl_key: StrainCoPTR.min_reads
+    wdl_key: StrainCoPTRV2.min_reads
     default: 2500
   threads:
-    wdl_key: StrainCoPTR.threads
+    wdl_key: StrainCoPTRV2.threads
     default: 16
   docker_image:
-    wdl_key: StrainCoPTR.docker_image
-    default: cncb/strain-coptr:v1.0
+    wdl_key: StrainCoPTRV2.docker_image
+    default: cncb/strain-coptr:v2.0
   cpu:
-    wdl_key: StrainCoPTR.cpu
+    wdl_key: StrainCoPTRV2.cpu
     default: 16
   memory_gb:
-    wdl_key: StrainCoPTR.memory_gb
+    wdl_key: StrainCoPTRV2.memory_gb
     default: 64
   disk_gb:
-    wdl_key: StrainCoPTR.disk_gb
+    wdl_key: StrainCoPTRV2.disk_gb
     default: 500
 outputs:
   log2ptr_csv:
     label: CoPTR log2 PTR estimates
-    wdl_output: StrainCoPTR.log2ptr_csv
+    wdl_output: StrainCoPTRV2.log2ptr_csv
     target: data/output/coptr_log2ptr.csv
     kind: table
     required: true

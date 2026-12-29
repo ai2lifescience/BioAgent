@@ -10,6 +10,9 @@ import re
 import sqlite3
 from uuid import uuid4
 
+ACTIVE = {'submitting', 'queued', 'running', 'cancelling'}
+MAX_JOBS_PER_ACCOUNT = 5
+MAX_JOBS_SERVER_WIDE = 16
 TERMINAL = {"succeeded", "failed", "cancelled", "interrupted", "timed_out"}
 PIPELINE_RUN_ROOT = "runtime/agent_runs"
 PIPELINE_STATE_ROOT = f"{PIPELINE_RUN_ROOT}/.pipeline"
@@ -106,3 +109,22 @@ class JobStore:
     def list(self) -> list[dict]:
         with self.transaction() as db:
             return [json.loads(row[0]) for row in db.execute("SELECT data FROM jobs ORDER BY rowid DESC")]
+
+
+def check_capacity(sessions: Path, owner_user_id: str, kind: str) -> None:
+    """Call under the launch lock, before claiming a slot for either backend."""
+    total = owned = 0
+    for folder in sessions.iterdir():
+        if not folder.is_dir():
+            continue
+        for job in JobStore(folder).list():
+            if job["status"] not in ACTIVE and not job.get("submission_unknown"):
+                continue
+            total += 1
+            if job["plan"]["owner_user_id"] == owner_user_id:
+                owned += 1
+            if total >= MAX_JOBS_SERVER_WIDE or owned >= MAX_JOBS_PER_ACCOUNT:
+                raise CapacityReached(
+                    f"{kind} job limit reached ({MAX_JOBS_PER_ACCOUNT} per account, "
+                    f"{MAX_JOBS_SERVER_WIDE} server-wide)."
+                )

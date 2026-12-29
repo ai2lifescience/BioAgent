@@ -155,6 +155,49 @@ class CromwellOutputChecks(unittest.TestCase):
             self.assertFalse(options["use_relative_output_paths"])
         self.assertEqual((context.pipeline_dir / "options.json").read_bytes(), original)
 
+    def test_detection_collects_all_four_depth_archives(self) -> None:
+        name = "metagenomic_pathogen_identification"
+        directory, manifest, _ = service.definition(name)
+        spec = manifest["outputs"]["depth_track_archives"]
+        key = spec["wdl_output"]
+        self.assertEqual(key, "MetagenomicDetection.depth_track_archives")
+        self.assertTrue(spec["required"])
+        self.assertEqual(spec["kind"], "archive")
+        workflow = (directory / manifest["workflow"]).read_text(encoding="utf-8")
+        categories = ("bacteria", "virus", "fungi", "parasite")
+        array = workflow.split("Array[File] depth_track_archives = [", 1)[1].split("]", 1)[0]
+        self.assertEqual([part.strip() for part in array.split(",")],
+                         [f"Stage4GenomeMetrics.depth_tracks_{category}_archive" for category in categories])
+
+        sources = []
+        for category in categories:
+            filename = f"sample.{category}.stage4.depth_tracks.tar.gz"
+            self.assertIn(f'File depth_tracks_{category}_archive', workflow)
+            self.assertIn(f'"~{{sample_id}}.{category}.stage4.depth_tracks.tar.gz"', workflow)
+            key_path = f"cromwell/outputs/fixture/{filename}"
+            self.client.objects[("test-bucket", key_path)] = category.encode()
+            sources.append(f"s3://test-bucket/{key_path}")
+
+        records = [{"name": "depth_track_archives", "wdl_output": key,
+                    "path": str(self.root / spec["target"])}]
+        copy_declared_outputs(records, {key: sources}, remote_downloader=self.storage)
+        self.assertEqual([r["name"] for r in records], [f"depth_track_archives[{i}]" for i in range(4)])
+        self.assertEqual([Path(r["path"]).read_text(encoding="utf-8") for r in records], list(categories))
+
+    def test_empty_output_arrays_respect_required_flag(self):
+        from tools.infrastructure.pipeline_engine.engine.outputs import finalize_output_records
+
+        for value in ([], [[]]):
+            with self.subTest(value=value):
+                record = {"name": "report", "path": str(self.root / "missing.txt"), "required": True}
+                with self.assertRaises(FileNotFoundError):
+                    copy_declared_outputs([record], {"report": value})
+                optional = [{**record, "required": False}]
+                copy_declared_outputs(optional, {"report": value})
+                self.assertEqual(finalize_output_records(optional), ([], []))
+                with self.assertRaises(FileNotFoundError):
+                    finalize_output_records([record])
+
     def test_optional_null_outputs_and_local_fallback(self) -> None:
         local = self.root / "source.txt"
         local.write_text("local")

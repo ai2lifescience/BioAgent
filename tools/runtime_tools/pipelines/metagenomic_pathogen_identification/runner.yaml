@@ -10,7 +10,7 @@ avoid_when:
 input_summary: Required read 1, optional read 2, configured minimap2 indexes, annotation
   tables, and filtering parameters.
 output_summary: Confidence-filtered panel, priority panel, sample overview, and cross-database
-  read-accounting tables.
+  read-accounting tables, plus four Stage 4 depth-track archives.
 limitations: Detection depends on configured indexes, annotations, thresholds, and
   Cromwell container execution.
 examples:
@@ -156,6 +156,13 @@ outputs:
     kind: table
     required: true
     description: Stage 2 cross-database signature produced by this workflow.
+  depth_track_archives:
+    label: Stage 4 depth tracks
+    wdl_output: MetagenomicDetection.depth_track_archives
+    target: data/output/depth_tracks.tar.gz
+    kind: archive
+    required: true
+    description: Four archives in bacteria, virus, fungi and parasite order. Each includes depth TSVs and compressed coverage runs when available.
 execution:
   boundary: container
   dependency_scope: pipeline

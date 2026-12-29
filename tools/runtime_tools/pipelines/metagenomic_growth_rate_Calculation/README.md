@@ -1,11 +1,12 @@
 # Metagenomic growth rate calculation
 
-这是 `StrainCoPTR` WDL 的 Agent 包装目录，适用于单端或双端宏基因组 FASTQ 的 CoPTR 生长速度分析。
+这是 `StrainCoPTRV2` WDL 的 Agent 包装目录，适用于单端或双端宏基因组 FASTQ 的 CoPTR 生长速度分析。
 
 ## 输入
 
 - `read1`：必填的 R1 FASTQ/FASTQ.GZ 文件；
 - `read2`：可选的双端 R2 FASTQ/FASTQ.GZ 文件；
+- `assembly_accession` 或 `assembly_fasta`：必须二选一。按物种名或 Taxid 查询 MSCAN，确认带版本号的组装登录号，或上传单个未压缩的参考基因组 FASTA。
 - `sample_id`：样本名称，默认是 `SAMPLE`；
 - `min_reads`、线程数和运行资源：由 runner 参数提供。
 
@@ -19,13 +20,13 @@
 
 ## Cromwell 部署要求
 
-任务镜像默认为 `cncb/strain-coptr:v1.0`。`coptr_ref_dir` 和 `coptr_index_dir` 必须是 Cromwell 任务主机及任务容器可读取的 Linux 路径；若索引已经存在，流程会复用它，否则会在任务工作目录中建立。参考基因组和索引不会随本包复制或上传。启动 Agent 前需要挂载这些目录，并配置 `CROMWELL_URL` 及项目要求的输入/输出对象存储设置。
+StrainCoPTRV2 使用 MSCAN 的单个参考组装构建索引。部署时请将 `runner.yaml` 中的 `assembly_dir` 设为 MSCAN 的 `cromwell.strain-coptr.coptr-ref-dir`，并确认 Cromwell 可以读取 `<accession>.fasta`。直接调用 WDL 时提供 `StrainCoPTRV2.assembly_fasta`。
 
 ## 文件说明
 
-- `workflow.wdl`：从 `wdl2agent/strain-coptr/strain_coptr.wdl` 原样复制的 WDL 工作流；
+- `workflow.wdl`：MSCAN StrainCoPTRV2 工作流；
 - `runner.yaml`：Agent 的 FASTQ 输入、CoPTR 参数和输出合同；
-- `inputs.json`：沿用原 `input.json` 的数据库、镜像和资源默认值，不硬编码具体 FASTQ 文件；
+- `inputs.json`：镜像、样本名和资源默认值；
 - `options.json`：Cromwell 输出选项。
 
 结果依赖输入 reads、参考基因组、CoPTR 索引和最小 reads 阈值，属于分析结果，不等同于临床诊断。

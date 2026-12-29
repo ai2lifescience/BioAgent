@@ -16,7 +16,7 @@
 
 ## Cromwell 部署要求
 
-任务镜像默认为 `cncb/molecular-wdl:v1.0`。`runner.yaml` 中的 `/data/zhaomh39/program/database/molecular_database/...` 是 Cromwell 任务主机可见的 Linux 路径，不是本机 Windows 路径；服务器和任务容器必须能读取这些参考文件。
+任务镜像默认为 `cncb/molecular-wdl:v1.0`。`runner.yaml` 中的 `/data/zhaomh/program/database/molecular_database/...` 是 Cromwell 任务主机可见的 Linux 路径，不是本机 Windows 路径；服务器和任务容器必须能读取这些参考文件。
 
 FASTA 由 Agent 的输入存储配置上传或映射到 Cromwell。启动 Agent 前需要配置 `CROMWELL_URL`，以及项目部署要求的输入/输出对象存储设置。
 

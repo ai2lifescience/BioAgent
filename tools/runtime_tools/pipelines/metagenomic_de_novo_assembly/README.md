@@ -53,8 +53,10 @@ same backend selected at planning time.
 - `AssemblyId.do_evaluate`: enables MetaQUAST.
 
 `megahit_*`, minimap2, CPU, memory, disk, and Docker settings are also in
-`inputs.json`. WDL `File` inputs must resolve to paths visible in the task
-container, not only on the submitter's host.
+`inputs.json`. User-uploaded FASTQ files are WDL `File` inputs and are localized
+by Cromwell. Server database, annotation, and reference FASTA paths are WDL
+`String` inputs; the task container must mount those host paths, typically
+`/data:/data`.
 
 ## Run standalone
 

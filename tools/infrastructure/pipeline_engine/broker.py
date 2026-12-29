@@ -6,7 +6,7 @@ run in disposable workers; remote WDL jobs retain their Cromwell execution IDs.
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import copy
 from datetime import datetime, timezone
 import fcntl
@@ -29,11 +29,10 @@ import tempfile
 from isolation.policy import WorkspaceAccess
 from . import service
 from .commands import WORKFLOW_OPERATIONS, mapping, parse_command
-from .store import CapacityReached, JobStore, TERMINAL, atomic_json, confined, now
+from .store import ACTIVE, JobStore, check_capacity, TERMINAL, atomic_json, confined, now
 
 from . import contracts
 from .engine import cromwell
-ACTIVE = {'submitting', 'queued', 'running', 'cancelling'}
 
 
 def catalog(*, compact=True):
@@ -89,9 +88,6 @@ def _plan(root, private, pipeline, inputs, params, cores, timeout):
     local = manifest['engine'] in contracts.LOCAL_ENGINES
     if not local:
         _configured()
-    store = JobStore(private)
-    if sum(row['status'] == 'planned' for row in store.list()) >= 32:
-        raise ValueError('This session already has 32 pending plans; cancel unused plans first.')
     contracts.validate_parameters(params, manifest, config)
     from .engine.inputs import pipeline_input_specs
     specs = pipeline_input_specs(manifest)
@@ -101,37 +97,50 @@ def _plan(root, private, pipeline, inputs, params, cores, timeout):
     if missing:
         return {'status': 'needs_input', 'needs_input': True, 'pipeline_name': pipeline,
                 'requested_inputs': [{**specs[slot], 'slot': slot} for slot in missing]}
+    service.validate_primary_input(manifest, specs, inputs)
+    # Resolve missing reference choices before copying large read files.
+    missing_params = service.required_parameters(manifest, params, inputs)
+    if missing_params and missing_params[0].get("required_unless_input"):
+        return {"status": "needs_parameters", "required_parameters": missing_params[:1]}
+    store = JobStore(private)
+    if sum(row['status'] == 'planned' for row in store.list()) >= 32:
+        raise ValueError('This session already has 32 pending plans; cancel unused plans first.')
     snapshot, public_inputs = {}, {}
     files = inventory(root)
-    for slot, value in inputs.items():
-        values = value if isinstance(value, list) else [value]
-        if not values or any(not isinstance(item, str) for item in values):
-            raise ValueError('Inputs must be workspace-relative file paths.')
-        copied = []
-        for item in values:
-            path = confined(root, item)
-            relative = path.relative_to(root).as_posix()
-            if relative not in files:
-                raise ValueError('Input must be a regular file in this session.')
-            target = private / 'uploads' / uuid4().hex / path.name
-            target.parent.mkdir(parents=True)
-            with open_regular(root, relative) as source, target.open('wb') as output:
-                copy_stream(source, output, limits().file_bytes)
-            copied.append(target.relative_to(private).as_posix())
-        snapshot[slot] = copied if isinstance(value, list) else copied[0]
-        public_inputs[slot] = values if isinstance(value, list) else values[0]
-    if local:
-        from isolation.policy import WORKER_TIMEOUT
-        timeout = min(timeout or int(manifest.get('timeout', 300)), WORKER_TIMEOUT)
-    result = service.plan(private, pipeline, snapshot, params, cores, timeout, False)
-    if 'plan_id' in result:
-        record = store.get(result['plan_id'])
-        plan = record['plan']
-        plan.update(owner_user_id=current_principal().user_id, session_id=root.name, public_inputs=public_inputs)
-        if not local:
-            plan['wdl_engine'] = 'cromwell'
-        store.update(record['job_id'], plan=plan)
-        result['plan'] = public_plan(plan)
+    with ExitStack() as cleanup:
+        for slot, value in inputs.items():
+            values = value if isinstance(value, list) else [value]
+            if not values or any(not isinstance(item, str) for item in values):
+                raise ValueError('Inputs must be workspace-relative file paths.')
+            copied = []
+            for item in values:
+                path = confined(root, item)
+                relative = path.relative_to(root).as_posix()
+                if relative not in files:
+                    raise ValueError('Input must be a regular file in this session.')
+                target = private / 'uploads' / uuid4().hex / path.name
+                target.parent.mkdir(parents=True)
+                cleanup.callback(shutil.rmtree, target.parent)
+                with open_regular(root, relative) as source, target.open('wb') as output:
+                    copy_stream(source, output, limits().file_bytes)
+                copied.append(target.relative_to(private).as_posix())
+            snapshot[slot] = copied if isinstance(value, list) else copied[0]
+            public_inputs[slot] = values if isinstance(value, list) else values[0]
+        if local:
+            from isolation.policy import WORKER_TIMEOUT
+            timeout = min(timeout or int(manifest.get('timeout', 300)), WORKER_TIMEOUT)
+        result = service.plan(private, pipeline, snapshot, params, cores, timeout, False)
+        if 'plan_id' not in result:
+            return result
+        # The saved plan now owns the snapshots, even if publishing its summary fails.
+        cleanup.pop_all()
+    record = store.get(result['plan_id'])
+    plan = record['plan']
+    plan.update(owner_user_id=current_principal().user_id, session_id=root.name, public_inputs=public_inputs)
+    if not local:
+        plan['wdl_engine'] = 'cromwell'
+    store.update(record['job_id'], plan=plan)
+    result['plan'] = public_plan(plan)
     return result
 
 
@@ -185,10 +194,7 @@ def _start(private, identifier, access: WorkspaceAccess):
     base, uploads, outputs = _configured()
     # Serialize quota checks and the durable claim across all sessions/processes.
     with _lock(private.parent / '.launch.lock'):
-        active = [job for folder in private.parent.iterdir() if folder.is_dir()
-                  for job in JobStore(folder).list() if job['status'] in ACTIVE or job.get('submission_unknown')]
-        if len(active) >= 16 or sum(job['plan']['owner_user_id'] == plan['owner_user_id'] for job in active) >= 2:
-            raise CapacityReached('Remote job limit reached (2 per account, 16 server-wide).')
+        check_capacity(private.parent, plan['owner_user_id'], 'Remote')
         store.update(identifier, status='submitting', started_at=now(),
                      deadline=time.time() + plan['timeout_seconds'], remote_base=base)
     submitted = False
@@ -249,7 +255,7 @@ def _last_modified(value):
 
 def _collect(private, record):
     from tools.infrastructure.pipeline_engine.engine.input_storage import S3OutputStorage
-    from tools.infrastructure.pipeline_engine.engine.wdl import output_value, output_value_as_string
+    from tools.infrastructure.pipeline_engine.engine.wdl import iter_output_files, output_value, output_value_as_string
     store = JobStore(private)
     storage = S3OutputStorage.from_environment()
     if storage is None:
@@ -261,13 +267,7 @@ def _collect(private, record):
         target = Path(item['path'])
         if not target.resolve().is_relative_to(store.directory(record['job_id']) / 'outputs'):
             raise ValueError('Invalid private output destination.')
-        raw = output_value(item, output_map)
-        def flatten(value):
-            if isinstance(value, list):
-                for child in value: yield from flatten(child)
-            else:
-                yield value
-        for index, value in enumerate(flatten(raw)):
+        for artifact, value in iter_output_files(item, output_value(item, output_map)):
             source = output_value_as_string(value)
             if not source:
                 if value is None and not item.get('required', True): continue
@@ -279,10 +279,6 @@ def _collect(private, record):
             last_modified = _last_modified(metadata.get('LastModified'))
             if not metadata.get('ETag') and metadata.get('VersionId') in {None, '', 'null'} and not last_modified:
                 raise ValueError('Output storage did not provide a version, ETag, or modification timestamp.')
-            artifact = dict(item)
-            if isinstance(raw, list):
-                artifact.update(name=f"{item.get('name', 'output')}[{index}]",
-                                path=str(target.with_name(f'{index}-{target.name}')))
             collected.append({**artifact, 'exists': False, 'size': size,
                               'remote': {'bucket': bucket, 'key': key, 'etag': metadata.get('ETag'),
                                          'version_id': metadata.get('VersionId'),

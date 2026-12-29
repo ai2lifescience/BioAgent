@@ -228,6 +228,107 @@ Path(config['metrics_path']).write_text(json.dumps({'files': len(items)}))
                                                stage_input=True, artifact_dir=str(self.base / 'artifacts'))
         self.assertEqual(context.resolved_input_overrides['input_path'], list(map(Path, inputs)))
 
+    def test_empty_remote_arrays_allow_artifact_retry(self):
+        from tools.infrastructure.pipeline_engine.engine.input_storage import S3OutputStorage
+
+        name = self.plugin('wdl')
+        private = broker._owned(self.root, self.access)
+        store = JobStore(private)
+        storage = SimpleNamespace(uri_for_path=lambda value: value,
+                                  client=SimpleNamespace(head_object=lambda **kw: {'ContentLength': 3, 'ETag': 'fixture'}))
+        for empty in ([], [[]]):
+            with self.subTest(empty=empty), patch.object(broker, '_remote_client') as client, \
+                 patch.object(S3OutputStorage, 'from_environment', return_value=storage):
+                identifier = self.plan(name)['plan_id']
+                remote_id = str(uuid4())
+                target = store.directory(identifier) / 'outputs' / 'report.bin'
+                store.update(identifier, status='running', remote_id=remote_id, deadline=10**10, output_records=[
+                    {'name': 'report', 'path': str(target), 'required': True},
+                    {'name': 'extra', 'path': str(target.with_name('extra.bin')), 'required': False}])
+                client.return_value.read.side_effect = [
+                    {'status': 'Succeeded'},
+                    {'outputs': {'report': empty, 'extra': empty}},
+                    {'outputs': {'report': [f's3://fixture/{remote_id}/report.bin'], 'extra': empty}},
+                ]
+                broker._status(private, identifier)
+                failed = store.get(identifier)
+                self.assertEqual(failed['artifact_status'], 'unavailable')
+                self.assertEqual(failed['remote_id'], remote_id)
+                result = broker._publish(self.root, private, identifier, 1, self.access)
+                self.assertEqual(len(result['files']), 1)
+                self.assertEqual(store.get(identifier)['artifact_status'], 'available')
+                self.assertEqual([call.args[1] for call in client.return_value.read.call_args_list],
+                                 ['status', 'outputs', 'outputs'])
+
+    def test_primary_or_fallback_checked_before_saving(self):
+        from tools.infrastructure.pipeline_engine import dependency_graph
+
+        name = self.plugin()
+        runner = self.plugins / name / 'runner.yaml'
+        manifest = yaml.safe_load(runner.read_text())
+        manifest['inputs']['texts']['required'] = False
+        manifest['inputs']['alternative'] = {'config_key': 'alternative'}
+        manifest['inputs']['reference'] = {'config_key': 'reference'}
+        manifest['fallback_input_slot'] = 'alternative'
+        runner.write_text(yaml.safe_dump(manifest, sort_keys=False))
+        inputs = {'reference': 'first.txt'}
+        with self.assertRaisesRegex(ValueError, 'texts.*alternative'):
+            service.plan(self.root, name, inputs, {})
+        with self.assertRaisesRegex(ValueError, 'texts.*alternative'):
+            broker.create_plan(self.root, name, inputs, {}, 1, None, access=self.access)
+        self.assertEqual(JobStore(self.root).list(), [])
+        step = {'id': 'check', 'pipeline': name, 'inputs': inputs}
+        with self.assertRaisesRegex(ValueError, 'texts.*alternative'):
+            dependency_graph.build(self.root, [step], isolated=False, allow_single=True)
+        for slot in ('texts', 'alternative'):
+            with self.subTest(slot=slot):
+                files = {**inputs, slot: 'first.txt'}
+                self.assertIn('plan_id', service.plan(self.root, name, files, {}))
+                dependency_graph.build(self.root, [{**step, 'inputs': files}], isolated=False, allow_single=True)
+
+    def test_invalid_accession_never_stages_inputs(self):
+        from isolation.storage import usage
+
+        name = self.plugin()
+        runner = self.plugins / name / 'runner.yaml'
+        manifest = yaml.safe_load(runner.read_text())
+        manifest['param_overrides']['accession'] = {
+            'config_key': 'params.reference', 'assembly_dir': '/fixture', 'type': 'string'}
+        runner.write_text(yaml.safe_dump(manifest))
+        private = broker._owned(self.root, self.access)
+        before = usage(self.access, self.root.name)
+        with patch.object(broker, 'copy_stream', wraps=broker.copy_stream) as copy:
+            for _ in range(2):
+                with self.assertRaisesRegex(ValueError, 'accession'):
+                    broker.create_plan(self.root, name, {'texts': 'first.txt'}, {'accession': '1234'},
+                                       1, None, access=self.access)
+                self.assertEqual(usage(self.access, self.root.name), before)
+                self.assertFalse(list((private / 'uploads').glob('*')))
+            copy.assert_not_called()
+        self.assertEqual(JobStore(private).list(), [])
+
+    def test_partial_snapshot_failure_cleans_up_only_new_files(self):
+        from isolation.storage import usage
+
+        name = self.plugin()
+        existing = self.plan(name)
+        private = broker._owned(self.root, self.access)
+        before = usage(self.access, self.root.name)
+        originals = set((private / 'uploads').rglob('*'))
+        copy = broker.copy_stream
+
+        def fail_second(source, target, limit):
+            if target.name.endswith('second;part.txt'):
+                target.write(b'partial')
+                raise OSError('interrupted copy')
+            copy(source, target, limit)
+
+        with patch.object(broker, 'copy_stream', side_effect=fail_second), self.assertRaisesRegex(OSError, 'interrupted copy'):
+            self.plan(name)
+        self.assertEqual(set((private / 'uploads').rglob('*')), originals)
+        self.assertEqual(usage(self.access, self.root.name), before)
+        self.assertEqual([row['plan_id'] for row in JobStore(private).list()], [existing['plan_id']])
+
     def test_remote_arrays_keep_all_files_and_absent_optional_output_is_allowed(self):
         name = self.plugin('wdl'); plan = self.plan(name)
         private = self.access.metadata_root / '.pipelines' / 'session'

@@ -8,7 +8,7 @@ use_when:
 avoid_when:
 - the user wants serotyping, genome assembly, or a multi-sample phylogenetic tree
 - the user wants gene functional annotation or growth-rate estimation
-input_summary: Either read 1 with optional read 2, or an assembly FASTA. FASTQ mode also requires species and a mounted stringMLST database directory.
+input_summary: Either read 1 with optional read 2, or an assembly FASTA. For FASTQ, ask only for the species if unknown. The workflow uses the preconfigured stringMLST database.
 output_summary: Raw MLST results, a normalized summary TSV, and the tool log.
 limitations: Provide exactly one input mode. Read 2 requires read 1. FASTQ mode uses species to select the database. The sample ID is only a label. The workflow performs typing without upstream read QC or assembly.
 examples:
@@ -36,7 +36,7 @@ inputs:
     - .fq
     - .fastq.gz
     - .fq.gz
-    description: Single-end reads or paired-end read 1. Use this mode or assembly, and provide species and database_dir for FASTQ mode.
+    description: Single-end reads or paired-end read 1. Select the sample species for FASTQ typing.
   read2:
     label: Read 2 FASTQ
     wdl_key: MlstTyping.fastq_r2
@@ -64,12 +64,9 @@ param_overrides:
     description: Output label; this value does not determine the FASTQ species database.
   species:
     wdl_key: MlstTyping.species
+    nonempty_unless_input: assembly
     default: "Salmonella_enterica"
-    description: Required in FASTQ mode. Selects database_dir/species/db. In assembly mode it is only passed to the summary, not as an mlst scheme constraint.
-  database_dir:
-    wdl_key: MlstTyping.database_dir
-    default: "/data/zhaomh39/program/database/mlst_database/stringMLST"
-    description: Mounted stringMLST database root. FASTQ mode requires species/db_35.txt and species/db_profile.txt under this directory.
+    description: For FASTQ, use the species selected by the user. Ask if missing. For assembly, this optional label only appears in the summary.
   docker_image:
     wdl_key: MlstTyping.docker_image
     default: "cncb/mlst-typing:v1.0"

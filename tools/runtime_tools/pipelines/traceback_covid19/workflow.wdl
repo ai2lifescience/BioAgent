@@ -1,8 +1,8 @@
 version 1.0
 
-## 与 ISimilarSequenceServiceImpl.run 步骤对齐：concat → mafft → MSA2Sample_Mutlist →
-## GenotypeDistanceCalculator → Mutlist2SNP_Sequence → FastTree
-## Valkyrie 参考文件由 workflow 输入 Array[File] 传入（提交方按 d_method 解析，见 ValkyrieInputsResolver）。
+## Aligned with ISimilarSequenceServiceImpl.run: concat -> mafft -> MSA2Sample_Mutlist ->
+## GenotypeDistanceCalculator -> Mutlist2SNP_Sequence -> FastTree
+## Valkyrie reference files are workflow inputs of type Array[File] (the submitter resolves them by d_method; see ValkyrieInputsResolver).
 
 workflow similar_sequence {
   input {
@@ -160,7 +160,7 @@ task run_genotype_distance {
     MUT="${MUT#"${MUT%%[![:space:]]*}"}"
     MUT="${MUT%"${MUT##*[![:space:]]}"}"
     if [ -z "$MUT" ]; then
-      echo "mutation 文件为空" >&2
+      echo "mutation file is empty" >&2
       exit 3
     fi
     GenotypeDistanceCalculator.out "$VALDIR" "$MUT" ResultGenotypeRank.tsv ~{genotype_extra}

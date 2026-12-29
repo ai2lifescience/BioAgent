@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import shutil
 from tools.infrastructure.pipeline_engine import process as subprocess
-from typing import Any
+from typing import Any, Iterator
 from urllib.parse import urlparse
 
 from tools.infrastructure.pipeline_engine.engine.config import write_runtime_config
@@ -234,19 +234,53 @@ def load_outputs(path: Path) -> dict[str, Any]:
     return outputs if isinstance(outputs, dict) else {}
 
 
+def iter_output_files(
+    record: dict[str, Any], value: Any,
+) -> Iterator[tuple[dict[str, Any], Any]]:
+    """Give each WDL file array member its own stable artifact name and destination."""
+    if not isinstance(value, list) or not record.get("path"):
+        yield record, value
+        return
+
+    def flatten(items):
+        for item in items:
+            if isinstance(item, list):
+                yield from flatten(item)
+            else:
+                yield item
+
+    target = Path(record["path"])
+    found = False
+    for index, child in enumerate(flatten(value)):
+        found = True
+        yield {
+            **record,
+            "name": f"{record.get('name', 'output')}[{index}]",
+            "path": str(target.with_name(f"{index}-{target.name}")),
+        }, child
+    if not found and record.get("required", True):
+        raise FileNotFoundError(f"Required output array {record.get('name', 'output')} is empty.")
+
+
 def copy_declared_outputs(
     output_records: list[dict[str, Any]],
     output_map: dict[str, Any],
     remote_downloader: OutputDownloader | None = None,
 ) -> None:
     """Copy WDL outputs into the Pipeline2Agent-declared artifact paths."""
-    for record in output_records:
+    # Finalization checks the same individual paths as remote artifact collection.
+    expanded = [
+        (item, value)
+        for record in output_records
+        for item, value in iter_output_files(record, output_value(record, output_map))
+    ]
+    output_records[:] = [item for item, _ in expanded]
+    for record, source_value in expanded:
         if not record.get("path"):
             continue
-        target = Path(str(record["path"]))
+        target = Path(record["path"])
         if target.exists():
             continue
-        source_value = output_value(record, output_map)
         if remote_downloader is not None:
             remote_source = output_value_as_string(source_value)
             if remote_source and remote_downloader.download(remote_source, target):

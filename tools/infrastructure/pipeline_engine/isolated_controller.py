@@ -8,7 +8,7 @@ from threading import Thread
 
 from auth import OwnershipStore, Principal, database, principal_scope
 from isolation import WorkspaceAccess, supervisor
-from .store import CapacityReached, JobStore, now
+from .store import JobStore, check_capacity, now
 from . import service
 from .isolated_worker import _operation
 
@@ -19,11 +19,9 @@ def start(private, identifier, access):
     if row['status'] != 'planned': return row
     service.verify(private, row['plan'])
     supervisor.ensure_available()
-    from .broker import _lock, ACTIVE
+    from .broker import _lock
     with _lock(private.parent / '.launch.lock'):
-        active = [job for folder in private.parent.iterdir() if folder.is_dir() for job in JobStore(folder).list() if job['status'] in ACTIVE or job.get('submission_unknown')]
-        if len(active) >= 16 or sum(job['plan']['owner_user_id'] == row['plan']['owner_user_id'] for job in active) >= 2:
-            raise CapacityReached('Pipeline job limit reached (2 per account, 16 server-wide).')
+        check_capacity(private.parent, row['plan']['owner_user_id'], 'Pipeline')
         row = store.update(identifier, expected={'planned'}, status='queued', started_at=now(), execution_backend='docker')
     try:
         process = subprocess.Popen([sys.executable, '-B', '-m', __name__, str(access.metadata_root.resolve()), str(access.workspaces_root.resolve()), private.name, identifier],

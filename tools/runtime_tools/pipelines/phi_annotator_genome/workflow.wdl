@@ -1,12 +1,12 @@
 version 1.0
 
-## PHI-base 全基因组 / 蛋白注释
+## PHI-base whole-genome / protein annotation
 ##
-## 二选一：
-##   genome_fasta  -> input_type=nucleic, Prodigal 预测 ORF 后 DIAMOND blastp
-##   protein_fasta -> input_type=protein, 直接 DIAMOND blastp
-## 全部运行参数在 input 中，不读取 config.yaml。
-## 数据库以 String 路径传入，由运行环境挂载，Cromwell 不本地化。
+## Choose one:
+##   genome_fasta  -> input_type=nucleic, Prodigal ORF prediction, then DIAMOND blastp
+##   protein_fasta -> input_type=protein, DIAMOND blastp directly
+## All runtime parameters are workflow inputs; config.yaml is not read.
+## Databases are passed as String paths and mounted by the runtime; Cromwell does not localize them.
 
 workflow PhiAnnotatorGenome {
   input {

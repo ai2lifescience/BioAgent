@@ -76,7 +76,11 @@ def catalog(*, compact: bool = False) -> list[dict]:
                 "engine": manifest.get("engine"),
                 "inputs": pipeline_input_specs(manifest),
                 "outputs": pipeline_output_specs(manifest),
-                "parameters": manifest.get("param_overrides") or config.get("params", {}),
+                "parameters": {
+                    key: ({k: v for k, v in spec.items() if k != "assembly_dir"}
+                          if isinstance(spec, dict) else spec)
+                    for key, spec in (manifest.get("param_overrides") or config.get("params", {})).items()
+                },
                 "timeout_seconds": manifest.get("timeout", 300),
                 "plan_limits": {"max_cores": max_cores, "max_timeout_seconds": max_timeout},
             })
@@ -132,7 +136,7 @@ def _compact_catalog_entry(entry: dict) -> dict:
         if isinstance(spec, dict):
             parameters[name] = {
                 key: spec[key]
-                for key in ("default", "required", "choices")
+                for key in ("default", "required", "choices", "required_unless_input")
                 if key in spec
             }
         else:
@@ -193,9 +197,39 @@ def resource_bounds(manifest):
     return min(64, int(manifest.get("resources", {}).get("max_cores", 4))), min(86400, int(manifest.get("timeout", 300)))
 
 
-def required_parameters(manifest, params):
-    return [{"name": key, **spec} for key, spec in (manifest.get("param_overrides") or {}).items()
-            if isinstance(spec, dict) and spec.get("required") and params.get(key) in (None, "")]
+def validate_primary_input(manifest, specs, inputs):
+    from .engine.inputs import default_input_slot
+
+    fallback = manifest.get("fallback_input_slot")
+    if not fallback or manifest.get("default_input_path"):
+        return
+    primary = default_input_slot(specs)
+    if not inputs.get(primary) and not inputs.get(fallback):
+        raise ValueError(f"Provide either {primary} or {fallback}.")
+
+
+def required_parameters(manifest, params, inputs=None):
+    missing = []
+    for key, spec in (manifest.get("param_overrides") or {}).items():
+        if not isinstance(spec, dict):
+            continue
+        fallback = spec.get("nonempty_unless_input")
+        if fallback and not (inputs or {}).get(fallback):
+            value = params.get(key, spec.get("default"))
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Provide either {key} or {fallback}.")
+        alternative = spec.get("required_unless_input")
+        supplied = params.get(key) not in (None, "")
+        if alternative and (inputs or {}).get(alternative):
+            if supplied:
+                raise ValueError(f"Choose either {alternative} or {key}, not both.")
+            continue
+        if supplied and spec.get("assembly_dir"):
+            from .engine.config import validate_assembly_accession
+            validate_assembly_accession(key, params[key])
+        if (spec.get("required") or alternative) and not supplied:
+            missing.append({"name": key, **{k: v for k, v in spec.items() if k != "assembly_dir"}})
+    return missing
 
 
 def plan_configuration(root, manifest, config, params):
@@ -235,6 +269,7 @@ def plan(root: Path, name: str, inputs: dict, params: dict, cores: int = 1,
     if missing:
         return {"status": "needs_input", "needs_input": True, "pipeline_name": name,
                 "requested_inputs": [{**specs[slot], "slot": slot} for slot in missing]}
+    validate_primary_input(manifest, specs, inputs)
     records = {}
     for slot, value in inputs.items():
         spec = specs[slot]
@@ -246,7 +281,7 @@ def plan(root: Path, name: str, inputs: dict, params: dict, cores: int = 1,
             raise ValueError(f"Input {slot} must contain existing regular files.")
         validate_input_value(paths if spec["multiple"] else paths[0], spec)
         records[slot] = [{"path": p.relative_to(root).as_posix(), "sha256": digest(p), "size": p.stat().st_size} for p in paths]
-    missing_params = required_parameters(manifest, params)
+    missing_params = required_parameters(manifest, params, inputs)
     if missing_params:
         return {"status": "needs_parameters", "required_parameters": missing_params[:1]}
     selected, outputs = plan_configuration(root, manifest, config, params)

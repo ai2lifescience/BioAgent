@@ -486,7 +486,7 @@ The shared broker and remote WDL path enforce these rules:
   after download. `results` includes small text previews within the shared preview
   byte budget, allowing the agent to summarize small outputs without importing
   every artifact. Existing locally collected job outputs remain readable.
-- Limits are two active pipeline jobs per account, sixteen server-wide, thirty-two
+- Limits are five active pipeline jobs per account, sixteen server-wide, thirty-two
   pending plans per session. Remote artifact references do not consume local file
   quotas. Explicit imports use the configured per-file/session/account limits.
   Artifact-registration failures preserve remote execution success and can be

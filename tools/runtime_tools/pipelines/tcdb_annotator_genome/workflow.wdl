@@ -1,13 +1,13 @@
 version 1.0
 
-## TCDB 全基因组 / 蛋白注释
+## TCDB whole-genome / protein annotation
 ##
-## 二选一：
-##   genome_fasta  -> input_type=nucleic, Prodigal 预测 ORF 后蛋白比对
-##   protein_fasta -> input_type=protein, 直接蛋白比对
-## 默认 backend=blast（与 v1 一致）；可改为 diamond。
-## 全部运行参数在 input 中，不读取 config.yaml。
-## 数据库以 String 路径传入，由运行环境挂载，Cromwell 不本地化。
+## Choose one:
+##   genome_fasta  -> input_type=nucleic, protein search after Prodigal ORF prediction
+##   protein_fasta -> input_type=protein, protein search directly
+## Default backend=blast (same as v1); may be switched to diamond.
+## All runtime parameters are workflow inputs; config.yaml is not read.
+## Databases are passed as String paths and mounted by the runtime; Cromwell does not localize them.
 
 workflow TcdbAnnotatorGenome {
   input {
