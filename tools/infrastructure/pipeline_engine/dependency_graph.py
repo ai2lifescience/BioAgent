@@ -47,7 +47,7 @@ def _validate_step(root, raw, isolated, fingerprints):
         raise ValueError(f"Step {identifier} requires 1..{max_cores} cores and a timeout of 1..{max_timeout} seconds.")
     if isolated:
         contracts.validate_parameters(params, manifest, config)
-    missing = service.required_parameters(manifest, params)
+    missing = service.required_parameters(manifest, params, inputs)
     if missing:
         names = ", ".join(item["name"] for item in missing)
         raise ValueError(f"Step {identifier} is missing required parameters: {names}.")
@@ -58,6 +58,7 @@ def _validate_step(root, raw, isolated, fingerprints):
     if missing_slots or inputs.keys() - specs.keys():
         raise ValueError(f"Step {identifier} has missing or invalid inputs. "
                          f"Missing: {sorted(missing_slots)}. Unknown: {sorted(inputs.keys() - specs.keys())}.")
+    service.validate_primary_input(manifest, specs, inputs)
     for slot, value in inputs.items():
         bindings = input_bindings(value)
         if not bindings or (len(bindings) > 1 and not specs[slot]["multiple"]):

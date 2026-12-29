@@ -155,6 +155,20 @@ class CromwellOutputChecks(unittest.TestCase):
             self.assertFalse(options["use_relative_output_paths"])
         self.assertEqual((context.pipeline_dir / "options.json").read_bytes(), original)
 
+    def test_empty_output_arrays_respect_required_flag(self):
+        from tools.infrastructure.pipeline_engine.engine.outputs import finalize_output_records
+
+        for value in ([], [[]]):
+            with self.subTest(value=value):
+                record = {"name": "report", "path": str(self.root / "missing.txt"), "required": True}
+                with self.assertRaises(FileNotFoundError):
+                    copy_declared_outputs([record], {"report": value})
+                optional = [{**record, "required": False}]
+                copy_declared_outputs(optional, {"report": value})
+                self.assertEqual(finalize_output_records(optional), ([], []))
+                with self.assertRaises(FileNotFoundError):
+                    finalize_output_records([record])
+
     def test_optional_null_outputs_and_local_fallback(self) -> None:
         local = self.root / "source.txt"
         local.write_text("local")
