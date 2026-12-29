@@ -112,7 +112,10 @@ Cromwell/S3. For [Cromwell execution](docs/web_usage.md#wdl-execution-backend),
 [SOCKS proxy configuration](docs/web_usage.md#proxy-and-lan-access), or LAN access,
 see the web usage guide.
 
-![Pipeline2Agent web interface](docs/images/web_ui.png)
+![Pipeline2Agent new chat screen with conversation history on the left, Quick starts and pipeline filters in the center, and the Workspace file panel on the right.](docs/images/web_ui.png)
+
+*Figure 3. Choose a Quick start or pipeline to fill the message box. You can
+edit the request and attach files before sending it.*
 
 ### 5. Use Pipeline2Agent
 
