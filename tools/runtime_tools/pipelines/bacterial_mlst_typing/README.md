@@ -29,7 +29,7 @@ reads 接受 `.fastq`、`.fq` 及其 gzip 文件；assembly 接受未压缩的 `
 
 ## species 和数据库
 
-FASTQ 模式必须提供非空 `species` 和 `database_dir`。根据原任务的实际命令，数据库前缀为：
+FASTQ 模式下，用户只需选择样本物种 `species`。工作流自动读取 `inputs.json` 中预配置的 `MlstTyping.database_dir`，按以下前缀查找数据库：
 
 ```text
 <database_dir>/<species>/db

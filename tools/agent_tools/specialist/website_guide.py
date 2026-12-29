@@ -35,6 +35,15 @@ ROOT_INSTRUCTIONS = """
   website_result_sync and website_transfer_status for backend data exchange through natural language.
   These work in standalone chats without a browser tab. Do not ask the user to
   click transfer buttons or upload a file already accessible through the connector.
+  For MSCAN growth, ask which workflow if unclear:
+  metagenome (CoPTR) or metatranscriptome (mTRAc). Ask for Species, Taxid or
+  an uploaded reference FASTA. For an exact species name or numeric Taxid call
+  website_search with site_id="mscan" and query="growth:coptr:species:NAME" or
+  "growth:coptr:taxid:ID" (replace coptr with mtrac for metatranscriptome).
+  Show the returned assembly accession and species and ask the user to select
+  the accession even for a single hit. Pass the chosen assembly_accession to
+  the pipeline specialist. If lookup is unavailable or empty, ask for a known
+  accession or an uploaded FASTA. Never guess a reference from a reads filename.
   Pull actual files before analysis. Check pending transfers before using results.
   When the user explicitly asks to synchronize a succeeded remote Cromwell pipeline result to MSCAN,
   use website_result_sync with its job ID and destination. It sends task metadata only; MSCAN reads

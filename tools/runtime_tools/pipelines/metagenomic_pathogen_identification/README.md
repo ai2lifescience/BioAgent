@@ -60,7 +60,14 @@ visibility delays.
 
 The declared files are `priority_with_confidence.tsv`,
 `priority_microbe_panel.tsv`, `sample_overview.tsv`,
-`stage2_read_accounting.tsv`, and `stage2_crossdb_signature.tsv`. Intermediate
+`stage2_read_accounting.tsv`, and `stage2_crossdb_signature.tsv`.
+
+Stage 4 also returns `MetagenomicDetection.depth_track_archives` in bacteria,
+virus, fungi and parasite order. Each `.stage4.depth_tracks.tar.gz` contains the
+matching sample and category directory, even when empty. Each depth TSV is
+paired with a compressed binary RLE file for MSCAN coverage queries.
+
+Intermediate
 mapping and stage files remain in Cromwell's output area when
 `keep_intermediate` is enabled.
 

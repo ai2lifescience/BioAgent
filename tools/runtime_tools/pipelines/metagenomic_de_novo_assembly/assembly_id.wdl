@@ -1,17 +1,18 @@
 version 1.0
 
 # =============================================================================
-# 宏基因组组装与鉴定 Pipeline（Assembly & ID）— Cromwell / WDL 版
+# Metagenome assembly and identification pipeline (Assembly & ID) -- Cromwell / WDL
 #
-# 对应 bash 流程 main.sh 四步：
-#   Assembly (MEGAHIT) → ReadSupport → Identify (minimap2) → Evaluate (MetaQUAST)
+# Mirrors the four steps of bash pipeline main.sh:
+#   Assembly (MEGAHIT) -> ReadSupport -> Identify (minimap2) -> Evaluate (MetaQUAST)
 #
-# 镜像内含工具与脚本；大库（.mmi / .fa）与注释表以 File 输入交由 Cromwell 后端本地化。
+# The image contains tools and scripts. User-uploaded FASTQ files are File inputs.
+# Server databases (.mmi / .fa) and annotation tables are String host paths with volume mounts; do not localize them as File.
 #
-# 构建（在 assembly_id_pipeline/ 目录）:
+# Build (from the assembly_id_pipeline/ directory):
 #   bash wdl/build_images.sh
 #
-# 提交:
+# Submit:
 #   java -jar cromwell.jar run wdl/assembly_id.wdl \
 #     --inputs wdl/inputs.example.json \
 #     -Dconfig.file=wdl/cromwell.conf
@@ -23,23 +24,23 @@ workflow AssemblyId {
     File   fastq_r1
     File?  fastq_r2
 
-    # 鉴定库（minimap2 索引）；File 输入由 WDL 引擎挂载到任务容器
+    # Identification database (minimap2 index); host absolute path plus volume mount
     String db_bacteria
     String db_fungi
     String db_parasite
     String db_virus
 
-    # 物种注释表
+    # Species annotation table
     String annot_pathogen
     String annot_virus
 
-    # 原始 FASTA 用于索引缺失时回退比对以及可选 MetaQUAST 评估
+    # Raw FASTA for fallback alignment and optional MetaQUAST; host path, do not localize as File
     String? fasta_bacteria
     String? fasta_fungi
     String? fasta_parasite
     String? fasta_virus
 
-    # 是否跑 MetaQUAST（默认 true；调试可设 false）
+    # Whether to run MetaQUAST (default true; set false for debugging)
     Boolean do_evaluate = true
 
     # MEGAHIT
@@ -51,7 +52,7 @@ workflow AssemblyId {
     String minimap2_params = "-x asm20 -N 5"
     String minimap2_read_params = "-ax sr --secondary=no"
 
-    # soft clipping 阈值
+    # soft-clipping threshold
     Int   softclip_min_clip = 5
     Int   softclip_min_reads = 3
     Float softclip_min_fraction = 0.2
@@ -183,7 +184,7 @@ task Assembly {
     Int    disk_gb
   }
 
-  # Cromwell 对未绑定的 File? 插值为空串；绑定为 File 时会本地化进容器
+  # Cromwell interpolates an unbound File? as an empty string; a bound File is localized into the container
   command <<<
     set -euo pipefail
     OUT="~{work_base}/01_assembly_work"
@@ -293,16 +294,16 @@ task Identify {
     String sample_id
     File   contigs
     File   read_support_tsv
-    File db_bacteria
-    File db_fungi
-    File db_parasite
-    File db_virus
-    File? fasta_bacteria
-    File? fasta_fungi
-    File? fasta_parasite
-    File? fasta_virus
-    File annot_pathogen
-    File annot_virus
+    String db_bacteria
+    String db_fungi
+    String db_parasite
+    String db_virus
+    String? fasta_bacteria
+    String? fasta_fungi
+    String? fasta_parasite
+    String? fasta_virus
+    String annot_pathogen
+    String annot_virus
     String work_base
     Int    threads
     String minimap2_params
@@ -387,10 +388,10 @@ task Evaluate {
     File   best_hits
     File   identification_tsv
     File   read_support_tsv
-    File? fasta_bacteria
-    File? fasta_fungi
-    File? fasta_parasite
-    File? fasta_virus
+    String? fasta_bacteria
+    String? fasta_fungi
+    String? fasta_parasite
+    String? fasta_virus
     String work_base
     Int    threads
     Int    max_unique_references

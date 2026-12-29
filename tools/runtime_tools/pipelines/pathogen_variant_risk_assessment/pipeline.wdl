@@ -116,8 +116,8 @@ task RunVariantRisk {
     mkdir -p snpEff
     tar -xf ~{snpeff_data_tarball} -C snpEff
 
-    # snpEff -dataDir 指向基因组库父目录（与 xq/run_h1n1.sh 一致），
-    # 不要求存在 data/ 子目录；tarball 常见结构为 snpEff/Influenza_A_H1N1/...
+    # snpEff -dataDir points at the parent directory of the genome database (same as xq/run_h1n1.sh),
+    # a data/ subdirectory is not required; tarballs are commonly laid out as snpEff/Influenza_A_H1N1/...
     SNPEFF_DATA_DIR=""
     predictor="$(find snpEff -type f \( -name 'snpEffectPredictor.bin' -o -name 'snpEffect_predictor.bin' \) 2>/dev/null | head -1 || true)"
     if [ -n "$predictor" ]; then
@@ -136,8 +136,17 @@ task RunVariantRisk {
     export PATHOGEN="~{pathogen}"
     export LOG_TAG="~{log_tag}"
 
-    REF_PATH="~{reference_fasta}"
-    # Cromwell 仅本地化 FASTA，宿主机预建的 .bwt/.fai 不会带入容器，缺失时现场构建
+    REF_SRC="~{reference_fasta}"
+    test -s "$REF_SRC" || { echo "[VariantRisk] reference FASTA missing: $REF_SRC" >&2; exit 1; }
+    # Copy FASTA and any existing indexes into the task dir, then build missing indexes locally.
+    mkdir -p ref
+    REF_PATH="ref/$(basename "$REF_SRC")"
+    cp -f "$REF_SRC" "$REF_PATH"
+    for ext in amb ann bwt pac sa fai; do
+      if [ -s "${REF_SRC}.${ext}" ]; then
+        cp -f "${REF_SRC}.${ext}" "${REF_PATH}.${ext}"
+      fi
+    done
     if [ ! -s "${REF_PATH}.bwt" ]; then
       echo "[VariantRisk] No BWA index (${REF_PATH}.bwt); running bwa index..."
       bwa index "$REF_PATH"

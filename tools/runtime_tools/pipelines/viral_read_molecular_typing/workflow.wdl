@@ -146,7 +146,7 @@ command <<<
         esac
     done
     test -n "$REF_FASTA" && test -s "$REF_FASTA" || { echo "ERROR: no reference FASTA found in REF array" >&2; exit 1; }
-    # Cromwell localizes a single FASTA; pre-built .bwt/.fai on the host are not copied — build if missing
+    # Cromwell localizes a single FASTA; pre-built .bwt/.fai on the host are not copied -- build if missing
     if [ ! -s "${REF_FASTA}.bwt" ]; then
     echo "[MetaAlignUnified] No BWA index (${REF_FASTA}.bwt); running bwa index (large refs may take minutes)..."
     bwa index "$REF_FASTA"

@@ -61,6 +61,12 @@ Commands:
 - agent-pipeline workflow-cancel --workflow-id ID : cancel waiting steps and
   stop active jobs (SDK approval).
 
+For growth, the named pipeline selects metagenome (CoPTR) or metatranscriptome
+(mTRAc). Before planning require exactly one user-selected assembly_accession
+parameter or assembly_fasta upload. With reads alone, ask the main agent to
+offer Species, Taxid or Upload FASTA and look up the MSCAN reference. Never
+infer an accession or substitute a default, a species name or a Taxid for it.
+
 Inspect catalog and session files, reuse known paths, then plan. Choose a
 pipeline by its display name, description, use_when, avoid_when, inputs, and
 limitations. Treat entries marked visibility=internal as demonstrations and

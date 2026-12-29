@@ -1,24 +1,24 @@
 version 1.0
 
-## ScreenMec — 生物序列安全筛选流水线
+## ScreenMec -- biological-sequence biosecurity screening pipeline
 ##
-## 三步级联过滤:
-##   Step 1: Bowtie2 比对 biorisk 数据库 → FLAG 高风险序列
-##   Step 2: blastx 比对 UniRef100 + FunSoCs 毒力功能筛查 → FLAG 毒素相关序列
-##   Step 3: blastn 比对 NT 数据库 + 病原体谱系识别 + 低关注度排除 → FLAG 病原体序列
+## Three-step cascade filter:
+##   Step 1: Bowtie2 against the biorisk database -> FLAG high-risk sequences
+##   Step 2: blastx against UniRef100 + FunSoCs virulence screen -> FLAG toxin-related sequences
+##   Step 3: blastn against NT + pathogen lineage ID + low-concern exclusion -> FLAG pathogen sequences
 ##
-## 提交 Cromwell:
+## Submit to Cromwell:
 ##   java -jar cromwell.jar run screenmec.wdl \
 ##     --inputs inputs.example.json \
 ##     -Dconfig.screenmec/wdl/cromwell.example.conf
 ##
-## 注意: String 数据库路径需在 Cromwell docker-options 中 bind mount 进容器;
-##       传入 Bowtie2/BLAST 库前缀路径 (如 .../ScreenMec/biorisk), 非 ScreenMec 目录本身.
+## Note: String database paths must be bind-mounted into the container via Cromwell docker-options;
+##       pass the Bowtie2/BLAST database prefix (e.g. .../ScreenMec/biorisk), not the ScreenMec directory itself.
 ##
-## Docker 镜像构建:
+## Docker image build:
 ##   docker build -t cncb/screenmec:v1.0 -f Dockerfile .
-##   (需要包含: bowtie2, blast+, python(3.9+), biopython, pandas, pytaxonkit,
-##             以及 /app/run_pipeline.py 脚本)
+##   (must include: bowtie2, blast+, python(3.9+), biopython, pandas, pytaxonkit,
+##             and the /app/run_pipeline.py script)
 
 workflow ScreenMec {
   input {
@@ -30,59 +30,59 @@ workflow ScreenMec {
     Int threads = 40
 
     # ============================================================
-    # 数据库
-    #   - File: Cromwell 本地化到容器内
-    #   - String: 容器内已挂载的路径 (biorisk_index, uniref_db, nt_db, taxonkit_data_dir, benign_fasta_db)
+    # Databases
+    #   - File: localized into the container by Cromwell
+    #   - String: path already mounted in the container (biorisk_index, uniref_db, nt_db, taxonkit_data_dir, benign_fasta_db)
     # ============================================================
-    # Bowtie2 索引前缀路径 (容器内已挂载, 如 .../biorisk)
+    # Bowtie2 index prefix (already mounted in the container, e.g. .../biorisk)
     String biorisk_index
 
-    # UniRef100 BLAST 蛋白数据库前缀路径 (容器内已挂载, 如 .../UNIREF100.mini)
+    # UniRef100 BLAST protein database prefix (already mounted in the container, e.g. .../UNIREF100.mini)
     String uniref_db
 
-    # FunSoCs 毒力功能数据库
+    # FunSoCs virulence-function database
     File funsocs_tsv
     File funsocs_pck
 
-    # NT 核心 BLAST 数据库前缀路径 (容器内已挂载, 如 .../core_nt)
+    # NT core BLAST database prefix (already mounted in the container, e.g. .../core_nt)
     String nt_db
 
-    # 受管制 taxonomy ID 列表
+    # Regulated taxonomy ID list
     File regulated_taxids
 
-    # TaxonKit 数据目录 (容器内已挂载, 如 .../taxonkit)
+    # TaxonKit data directory (already mounted in the container, e.g. .../taxonkit)
     String taxonkit_data_dir
 
-    # 低关注度良性序列 BLAST 数据库前缀路径 (容器内已挂载, 如 .../benign.fasta)
+    # Low-concern benign-sequence BLAST database prefix (already mounted in the container, e.g. .../benign.fasta)
     String benign_fasta_db
 
     # ============================================================
-    # blastx 参数
+    # blastx parameters
     # ============================================================
     Float blastx_evalue = 0.0000000001
     Int blastx_max_target_seqs = 500
 
     # ============================================================
-    # blastn 参数 (NT 数据库)
+    # blastn parameters (NT database)
     # ============================================================
     Float blastn_evalue = 10
     Int blastn_max_target_seqs = 50
     Int blastn_culling_limit = 5
 
     # ============================================================
-    # 低关注度排除参数
+    # low-concern exclusion parameters
     # ============================================================
     Float low_concern_min_coverage = 0.8
     Float low_concern_max_evalue = 0.00001
     Float low_concern_min_identity = 90.0
 
     # ============================================================
-    # 运行时资源
+    # runtime resources
     # ============================================================
     String docker_image = "cncb/screenmec:v1.0"
     Int cpu = 40
     Int memory_gb = 64
-    # staging core_nt 等大库需要足够本地盘
+    # staging large databases such as core_nt needs enough local disk
     Int disk_gb = 300
   }
 

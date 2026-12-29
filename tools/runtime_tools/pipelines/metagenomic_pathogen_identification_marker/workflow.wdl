@@ -1,11 +1,11 @@
 version 1.0
 
-## Strain Meta — Step 1: 单样本 MetaPhlAn4 + sample2markers（SE / PE）
+## Strain Meta -- Step 1: single-sample MetaPhlAn4 + sample2markers (SE / PE)
 ##
-## 镜像: cncb/strain-meta:v1.0（metaphlan + sample2markers）
+## Image: cncb/strain-meta:v1.0 (metaphlan + sample2markers)
 ##
-## 构建: bash wdl/build_images.sh
-## 提交:
+## Build: bash wdl/build_images.sh
+## Submit:
 ##   java -jar cromwell.jar run strain_meta.wdl \
 ##     --inputs inputs_meta.example.json \
 ##     -Dconfig.file=wdl/cromwell.conf
@@ -22,6 +22,7 @@ workflow StrainMeta {
     String metaphlan_db_index
 
     Int threads = 16
+    Int read_min_len = 70
 
     String docker_image = "cncb/strain-meta:v1.0"
     Int cpu = 16
@@ -41,6 +42,7 @@ workflow StrainMeta {
       metaphlan_db_dir   = metaphlan_db_dir,
       metaphlan_db_index = metaphlan_db_index,
       threads            = threads,
+      read_min_len       = read_min_len,
       docker_image       = docker_image,
       cpu                = cpu,
       memory_gb          = memory_gb,
@@ -67,6 +69,7 @@ task MetaPhlAnSample {
     String metaphlan_db_dir
     String metaphlan_db_index
     Int    threads
+    Int    read_min_len
 
     String docker_image
     Int    cpu
@@ -86,7 +89,7 @@ task MetaPhlAnSample {
     DB_PKL="~{metaphlan_db_dir}/~{metaphlan_db_index}.pkl"
     if [ ! -f "${DB_PKL}" ]; then
       echo "[ERROR] MetaPhlAn DB not visible in container: ${DB_PKL}" >&2
-      echo "[HINT]  确认 cromwell.conf 已挂载 -v /data:/data，且 inputs 中 metaphlan_db_dir 正确" >&2
+      echo "[HINT]  Confirm cromwell.conf mounts -v /data:/data and that metaphlan_db_dir in inputs is correct" >&2
       ls -la "~{metaphlan_db_dir}" 2>&1 || true
       exit 1
     fi
@@ -94,6 +97,45 @@ task MetaPhlAnSample {
     R2_ARG=""
     if [ -n "~{fastq_r2}" ] && [ -f "~{fastq_r2}" ]; then
       R2_ARG="-2 ~{fastq_r2}"
+    fi
+
+    READ_MIN_LEN=~{read_min_len}
+    if ! [[ "${READ_MIN_LEN}" =~ ^[0-9]+$ ]]; then
+      echo "[ERROR] read_min_len must be a non-negative integer: ${READ_MIN_LEN}" >&2
+      exit 1
+    fi
+    echo "[INFO] MetaPhlAn read_min_len=${READ_MIN_LEN}"
+
+    # strain-meta:v1.0 run_metaphlan_sample.sh does not accept a read-length flag.
+    # Prepend a PATH shim that appends --read_min_len to the real metaphlan.
+    SHIM_DIR="${PWD}/metaphlan_shim"
+    mkdir -p "${SHIM_DIR}"
+    cat > "${SHIM_DIR}/metaphlan" << EOF
+#!/bin/bash
+set -euo pipefail
+REAL=""
+while IFS= read -r line; do
+  candidate="\${line##* }"
+  case "\${candidate}" in
+    ${SHIM_DIR}/*) continue ;;
+  esac
+  if [ -x "\${candidate}" ]; then
+    REAL="\${candidate}"
+    break
+  fi
+done < <(type -a metaphlan)
+if [ -z "\${REAL}" ]; then
+  echo "[ERROR] metaphlan executable not found on PATH" >&2
+  exit 127
+fi
+exec "\${REAL}" "\$@" --read_min_len ${READ_MIN_LEN}
+EOF
+    chmod +x "${SHIM_DIR}/metaphlan"
+    export PATH="${SHIM_DIR}:${PATH}"
+
+    READ_MIN_ARG=""
+    if grep -Eq -- '--read-min-len|--read_min_len' /app/scripts/run_metaphlan_sample.sh; then
+      READ_MIN_ARG="--read-min-len ${READ_MIN_LEN}"
     fi
 
     bash /app/scripts/run_metaphlan_sample.sh \
@@ -104,7 +146,8 @@ task MetaPhlAnSample {
       -o "${OUT_DIR}" \
       --db-dir "~{metaphlan_db_dir}" \
       --db-index "~{metaphlan_db_index}" \
-      --threads ~{threads}
+      --threads ~{threads} \
+      ${READ_MIN_ARG}
 
     cp "${OUT_DIR}/profiles/~{sample_id}_profile.txt" profile.txt
     cp "${OUT_DIR}/sams/~{sample_id}.sam.bz2" sam.bz2

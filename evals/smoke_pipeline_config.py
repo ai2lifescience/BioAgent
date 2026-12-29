@@ -226,6 +226,21 @@ class PipelineConfigChecks(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "requires request input_path"):
                     prepare_pipeline_context(**args, input_overrides={"read2": str(second)})
 
+    def test_mlst_fastq_uses_configured_database_for_selected_species(self) -> None:
+        reads = self.root / "sample.fastq"
+        reads.touch()
+        context = prepare_pipeline_context(
+            pipeline_name="bacterial_mlst_typing", artifact_dir=str(self.root),
+            input_overrides={"read1": str(reads)},
+            config_overrides={"species": "Escherichia_coli"},
+        )
+        self.assertNotIn("database_dir", context.runner_config["param_overrides"])
+        runtime = write_runtime_config(context)
+        inputs = json.loads(write_wdl_inputs(context, runtime).read_text())
+        self.assertEqual(inputs["MlstTyping.species"], "Escherichia_coli")
+        self.assertTrue(inputs["MlstTyping.database_dir"])
+        self.assertEqual(inputs["MlstTyping.database_dir"], context.raw_config["MlstTyping.database_dir"])
+
     def test_wdl_native_files_preserved_during_runtime_generation(self) -> None:
         bundle = PROJECT_ROOT / "tools/runtime_tools/pipelines/template_wdl"
         before = {name: (bundle / name).read_bytes() for name in ("inputs.json", "options.json")}
@@ -300,6 +315,68 @@ class PipelineConfigChecks(unittest.TestCase):
                     "/data/versitygw/data/s3/cncb-web-server-mic/cromwell/outputs",
                 )
                 self.assertFalse(options["use_relative_output_paths"])
+
+    def test_growth_requires_one_selected_assembly(self) -> None:
+        (self.root / "reads.fastq").write_text("@test\nACGT\n+\nIIII\n", encoding="utf-8")
+        (self.root / "ref.fna").write_text(">ref\nACGT\n", encoding="utf-8")
+        reads = {"read1": "reads.fastq"}
+        upload = {**reads, "assembly_fasta": "ref.fna"}
+        selected = {"assembly_accession": "GCF_000000001.1"}
+        for name, workflow in (
+            ("metagenomic_growth_rate_Calculation", "StrainCoPTRV2"),
+            ("metatranscriptome_growth_rate_Calculation", "StrainMTRAcV2"),
+        ):
+            with self.subTest(name=name):
+                missing = service.plan(self.root, name, reads, {})
+                self.assertEqual(missing["status"], "needs_parameters")
+                self.assertEqual(missing["required_parameters"][0]["name"], "assembly_accession")
+                self.assertEqual(missing["required_parameters"][0]["required_unless_input"], "assembly_fasta")
+                self.assertNotIn("assembly_dir", missing["required_parameters"][0])
+                with self.assertRaisesRegex(ValueError, "either"):
+                    service.plan(self.root, name, upload, selected)
+                for invalid in ("configured_coptr", "1234", "../genome", "GCA_123456789.1/other"):
+                    with self.assertRaisesRegex(ValueError, "accession"):
+                        service.plan(self.root, name, reads, {"assembly_accession": invalid})
+                for files, params in ((reads, selected), (upload, {})):
+                    plan = service.plan(self.root, name, files, params)["plan"]
+                    self.assertEqual(plan["parameters"], params)
+                    context = prepare_pipeline_context(
+                        pipeline_name=name, artifact_dir=str(self.root),
+                        input_overrides={k: str(self.root / v) for k, v in files.items()},
+                        config_overrides=params,
+                    )
+                    runtime = write_runtime_config(context)
+                    values = json.loads(write_wdl_inputs(context, runtime).read_text())
+                    fasta = values[workflow + ".assembly_fasta"]
+                    if params:
+                        self.assertTrue(fasta.endswith("/GCF_000000001.1.fasta"))
+                    else:
+                        self.assertEqual(fasta, str(self.root / "ref.fna"))
+                    self.assertEqual(values[workflow + ".fastq_r1"], str(self.root / "reads.fastq"))
+                    self.assertFalse(any("coptr_index_dir" in k or "reference_set" in k for k in values))
+
+    def test_species_or_assembly_respects_direct_default(self) -> None:
+        from tools.infrastructure.pipeline_engine import dependency_graph
+
+        name = "bacterial_mlst_typing"
+        (self.root / "fixture.fastq").touch()
+        (self.root / "fixture.fasta").touch()
+        primary = {"read1": "fixture.fastq"}
+        alternative = {"assembly": "fixture.fasta"}
+        selected = {"species": "fixture"}
+        for files, params in ((primary, selected), (alternative, {}), (alternative, selected), (primary, {})):
+            with self.subTest(inputs=files, params=params):
+                self.assertIn("plan_id", service.plan(self.root, name, files, params))
+                step = {"id": "check", "pipeline": name, "inputs": files, "params": params}
+                dependency_graph.build(self.root, [step], isolated=False, allow_single=True)
+        for blank in ("", "   "):
+            with self.subTest(blank=blank):
+                params = {"species": blank}
+                with self.assertRaisesRegex(ValueError, "species"):
+                    service.plan(self.root, name, primary, params)
+                step = {"id": "check", "pipeline": name, "inputs": primary, "params": params}
+                with self.assertRaisesRegex(ValueError, "species"):
+                    dependency_graph.build(self.root, [step], isolated=False, allow_single=True)
 
     def test_catalog_defaults_and_explicit_inputs(self) -> None:
         catalog = {item["name"]: item for item in service.catalog()}

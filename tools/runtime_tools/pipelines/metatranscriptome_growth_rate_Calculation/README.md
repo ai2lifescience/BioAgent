@@ -4,12 +4,12 @@
 
 ## 输入
 
-- `assembly_fasta`：必填的单个参考基因组 FASTA，使用未压缩的 `.fasta`、`.fa`、`.fna` 或 `.fas` 文件。工作流会据此创建 mTRAc 数据库；
+- `assembly_accession` 或 `assembly_fasta`：必须二选一。按物种名或 Taxid 查询 MSCAN，确认带版本号的组装登录号，或上传单个未压缩的参考基因组 FASTA。
 - `read1`：单端宏转录组 FASTQ，或双端 read 1，支持 `.fastq`、`.fq` 及其 gzip 文件；
 - `read2`：可选的双端 read 2，必须与 `read1` 一起提供；
 - `mgs_input`：已有的 MGS 文件，传给容器脚本的 `-m` 参数；文件格式需符合该脚本的要求。
 
-通常选择 `read1`（以及可选的 `read2`）或 `mgs_input` 其中一条输入路径。由于原 WDL 同时支持 reads 和 MGS 输入，runner 将这三个字段保留为可选；提交前须确保至少提供 `read1` 或 `mgs_input`，且 `assembly_fasta` 始终必填。
+通常选择 `read1`（以及可选的 `read2`）或 `mgs_input` 其中一条输入路径。由于原 WDL 同时支持 reads 和 MGS 输入，runner 将这三个字段保留为可选；提交前须确保至少提供 `read1` 或 `mgs_input`。
 
 样本文件从本次会话读取。`extra_mgs` 是可选的多文件输入，值为工作区相对路径的 JSON 数组。省略该字段时使用空数组。
 

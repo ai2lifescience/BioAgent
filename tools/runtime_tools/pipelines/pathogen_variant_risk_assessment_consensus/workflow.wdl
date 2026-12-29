@@ -1,15 +1,15 @@
 version 1.0
 
 # =============================================================================
-# Consensus FASTA → VCF → snpEff → risk annotation pipeline
+# Consensus FASTA -> VCF -> snpEff -> risk annotation pipeline
 #
-# 参考序列、注释库等来自 workflow input（inputs.json）；
-# Python 脚本已打入 Docker 镜像 /app/bin_consensus/{h1n1,h3n2,sars_cov2}/。
+# Reference sequences, annotation databases, and related files come from workflow inputs (inputs.json);
+# Python scripts are baked into the Docker image at /app/bin_consensus/{h1n1,h3n2,sars_cov2}/.
 #
 # Cromwell:
 #   java -jar cromwell.jar run genomic/wdl/consensus_risk.wdl --inputs genomic/wdl/inputs.example.json
 #
-# 构建镜像（在 risk/ 目录）：
+# Build the image (from the risk/ directory):
 #   docker build -t risk-wdl:latest -f wdl/Dockerfile .
 # =============================================================================
 
@@ -101,8 +101,8 @@ task RunConsensusRisk {
     mkdir -p snpEff
     tar -xf ~{snpeff_data_tarball} -C snpEff
 
-    # snpEff -dataDir 指向基因组库父目录（与 VariantRisk / xq/run_h1n1.sh 一致），
-    # tarball 常见结构为 snpEff/Influenza_A_H1N1/...，不一定有 data/ 子目录
+    # snpEff -dataDir points at the parent directory of the genome database (same as VariantRisk / xq/run_h1n1.sh),
+    # tarballs are commonly laid out as snpEff/Influenza_A_H1N1/... and do not always contain a data/ subdirectory
     SNPEFF_DATA_DIR=""
     predictor="$(find snpEff -type f \( -name 'snpEffectPredictor.bin' -o -name 'snpEffect_predictor.bin' \) 2>/dev/null | head -1 || true)"
     if [ -n "$predictor" ]; then

@@ -3,45 +3,45 @@ version 1.0
 # =============================================================================
 # Metagenomic Pathogen Detection Pipeline
 #
-# 病原体检测后半段；输入来自 stage0_qc.wdl，按 Stage 拆分为独立 WDL task：
+# Second half of pathogen detection; inputs come from stage0_qc.wdl and each stage is its own WDL task:
 #
-#   Stage 1        : 病原体数据库比对（minimap2 + sambamba，4 类并行）
-#   Stage 2        : 跨库仲裁（stage2_alignment_arbitrator.py）
-#   Stage 3        : 物种注释（stage3_taxon_assigner.py）
-#   Stage 4        : 基因组覆盖度指标（stage4_genome_metrics.py）
-#   Stage 5        : 综合报告（stage5_report_builder.py）
-#   Stage 6        : 可信度过滤（stage6_confidence_filter.py）
+#   Stage 1        : pathogen database alignment (minimap2 + sambamba, 4 databases in parallel)
+#   Stage 2        : cross-database arbitration (stage2_alignment_arbitrator.py)
+#   Stage 3        : taxonomic annotation (stage3_taxon_assigner.py)
+#   Stage 4        : genome coverage metrics (stage4_genome_metrics.py)
+#   Stage 5        : summary report (stage5_report_builder.py)
+#   Stage 6        : confidence filter (stage6_confidence_filter.py)
 #
-# 用法（Cromwell 示例）：
+# Usage (Cromwell example):
 #   java -jar cromwell.jar run pipeline.wdl --inputs inputs.example.json
 # =============================================================================
 
 workflow MetagenomicDetection {
   input {
-    # ── 样本信息 ─────────────────────────────────────────────────────────────
+    # -- Sample info -------------------------------------------------------------
     String  sample_id = "detection_sample"
 
-    # ── Stage 0 输出（PE 双端 / SE 单端）────────────────────────────────────
-    # sequence_file1 / sequence_file2 各自可为明文 FASTQ（.fastq/.fq）
-    # 或 gzip（.fastq.gz/.fq.gz）；两端压缩格式可不同。
+    # -- Stage 0 output (PE paired-end / SE single-end)------------------------------------
+    # sequence_file1 / sequence_file2 may each be plain FASTQ (.fastq/.fq)
+    # or gzip (.fastq.gz/.fq.gz); the two ends may use different compression.
     File    sequence_file1
     File?   sequence_file2
     Int?    post_host_reads
 
-    # ── 病原体参考数据库（.mmi；未启用类型可不传，勿写 ""）────────────────
+    # -- Pathogen reference DBs (.mmi; omit unused types, do not pass "")----------------
     String?  db_bacteria
     String?  db_virus
     String?  db_fungi
     String?  db_parasite
 
-    # ── 注释文件 ──────────────────────────────────────────────────────────────
+    # -- Annotation files --------------------------------------------------------------
     String   anno_pathogen
     String   anno_virus
     String   non_report_list
     String?  white_list
     String?  posstat_file
 
-    # ── 比对质量参数 ──────────────────────────────────────────────────────────
+    # -- Alignment quality ----------------------------------------------------------
     Float maprate_bacteria  = 0.8
     Float maprate_virus     = 0.7
     Float maprate_fungi     = 0.8
@@ -52,7 +52,7 @@ workflow MetagenomicDetection {
     Float highpos_cutoff    = 0.05
     Float shannon_cut       = 3.0
 
-    # ── Stage 6 参数 ──────────────────────────────────────────────────────────
+    # -- Stage 6 parameters ----------------------------------------------------------
     String stage6_lib_type             = "DNA"
     String stage6_product_type         = "DNA"
     Int    stage6_nonvir_topn          = 1000
@@ -61,22 +61,22 @@ workflow MetagenomicDetection {
     Float  stage6_fil_breadth          = 0.5
     Int    stage6_species_keep_limit   = 400
 
-    # ── 物种特殊处理 ──────────────────────────────────────────────────────────
+    # -- Species-specific handling ----------------------------------------------------------
     String special_aspergillus_genus_ids  = "Aspergillus"
     String special_salmonella_species_ids = "Salmonella enterica subsp. enterica serovar Typhi,Salmonella enterica subsp. enterica serovar Typhimurium,Salmonella enterica"
     Int    special_min_smrn               = 3
 
-    # ── 中间文件策略 ──────────────────────────────────────────────────────────
+    # -- Intermediate-file policy ----------------------------------------------------------
     Boolean keep_intermediate = false
     Boolean lean_io_mode      = true
 
-    # ── 运行时资源（runtime 参数）──────────────────────────────────────────────
-    String docker_image             # 镜像名称，如 mscan-detection:latest
-    Int    cpu_map     = 8          # Stage 1 每个数据库映射任务 CPU
-    Int    cpu_stage   = 4          # Stage 2–6 CPU
-    Int    mem_map_gb  = 64         # Stage 1 内存 (GB)
-    Int    mem_stage_gb = 16        # Stage 2–6 内存 (GB)
-    Int    disk_gb     = 500        # 每个任务磁盘 (GB)
+    # -- Runtime resources----------------------------------------------
+    String docker_image             # image name, e.g. mscan-detection:latest
+    Int    cpu_map     = 8          # CPU per Stage 1 database-mapping task
+    Int    cpu_stage   = 4          # Stage 2-6 CPU
+    Int    mem_map_gb  = 64         # Stage 1 memory (GB)
+    Int    mem_stage_gb = 16        # Stage 2-6 memory (GB)
+    Int    disk_gb     = 500        # disk per task (GB)
   }
 
   Boolean is_pe = defined(sequence_file2)
@@ -86,7 +86,7 @@ workflow MetagenomicDetection {
   Boolean enable_parasite = defined(db_parasite)
 
   # ===========================================================================
-  # Stage 1: 并行比对至各病原体数据库（条件调用）
+  # Stage 1: align to each pathogen database in parallel (conditional calls)
   # ===========================================================================
   if (enable_bacteria && defined(db_bacteria)) {
     call MapToDatabase as MapBacteria {
@@ -165,7 +165,7 @@ workflow MetagenomicDetection {
   }
 
   # ===========================================================================
-  # Stage 2: 跨库仲裁
+  # Stage 2: cross-database arbitration
   # ===========================================================================
   call Stage2Arbitration {
     input:
@@ -192,7 +192,7 @@ workflow MetagenomicDetection {
   }
 
   # ===========================================================================
-  # Stage 3: 物种注释
+  # Stage 3: taxonomic annotation
   # ===========================================================================
   call Stage3Taxonomy {
     input:
@@ -216,7 +216,7 @@ workflow MetagenomicDetection {
   }
 
   # ===========================================================================
-  # Stage 4: 基因组覆盖度指标
+  # Stage 4: genome coverage metrics
   # ===========================================================================
   call Stage4GenomeMetrics {
     input:
@@ -238,7 +238,7 @@ workflow MetagenomicDetection {
   }
 
   # ===========================================================================
-  # Stage 5: 综合报告
+  # Stage 5: summary report
   # ===========================================================================
   call Stage5Reporting {
     input:
@@ -269,7 +269,7 @@ workflow MetagenomicDetection {
   }
 
   # ===========================================================================
-  # Stage 6: 可信度过滤（最终报告）
+  # Stage 6: confidence filter (final report)
   # ===========================================================================
   call Stage6ConfidenceFilter {
     input:
@@ -303,20 +303,26 @@ workflow MetagenomicDetection {
     File?  final_report_filtered        = Stage6ConfidenceFilter.filtered_report
     File?  keep_species_list            = Stage6ConfidenceFilter.keep_species_list
     File?  keep_genus_list              = Stage6ConfidenceFilter.keep_genus_list
+    Array[File] depth_track_archives = [
+      Stage4GenomeMetrics.depth_tracks_bacteria_archive,
+      Stage4GenomeMetrics.depth_tracks_virus_archive,
+      Stage4GenomeMetrics.depth_tracks_fungi_archive,
+      Stage4GenomeMetrics.depth_tracks_parasite_archive
+    ]
   }
 }
 
 # =============================================================================
-# Task: Stage 1 — 单库比对（可复用 task，条件调用 4 次）
-#   minimap2 比对 + sambamba 过滤
+# Task: Stage 1 -- single-database alignment (reusable task, called up to 4 times)
+#   minimap2 alignment + sambamba filtering
 # =============================================================================
 task MapToDatabase {
   input {
     String  sample_id
     String  db_type       # bacteria | virus | fungi | parasite
-    File    db_file       # .mmi 参考数据库
-    File    sequence_file1      # PE R1 或 SE：.fastq/.fq 或 .fastq.gz/.fq.gz
-    File?   sequence_file2      # PE R2，格式同上（可与 R1 不同）；SE 时不传
+    File    db_file       # .mmi reference database
+    File    sequence_file1      # PE R1 or SE: .fastq/.fq or .fastq.gz/.fq.gz
+    File?   sequence_file2      # PE R2, same formats (may differ from R1); omit for SE
     Boolean is_pe
     Float   maprate
     Int     threads
@@ -336,7 +342,7 @@ task MapToDatabase {
     MAPRATE=~{maprate}
     OUT_BAM="${SAMPLE}.${DB_TYPE}.raw.bam"
 
-    # 大型数据库（细菌/真菌/寄生虫）需要 --split-prefix 防止内存溢出
+    # Large databases (bacteria/fungi/parasites) need --split-prefix to avoid running out of memory
     case "$DB_TYPE" in
       bacteria|fungi|parasite)
         SPLIT_OPT="--split-prefix ${SAMPLE}_tmp_${DB_TYPE}"
@@ -385,7 +391,7 @@ task MapToDatabase {
 }
 
 # =============================================================================
-# Task: Stage 2 — 跨库仲裁
+# Task: Stage 2 -- cross-database arbitration
 # =============================================================================
 task Stage2Arbitration {
   input {
@@ -417,7 +423,7 @@ task Stage2Arbitration {
 
     SAMPLE="~{sample_id}"
 
-    # 通过环境变量将 WDL 插值传给 Python，避免 true/false 语法问题
+    # Pass WDL interpolations to Python via environment variables to avoid true/false syntax issues
     export ENABLE_BACTERIA="~{enable_bacteria}"
     export ENABLE_VIRUS="~{enable_virus}"
     export ENABLE_FUNGI="~{enable_fungi}"
@@ -427,7 +433,7 @@ task Stage2Arbitration {
     export BAM_FUNGI="~{if defined(bam_fungi)        then select_first([bam_fungi])      else ''}"
     export BAM_PARASITE="~{if defined(bam_parasite)  then select_first([bam_parasite])   else ''}"
 
-    # CHECK_SIZE=0：Stage 2 的 raw BAM 由 MapToDatabase 直接产出，不含占位文件
+    # CHECK_SIZE=0: Stage 2 raw BAMs come directly from MapToDatabase and contain no placeholder files
     BAM_JSON=$(CHECK_SIZE=0 python3 /app/scripts/build_bam_json.py)
 
     export MISRATE="~{misrate}"
@@ -442,7 +448,7 @@ task Stage2Arbitration {
     python3 /app/stage2_alignment_arbitrator.py \
       "$SAMPLE" "$LIMITS_JSON" "$BAM_JSON" "$POSSTAT" "~{highpos_cutoff}"
 
-    # 生成缺失的占位文件（单库运行时部分文件可能不产出）
+    # Create missing placeholder files (some files are absent when only one database runs)
     for DB in bacteria virus fungi parasite; do
       F="${SAMPLE}.${DB}.stage2.pass.bam"
       [ -f "$F" ] || touch "$F"
@@ -469,12 +475,12 @@ task Stage2Arbitration {
 }
 
 # =============================================================================
-# Task: Stage 3 — 物种注释（LCA 分类）
+# Task: Stage 3 -- taxonomic annotation (LCA)
 # =============================================================================
 task Stage3Taxonomy {
   input {
     String  sample_id
-    File    bam_bacteria    # stage2 pass BAM（空文件表示未启用）
+    File    bam_bacteria    # stage2 pass BAM (an empty file means the database was not enabled)
     File    bam_virus
     File    bam_fungi
     File    bam_parasite
@@ -539,7 +545,7 @@ task Stage3Taxonomy {
 }
 
 # =============================================================================
-# Task: Stage 4 — 基因组覆盖度 & Shannon 熵
+# Task: Stage 4 -- genome coverage and Shannon entropy
 # =============================================================================
 task Stage4GenomeMetrics {
   input {
@@ -583,6 +589,90 @@ task Stage4GenomeMetrics {
     for DB in bacteria virus fungi parasite; do
       F="${SAMPLE}.${DB}.stage4.genome_metrics.tsv"
       [ -f "$F" ] || touch "$F"
+
+      DEPTH_DIR="${SAMPLE}.${DB}.stage4.depth_tracks"
+      mkdir -p "$DEPTH_DIR"
+
+      # Prebuild a binary coverage RLE for the query API. The RLE is archived together with the TSV,
+      # and the backend uploads it to object storage during archive sync and prefers the RLE.
+      python3 - "$DEPTH_DIR" <<'PY'
+import csv
+import gzip
+import json
+import os
+import sys
+
+depth_dir = sys.argv[1]
+headers = {"segment", "segmentid", "position", "chr"}
+
+for name in sorted(os.listdir(depth_dir)):
+    if not name.endswith(".tsv"):
+        continue
+
+    source = os.path.join(depth_dir, name)
+    segments = {}
+    record_count = 0
+    with open(source, "r", encoding="utf-8-sig", errors="replace", newline="") as handle:
+        for row in csv.reader(handle, delimiter="\t"):
+            if len(row) < 3:
+                continue
+            segment = row[0].strip()
+            if not segment or segment.lower() in headers:
+                continue
+            try:
+                position = int(row[1].strip())
+                depth = int(row[2].strip())
+                segment_length = int(row[3].strip()) if len(row) >= 4 and row[3].strip() else 0
+            except ValueError:
+                continue
+            if position <= 0:
+                continue
+
+            required = max(position, segment_length)
+            values = segments.get(segment)
+            if values is None:
+                values = bytearray(required)
+                segments[segment] = values
+            elif required > len(values):
+                values.extend(bytearray(required - len(values)))
+            values[position - 1] = 1 if depth > 0 else 0
+            record_count += 1
+
+    runs = []
+    previous = None
+    count = 0
+    refs_value = 0
+    for segment in sorted(segments):
+        values = segments[segment]
+        refs_value += len(values)
+        for value in values:
+            if previous is None:
+                previous = value
+                count = 1
+            elif value == previous:
+                count += 1
+            else:
+                runs.append([previous, count])
+                previous = value
+                count = 1
+    if previous is not None:
+        runs.append([previous, count])
+
+    target = source[:-4] + ".binary.rle.json.gz"
+    temporary = target + ".tmp"
+    payload = {
+        "version": 1,
+        "encoding": "binary-rle",
+        "refsValue": refs_value,
+        "recordCount": record_count,
+        "data": runs,
+    }
+    with gzip.open(temporary, "wt", encoding="utf-8", compresslevel=6) as handle:
+        json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temporary, target)
+PY
+
+      tar -czf "${DEPTH_DIR}.tar.gz" "$DEPTH_DIR"
     done
   >>>
 
@@ -591,6 +681,10 @@ task Stage4GenomeMetrics {
     File metrics_virus    = "~{sample_id}.virus.stage4.genome_metrics.tsv"
     File metrics_fungi    = "~{sample_id}.fungi.stage4.genome_metrics.tsv"
     File metrics_parasite = "~{sample_id}.parasite.stage4.genome_metrics.tsv"
+    File depth_tracks_bacteria_archive = "~{sample_id}.bacteria.stage4.depth_tracks.tar.gz"
+    File depth_tracks_virus_archive    = "~{sample_id}.virus.stage4.depth_tracks.tar.gz"
+    File depth_tracks_fungi_archive    = "~{sample_id}.fungi.stage4.depth_tracks.tar.gz"
+    File depth_tracks_parasite_archive = "~{sample_id}.parasite.stage4.depth_tracks.tar.gz"
   }
 
   runtime {
@@ -602,7 +696,7 @@ task Stage4GenomeMetrics {
 }
 
 # =============================================================================
-# Task: Stage 5 — 综合报告（Priority Panel）
+# Task: Stage 5 -- summary report (Priority Panel)
 # =============================================================================
 task Stage5Reporting {
   input {
@@ -666,7 +760,7 @@ with opener(path, "rt") as fh:
     export METRICS_FUNGI="~{metrics_fungi}"
     export METRICS_PARASITE="~{metrics_parasite}"
 
-    # build_profile_json.py 输出两行：第 1 行 anno JSON，第 2 行 cov JSON
+    # build_profile_json.py prints two lines: line 1 is anno JSON, line 2 is cov JSON
     PROFILE_OUTPUT=$(python3 /app/scripts/build_profile_json.py)
     ANNO_JSON=$(echo "$PROFILE_OUTPUT" | sed -n '1p')
     COV_JSON=$(echo  "$PROFILE_OUTPUT" | sed -n '2p')
@@ -678,7 +772,7 @@ with opener(path, "rt") as fh:
       "~{special_salmonella_species_ids}" \
       "~{special_min_smrn}"
 
-    # ── 生成 sample_overview ──────────────────────────────────────────────
+    # -- Build sample_overview ----------------------------------------------
     BAC=0; VIR=0; FUN=0; PAR=0
     ACC="~{stage2_read_accounting}"
     if [ -f "$ACC" ]; then
@@ -710,7 +804,7 @@ with opener(path, "rt") as fh:
 }
 
 # =============================================================================
-# Task: Stage 6 — 可信度过滤
+# Task: Stage 6 -- confidence filter
 # =============================================================================
 task Stage6ConfidenceFilter {
   input {
@@ -751,7 +845,7 @@ task Stage6ConfidenceFilter {
       "~{stage6_fil_breadth}" \
       "~{stage6_species_keep_limit}"
 
-    # 生成占位文件保证输出声明可解析（文件名须与 output 声明完全一致）
+    # Write placeholder files so output declarations resolve (filenames must match the output block exactly)
     [ -f "${SAMPLE}.stage6.priority_with_confidence.tsv" ] || touch "${SAMPLE}.stage6.priority_with_confidence.tsv"
     [ -f "${SAMPLE}.stage6.priority_retained.tsv"        ] || touch "${SAMPLE}.stage6.priority_retained.tsv"
     [ -f "${SAMPLE}.stage6.priority_filtered.tsv"        ] || touch "${SAMPLE}.stage6.priority_filtered.tsv"

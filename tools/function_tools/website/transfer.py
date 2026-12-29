@@ -51,7 +51,9 @@ async def website_connections(ctx: RunContextWrapper[AgentRunContext]) -> Functi
 
 @bio_function_tool(timeout=60)
 async def website_search(ctx: RunContextWrapper[AgentRunContext], site_id: str, query: str = '', offset: int = 0) -> FunctionResult[TransferResult]:
-    """Search owned projects, samples and file resources at a linked website. Use exact returned resource IDs for pulling. Results are paginated."""
+    """Search owned projects, samples and file resources at a linked website. Use exact returned resource IDs for pulling. Results are paginated.
+    For MSCAN replication rate reference lookup use growth:coptr:species:NAME or
+    growth:coptr:taxid:ID (mtrac for RNA). Return the accession for user selection."""
     return await submit(ctx,'website_search',site_id,'search',{'query':query,'offset':max(0,offset)})
 
 @bio_function_tool(timeout=60)

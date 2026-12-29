@@ -1,10 +1,10 @@
 version 1.0
 
-## PHI-base 宏基因组注释（reads，不组装）
+## PHI-base metagenome annotation (reads, no assembly)
 ##
-## FASTQ -> DIAMOND blastx。可选 R2 只作为第二条 FASTQ 一起检索，不做 PE 配对。
-## 全部运行参数在 input 中，不读取 config.yaml。
-## 数据库以 String 路径传入，由运行环境挂载，Cromwell 不本地化。
+## FASTQ -> DIAMOND blastx. Optional R2 is searched as a second FASTQ and is not treated as paired-end.
+## All runtime parameters are workflow inputs; config.yaml is not read.
+## Databases are passed as String paths and mounted by the runtime; Cromwell does not localize them.
 
 workflow PhiAnnotatorMetagenome {
   input {

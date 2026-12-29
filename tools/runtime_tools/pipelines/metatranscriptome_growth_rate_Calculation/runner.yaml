@@ -4,11 +4,11 @@ description: Estimate growth rates from metatranscriptomic reads or an existing 
 visibility: public
 use_when:
 - the user wants mTRAc growth-rate estimates from metatranscriptomic reads or an existing MGS input
-- the user has one reference genome FASTA for the target assembly
+- the user selects an MSCAN assembly accession or supplies a reference FASTA
 avoid_when:
 - the user wants CoPTR replication-rate estimates from metagenomic DNA reads
 - the user still needs read quality control, adapter trimming, or host removal
-input_summary: Required reference genome FASTA and either read 1 with optional read 2 or an existing MGS input; optional extra MGS files and sample settings.
+input_summary: Metatranscriptome (mTRAc) requires reads or an MGS input. Ask for a reference by Species, Taxid or uploaded FASTA. Require a user-selected MSCAN assembly_accession or an assembly_fasta upload.
 output_summary: One CSV containing the sample's mTRAc growth-rate estimates.
 limitations: Provide read1 or mgs_input; read2 must accompany read1. The task image must include mTRAc HMM resources, prediction models, and run_mtrac_sample.sh. Reference marker recovery must meet min_markers.
 examples:
@@ -25,17 +25,8 @@ timeout: 86400
 resources:
   max_cores: 16
   max_memory_mb: 65536
+fallback_input_slot: mgs_input
 inputs:
-  assembly_fasta:
-    label: Reference genome FASTA
-    wdl_key: StrainMTRAcV2.assembly_fasta
-    required: true
-    accepts:
-    - .fasta
-    - .fa
-    - .fna
-    - .fas
-    description: One uncompressed reference genome FASTA used to build the mTRAc database.
   read1:
     label: Read 1 FASTQ
     wdl_key: StrainMTRAcV2.fastq_r1
@@ -67,7 +58,23 @@ inputs:
     required: false
     multiple: true
     description: Optional array of additional workspace files.
+  assembly_fasta:
+    label: Reference genome FASTA
+    wdl_key: StrainMTRAcV2.assembly_fasta
+    required: false
+    accepts:
+    - .fasta
+    - .fa
+    - .fna
+    - .fas
+    description: One uncompressed reference genome FASTA used to build the mTRAc database.
 param_overrides:
+  assembly_accession:
+    wdl_key: StrainMTRAcV2.assembly_fasta
+    assembly_dir: /data/zhaomh/program/database/strain_database/coptr/ref_genomes
+    required_unless_input: assembly_fasta
+    type: string
+    description: Ask for a species or Taxid to search MSCAN and have the user select a versioned GCA or GCF assembly accession, or request an uploaded reference FASTA instead.
   sample_id:
     wdl_key: StrainMTRAcV2.sample_id
     default: T1

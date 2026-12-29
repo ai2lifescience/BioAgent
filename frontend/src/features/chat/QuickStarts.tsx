@@ -130,6 +130,10 @@ export function QuickStarts({ pipelines, capabilities, onChoose }: { pipelines: 
     : null;
   const pipelinePrompt = (entry: Pipeline) => {
     const label = entry.display_name || entry.name;
+    if (entry.name === 'metagenomic_growth_rate_Calculation' || entry.name === 'metatranscriptome_growth_rate_Calculation') {
+      const workflow = entry.name.startsWith('metagenomic_') ? 'Metagenome (CoPTR)' : 'Metatranscriptome (mTRAc)';
+      return `Run the ${label} pipeline (pipeline_name: ${entry.name}). Growth workflow: ${workflow}. Ask me for reads and a reference by Species, Taxid, or Upload FASTA. For Species or Taxid, show the MSCAN assembly accession and let me select it before planning.`;
+    }
     return `Run the ${label} pipeline (pipeline_name: ${entry.name}). Use any parameter values from my request and ask me for missing required values before executing.`;
   };
   const filteredPipelines = useMemo(() => {
