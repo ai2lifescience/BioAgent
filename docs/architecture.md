@@ -18,18 +18,19 @@ The system has four principles:
 
 ## System map
 
-![A researcher guides the Harness, which exchanges actions and observations with the LLM, calls tools and connects to the Intelligent workspace. Twelve research functions appear below the workspace.](images/system_architecture_with_results.png)
+![A researcher guides the Harness, which coordinates the LLM and tools. The Intelligent workspace routes files to pipeline inputs and result viewers. The Biological Data Viewers panel illustrates genomic data, sample comparisons, trees, plots and reports.](images/system_architecture_with_results.png)
 
-*Figure 1. The Intelligent workspace matches uploaded, intermediate, and generated
-files to pipeline inputs. File types and table schemas determine which
-[viewers](visualizations.md) the workspace uses to display results.*
+*Figure 1. The Intelligent workspace matches files to pipeline inputs and
+result viewers. Pipeline2Agent uses the file type, table columns and result
+metadata to [select a view](#biological-data-viewers).*
 
-The **Research workflows** panel groups twelve functions in three rows.
-The first covers genome assembly, analysis, annotation and molecular typing.
-The second shows growth rate, abundance, taxonomic identification and phylogeny.
-The last pairs risk assessment with SARS-CoV-2 tracing and coding with evidence
-synthesis. The illustrations are schematic. The [usage examples](usage_examples.md)
-show the actual interface and outputs.
+The **Biological Data Viewers** panel illustrates twelve examples of data
+and reports that researchers can explore. Pipeline2Agent combines specialized
+views with general tools for displaying tables, plots and reports. For
+example, a Newick file opens as a phylogenetic tree, an abundance matrix
+as stacked bars and a Plotly ordination chart as an interactive scatterplot.
+The [viewer guide](biological_data_viewers.md) explains the supported formats
+and controls. The [usage examples](usage_examples.md) show actual results.
 
 The diagram below traces requests through the SDK, durable services, and
 website integration. Arrows indicate calls or data flow. `<->` indicates a
@@ -142,6 +143,7 @@ agent implementation.
 | Tool composition | Small typed FunctionTools plus Agent-as-tool specialists that can be combined for multi-step work |
 | Session continuity | SDK conversation history, application metadata, resumable approvals, and session-scoped state |
 | Workspace isolation | A persistent SDK sandbox with validated workspace-relative paths and host-path redaction |
+| [Biological data viewers](#biological-data-viewers) | Browser components that match result files to interactive views using artifact metadata, file types and table columns |
 | Durable execution | SQLite-backed queues and detached workers for agent runs, knowledge ingestion, and pipelines |
 | Streaming and observability | SDK event normalization, persisted sequence numbers, SSE delivery, polling, traces, and runtime evidence |
 | Approval control | Serializable SDK RunState, explicit approval decisions, and approval-aware pipeline operations |
@@ -301,6 +303,28 @@ The full web client and the embedded assistant use the same
 shared payload types in `frontend/src/types.ts`. Page state stays in `App.tsx`
 or `features/assistant/AssistantPage.tsx`; shared request serialization does not
 diverge between the two entry points.
+
+### Biological data viewers
+
+The agent returns files and structured metadata with its answer. The browser
+uses that information to select a viewer without another model call.
+
+- **Chat and Workspace share file previews.** [ArtifactView](../frontend/src/features/messages/ArtifactView.tsx)
+  collects outputs associated with the answer. [ChatResults](../frontend/src/features/messages/ChatResults.tsx)
+  opens the selected file in [FilePreview](../frontend/src/features/workspace/FilePreview.tsx),
+  the same component that Workspace uses for files in the session.
+- **File type and table contents determine the view.** A Newick file opens as
+  a tree. For CSV and TSV files, the browser checks the columns and, for
+  abundance matrices, the first data row. A taxonomic profile opens as a
+  sunburst, a sample-by-taxon matrix as stacked bars, and an unrecognized
+  table as a searchable grid. Users can inspect the rows behind a chart.
+- **Genome maps and structures have dedicated chat cards.** Expanding
+  **Genome browser** loads the map's reference and annotations into IGV.js.
+  The **3D structure** card opens automatically and loads the PDB or mmCIF
+  file into 3Dmol.js.
+
+The [biological data viewer guide](biological_data_viewers.md) lists the
+supported data types, matching rules, controls and preview limits.
 
 ## Streaming, polling, and approvals
 

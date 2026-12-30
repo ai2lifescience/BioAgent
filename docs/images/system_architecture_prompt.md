@@ -2,13 +2,25 @@
 
 ## Current figure
 
-The [source SVG](system_architecture_with_results.svg) places **Research workflows**
-below the Intelligent workspace. The `#research-workflows` group contains
-the heading and the `#workflow-modules` grid. The twelve editable modules
-match [Figure 3](figure3_research_workflows.svg) in three rows of four.
-Keep their titles, illustrations, colors and order together.
+The [source SVG](system_architecture_with_results.svg) places **Biological
+Data Viewers** below the Intelligent workspace. Keep **Pipeline inputs** and
+**Result viewers** as the two destinations in the workspace, with the original
+bar chart icon beside **Result viewers**.
 
-The main diagram uses Lato with Arial as a fallback. The panel fills are
+The `#biological-data-viewers` group contains the heading and the
+`#viewer-examples` grid. It uses the illustrations, colors and order from
+[Figure 3](figure3_research_workflows.svg). Each title names the data or
+output a researcher can inspect. Keep the twelve examples in these three rows.
+
+| First column | Second column | Third column | Fourth column |
+| --- | --- | --- | --- |
+| Assembled contigs | Genome tracks | Gene annotations | Molecular typing |
+| Growth rate | Relative abundance | Taxonomic profiles | Phylogenetic trees |
+| Variant risk | Molecular tracing | Code and figures | Research reports |
+
+The main diagram uses Lato with Arial as a fallback. Set the five section
+headings **LLM**, **Harness**, **Tools**, **Intelligent workspace** and
+**Biological Data Viewers** in 46 px Lato Black (weight 900). The panel fills are
 `#E8F2FD` for LLM, `#F4EEFD` for Harness, `#EBF9F6` for Tools, and
 `#EAF3FC` for the workspace. The SVG embeds the researcher, protein and
 literature artwork. Clip paths keep each illustration in its own viewport.
