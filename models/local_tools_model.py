@@ -63,6 +63,13 @@ def wire_input(items, shell_name="pipeline_shell"):
         elif item.get("type") == "custom_tool_call_output":
             converted.append({"type": "function_call_output", "call_id": item["call_id"],
                               "output": item["output"]})
+        elif item.get("role") == "developer":
+            # OpenRouter maps `developer` messages to system instructions on
+            # Gemini, which leaves any preceding `assistant` turn at the end
+            # and triggers Gemini's "does not support assistant prefill" 400.
+            # Keep `developer` in SDK session history, but send as `user` on
+            # the wire so post-monitoring resume turns always end on `user`.
+            converted.append({**item, "role": "user"})
         else:
             converted.append(item)
     return converted
