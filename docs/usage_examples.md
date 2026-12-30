@@ -23,7 +23,7 @@ A comprehensive, screenshot-guided collection of **11 end-to-end scientific rese
 | 8 | [NCBI φX174 Genome, ORFs & IGV Browser](#8-live-ncbi-viral-genome-acquisition-orfs--igv-genome-browser) | Live NCBI RefSeq `NC_001422.1` | `ncbi_retrieval`, `sequence_find_orfs`, `genome_render_map`, `python_execute` | Embedded **IGV Genome Browser**, inline Plotly sliding-window GC% | ✅ Completed (`06131e9b`) |
 | 9 | [NDM-1 Carbapenemase (3SPU) 3Dmol & B-Factors](#9-ndm-1-carbapenemase-pdb-3spu-3d-structure--loop-flexibility) | Live RCSB PDB `3SPU` (mmCIF) | `pdb_download`, `structure_inspect`, `python_execute` | Interactive **3Dmol** viewer (5 chains, Zn²⁺), Plotly Cα B-factor track | ✅ Completed (`6c907c47`) |
 | 10 | [NDM-1 UniProt RAG & PubMed Literature Synthesis](#10-evidence-grounded-ndm-1-uniprot-rag--pubmed-literature-synthesis) | Live UniProt `C7C422` + PubMed corpus | `knowledge_ingest`, `knowledge_retrieve`, `pubmed_search`, `evidence_retrieve`, `report_review`, `report_synthesize`, `report_write`, `file_inspection` | Workspace Markdown report preview, structured PMID evidence tables | ✅ Completed (`11fa0be2`) |
-| 11 | [SARS-CoV-2 Genomic Traceback (`traceback_covid19`)](#11-sars-cov-2-genomic-traceback-with-single-sequence-guard) | Multi-FASTA SARS-CoV-2 consensus (`query.fasta`, 5 seqs) | Single-sequence FASTA guard (`max_records=1`), `python_execute`, `traceback_covid19` (MAFFT + Valkyrie + FastTree) | Pre-submission validation guard, Ranked Genotype Table Explorer (`JN.1`, score `0.88458`) | ✅ Completed (`f95d22ab`) |
+| 11 | [SARS-CoV-2 Genomic Traceback (`traceback_covid19`)](#11-sars-cov-2-genomic-traceback-with-single-sequence-guard) | Multi-FASTA SARS-CoV-2 consensus (`query.fasta`, 5 seqs) | Single-sequence FASTA guard (`max_records=1`), `python_execute`, `traceback_covid19` (MAFFT + Valkyrie + FastTree), remote artifact import | Pre-submission guard, Ranked Genotype Table Explorer, Ranking/Divergence, Mutation Genome Map & Rooted FastTree Phylogeny figures | ✅ Completed (`f95d22ab`) |
 
 ---
 
@@ -424,9 +424,11 @@ GC%, and save an interactive Plotly scatter chart `contig_length_gc.plotly.json`
 - **Key Verified Findings:**
   - **Turn 1 (Single-sequence guard):** Blocked planning before Cromwell, reported `min_records: 1` / `max_records: 1`, and listed all 5 sequences (`QB150279.1`, `QB150277.1`, `QB150275.1`, `QB150274.1`, `QB150266.1`) with lengths (`29,720–29,723 bp`), GC% (`37.82%–37.89%`), and N counts (`0` except `QB150277.1` with `160 N`).
   - **Turn 2 (Extraction & Traceback on `QB150279.1`):** Extracted `QB150279.1` (`SARS-CoV-2/human/USA/WI-WSLH-2601781/2026`, `29,723 bp`) into `QB150279_1.fasta` and completed `traceback_covid19`:
-    - **Closest lineage cluster:** **`JN.1`** (with sublineages `JN.1.39`, `JN.1.45`, and `JN.1.9` among top hits).
-    - **Top match (#1):** `EPI_ISL_19147332` (`V5176466`) — Score `0.88458`, Lineage `JN.1`, 35 total mutation differences (2 subject-private: `22995C/A`, `22896T/A`; 33 query-private).
-    - **Generated outputs:** `ResultGenotypeRank.tsv`, `tree_file` (FastTree), `mutation_result`, `ResultGenotypeRank.tsv.mutlist`, `ResultGenotypeRank.tsv.mutlist.snp.fa`, `mafft_result`, `combined.fa`, and `results.zip`.
+    - **Closest lineage cluster:** **`JN.1`** (all 50 top Valkyrie hits in the JN.1 clade: `JN.1`: 47, `JN.1.39`: 1, `JN.1.45`: 1, `JN.1.9`: 1; scores `0.877237–0.88458`, `35–38` nucleotide differences).
+    - **Top match (#1):** `EPI_ISL_19147332` (`V5176466`) — Score `0.88458`, Lineage `JN.1`, 35 total mutation differences (2 subject-private: `22995C/A`, `22896T/A`; 33 query-private), patristic distance `0.2108` subst./site.
+  - **Turn 3 (Remote artifact import, mutation profiling & custom visualizations):** Imported `ResultGenotypeRank.tsv`, `mutation_result`, `tree_file`, and `ResultGenotypeRank.tsv.mutlist`, then ran `python_execute` to generate 2 annotated CSV tables (`traceback_summary_top50.csv`, `query_mutations_annotated.csv`) and 3 publication figures:
+    - **Phylogenetic placement:** Rooted on `Wuhan-Hu-1`, `QB150279.1` forms a supported sister clade with `V5182169` (`EPI_ISL_19175430`, rank `#6`, SH-like support `0.763`, patristic distance `0.2151`) nested with `V5176466` (`EPI_ISL_19147332`, rank `#1`, support `0.826`).
+    - **Mutation profile (154 total variants: 148 SNPs, 6 deletions):** **120 shared JN.1 backbone variants** (including all 6 characteristic in-frame deletions in ORF1a, Spike, and N present in 50/50 top hits) and **34 query-private SNPs**, strongly enriched in **Spike** (`75/154 = 48.7%` total; `15/34 = 44.1%` query-private, including 7 RBD and 5 NTD private SNPs).
 
 ### Prompts
 
@@ -440,6 +442,9 @@ Turn 2:
 Good catch! Please extract just `QB150279.1` from `query.fasta` into a single-sequence FASTA file
 `QB150279_1.fasta` (declare it in `output_paths` with `python_execute`), then plan `traceback_covid19`
 using `QB150279_1.fasta` as `query_fasta` with default Valkyrie/FastTree resources and request execution approval.
+
+Turn 3:
+import for detailed parsing/visualization
 ```
 
 ### Live Screenshots
@@ -448,10 +453,22 @@ using `QB150279_1.fasta` as `query_fasta` with default Valkyrie/FastTree resourc
 
 ![Task 11 single-sequence guard](images/usage_examples/t11_01_single_seq_guard.png)
 
-**Step 2 — Completed `traceback_covid19` Run on Extracted `QB150279.1` (`JN.1` cluster) & Pinned Example Sidebar:**
+**Step 2 — Completed Turn 3 Detailed Phylogenetic & Mutation Summary (with Pinned Example Sidebar):**
 
 ![Task 11 traceback completed](images/usage_examples/t11_02_traceback_completed.png)
 
 **Step 3 — Interactive Table Explorer (`ResultGenotypeRank.tsv` showing ranked `JN.1` traceback hits):**
 
 ![Task 11 genotype rank table](images/usage_examples/t11_03_genotype_rank_table.png)
+
+**Step 4 — Top-15 Traceback Match Ranking & Score-vs-Divergence (`traceback_ranking_and_lineages.png`):**
+
+![Task 11 ranking and lineages](images/usage_examples/t11_04_ranking_lineages.png)
+
+**Step 5 — Genome-Wide Mutation Track & Gene/Subregion Distribution (`query_mutation_genome_map.png`):**
+
+![Task 11 mutation genome map](images/usage_examples/t11_05_mutation_genome_map.png)
+
+**Step 6 — Rooted FastTree Phylogeny & Closest-15 Patristic Distance (`traceback_phylogeny.png`):**
+
+![Task 11 traceback phylogeny](images/usage_examples/t11_06_traceback_phylogeny.png)
