@@ -306,18 +306,44 @@ diverge between the two entry points.
 
 ### Biological data viewers
 
-The agent returns files and structured metadata with its answer. The browser
-uses that information to select a viewer without another model call.
+The agent uses the LLM to interpret the research question, plan the analysis
+and choose tools. Once the tools return files and metadata, the browser
+handles [schema-aware viewer selection](biological_data_viewers.md#schema-aware-viewer-selection).
+The browser applies deterministic rules without another model call. Chat
+and Workspace use the same rules for shared file previews.
+
+The diagram traces three common paths from a result to a viewer.
+
+```text
+Research question and available data
+    |
+    v
+Agent plans the analysis and calls tools
+    |
+    v
+Result files and metadata
+    |
+    +-- Genome map or structure --> Dedicated chat card
+    |
+    +-- Interactive results ----+
+                                |
+Workspace preview --------------+--> Shared file preview
+                                         |
+                                         +-- Newick --> Phylogenetic tree
+                                         +-- CSV or TSV
+                                                |
+                                                +-- Known schema --> Chart
+                                                +-- No match --> Table
+```
 
 - **Chat and Workspace share file previews.** [ArtifactView](../frontend/src/features/messages/ArtifactView.tsx)
   collects outputs associated with the answer. [ChatResults](../frontend/src/features/messages/ChatResults.tsx)
   opens the selected file in [FilePreview](../frontend/src/features/workspace/FilePreview.tsx),
   the same component that Workspace uses for files in the session.
-- **File type and table contents determine the view.** A Newick file opens as
-  a tree. For CSV and TSV files, the browser checks the columns and, for
-  abundance matrices, the first data row. A taxonomic profile opens as a
-  sunburst, a sample-by-taxon matrix as stacked bars, and an unrecognized
-  table as a searchable grid. Users can inspect the rows behind a chart.
+- **Table detection follows a fixed order.** For CSV and TSV files the
+  browser checks for a taxonomic profile, an abundance matrix, segment
+  coverage and annotated variants, in that order. If no schema matches,
+  the table explorer still lets the researcher search and sort the rows.
 - **Genome maps and structures have dedicated chat cards.** Expanding
   **Genome browser** loads the map's reference and annotations into IGV.js.
   The **3D structure** card opens automatically and loads the PDB or mmCIF
