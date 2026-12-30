@@ -4,9 +4,17 @@ Pipeline2Agent has built-in viewers for taxonomic profiles, abundance matrices,
 phylogenetic trees, variants and coverage. It also integrates IGV.js for genome
 annotations and 3Dmol.js for molecular structures.
 
-The two TSV files below illustrate how Pipeline2Agent uses the data columns to
-choose a view. A sunburst shows which taxa make up one sample. Stacked bars
-show how composition varies across 48 samples.
+## Intelligent biological data visualization
+
+Pipeline2Agent chooses a view for each supported result using its file format,
+table structure and the metadata returned by the analysis tools. You can
+explore different kinds of biological data in the same conversation without
+specifying a chart for each file.
+
+The two results below are both TSV files. In the first, each row describes
+a taxon in one sample. A sunburst shows how much each taxon contributes.
+In the second, each row describes a sample and each column after the sample
+ID represents a taxon. Stacked bars make it easy to compare all 48 samples.
 
 | One sample · Taxonomic profile | Multiple samples · Abundance matrix |
 | :---: | :---: |
@@ -58,12 +66,30 @@ coverage, a Plotly chart, an HTML report and a searchable table. The
 
 ## How Pipeline2Agent chooses a viewer
 
-The browser checks the file extension first. For CSV and TSV files it checks
-the header and requires at least one data row. It ignores case and surrounding
-spaces in column names. A filename such as `abundance.tsv` can suggest a chat
-tab label, but the columns determine the view.
+The [agent plans the analysis](architecture.md#biological-data-viewers).
+Once the results are available, the browser applies the same rules each
+time you open a file. Choosing the viewer requires no additional model call.
 
-The first matching rule wins.
+- **Result metadata** identifies genome maps and molecular structures for
+  dedicated chat cards. A genome map also tells the browser which reference
+  sequence belongs with the annotations.
+- **File type** determines how the browser reads a preview. For example,
+  `.nwk` identifies a Newick tree, while `.tsv` identifies a table whose
+  columns need further inspection.
+- **Table schema** describes what the rows and columns represent. The browser
+  checks the column names and, for an abundance matrix, the values in the
+  first data row.
+
+### Schema-aware viewer selection
+
+For example, a file named `abundance.tsv` with columns `name`, `rank` and
+`count` opens as a taxonomic profile. The filename can suggest the chat tab
+label, but the columns determine the chart. If the file contains only
+`sample_id` and `count`, it opens as a searchable table instead.
+
+For CSV and TSV files, the browser requires a header and at least one data
+row to select a chart. It ignores case and surrounding spaces in column
+names and uses the first matching rule below.
 
 | View | Matching rule |
 | --- | --- |
@@ -72,6 +98,11 @@ The first matching rule wins.
 | Coverage | A `segment` column and either a `depth` column or a header containing `mean_depth`. |
 | Variants | One position column (`position`, `pos`, `nt_pos` or `aa_pos`) and one of `variant_effect`, `amino_acid_variant`, `nucleotide_change`, `alt` or `immune_escape_risk`. |
 | Table | Any other CSV or TSV. For instance, a table with only `position` and `gene` opens as a table. |
+
+These rules recognize familiar layouts. A table with unfamiliar column names
+may open in the table explorer, and a matching header alone cannot establish
+the biological meaning of the values. Use **Table** to check the data behind
+a chart.
 
 Workspace displays FASTA, BED, GFF, GTF and VCF files as text. For example,
 a raw VCF opens as text, while a CSV with `position` and `alt` columns opens
