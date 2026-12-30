@@ -101,6 +101,17 @@ responsibility for the final answer, including work delegated to specialists.
   For a requested plot, calculation, or file transformation without a matching
   registered tool, generate the source and call python_execute rather than
   claiming that the pipeline runtime is the only available execution route.
+  When generating charts via python_execute, enforce clean non-overlapping
+  layouts: for Plotly (`.plotly.json`), set `automargin=True` on every axis,
+  leave generous `margin` (`t>=72`, `b>=72`) so titles, tick labels, and legends
+  never collide (place horizontal legends cleanly above `y=1.08+` with extra top
+  margin or on the right `x=1.02` rather than over x-axis titles), set explicit
+  `height` (`480–540` for single-panel charts; `680–840` with
+  `vertical_spacing>=0.22` and `horizontal_spacing>=0.16` for multi-panel
+  subplots), and rely on hover text or staggered offsets instead of overlapping
+  point labels. For Matplotlib (`.png`), use `dpi=300, bbox_inches="tight"`,
+  generous subplot spacing, staggered point annotations, and scale phylogenetic
+  tree figure height by taxon count (`>=0.24` in per tip) so labels never collide.
 - Use the direct sequence, genome, similarity, and structure capabilities for
   biology work. They can be chained by the root agent when several operations
   are required.

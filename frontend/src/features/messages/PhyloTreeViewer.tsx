@@ -124,6 +124,11 @@ function buildRectangularLayout(root: TreeNode, useBranchLengths: boolean, viewp
   return { nodes, width, height, leafCount: leaves.length, maxDepth };
 }
 
+function formatRadialLabel(name: string) {
+  if (name.length <= 24) return name;
+  return `${name.slice(0, 8)}…${name.slice(-14)}`;
+}
+
 function buildRadialLayout(root: TreeNode, viewportWidth: number) {
   const leaves: TreeNode[] = [];
   const collect = (n: TreeNode) => {
@@ -132,10 +137,12 @@ function buildRadialLayout(root: TreeNode, viewportWidth: number) {
   };
   collect(root);
 
-  const labelSpace = tipLabelWidth(leaves);
-  const RADIUS = Math.max(52, Math.min(260, viewportWidth / 2) - labelSpace);
+  const longestLabel = leaves.reduce((m, l) => Math.max(m, formatRadialLabel(l.name).length), 0);
+  const labelSpace = Math.min(185, Math.max(72, Math.ceil(longestLabel * 7.2) + 16));
+  const canvasSide = Math.min(Math.max(360, viewportWidth - 24), 520);
+  const RADIUS = Math.max(64, Math.floor(canvasSide / 2) - labelSpace);
   const CY = RADIUS + labelSpace;
-  const CX = Math.max(viewportWidth / 2, CY);
+  const CX = Math.max(Math.floor(viewportWidth / 2), CY);
   let maxDepth = 0;
   const depthScan = (n: TreeNode, d: number) => {
     const cur = d + (n.length || 0.01);
@@ -318,7 +325,8 @@ export function PhyloTreeViewer({ newick, title }: { newick: string; title?: str
                       transform={`rotate(${flip ? deg + 180 : deg}, ${n.x}, ${n.y})`}
                       className="phylo-tip-label"
                     >
-                      {n.node.name}
+                      <title>{n.node.name}</title>
+                      {formatRadialLabel(n.node.name)}
                     </text>
                   )}
                 </g>
