@@ -127,7 +127,7 @@ def _compact_catalog_entry(entry: dict) -> dict:
     for slot, spec in (entry.get("inputs") or {}).items():
         inputs[slot] = {
             key: spec[key]
-            for key in ("label", "required", "accepts", "multiple", "description")
+            for key in ("label", "required", "accepts", "multiple", "min_records", "max_records", "description")
             if key in spec and spec[key] not in ("", False, [])
         }
 

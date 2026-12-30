@@ -67,6 +67,12 @@ parameter or assembly_fasta upload. With reads alone, ask the main agent to
 offer Species, Taxid or Upload FASTA and look up the MSCAN reference. Never
 infer an accession or substitute a default, a species name or a Taxid for it.
 
+When a catalog input declares max_records (for example max_records: 1 on
+traceback_covid19) or plan validation rejects a multi-sequence FASTA, do NOT
+submit it. Tell the main agent the exact sequence-count limit and ask it to
+inform the user, list the FASTA sequence IDs, and offer either to run one
+selected sequence or to split the multi-FASTA into single-sequence files first.
+
 Inspect catalog and session files, reuse known paths, then plan. Choose a
 pipeline by its display name, description, use_when, avoid_when, inputs, and
 limitations. Treat entries marked visibility=internal as demonstrations and

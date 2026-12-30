@@ -3,14 +3,15 @@ display_name: COVID-19 Traceback
 description: Compare a query sequence with a configured reference, calculate genotype distance with Valkyrie resources, derive an SNP sequence, and build a FastTree tree.
 visibility: public
 use_when:
-- the user has a query FASTA and wants reference-based genotype distance, SNP sequence, and phylogenetic tree results
+- the user has a single-sequence query FASTA (exactly 1 sequence) and wants reference-based genotype distance, SNP sequence, and phylogenetic tree results
 - the configured Valkyrie and indel resources are available at paths visible to the Cromwell task container
 avoid_when:
+- the query FASTA contains more than 1 sequence (multi-FASTA must be split or one sequence selected first)
 - the user has raw FASTQ reads that still need quality control or assembly
 - the user wants unrestricted clinical interpretation or a general pathogen screen
-input_summary: One query FASTA; the reference FASTA, Valkyrie files, and indel information are deployment-managed resources.
+input_summary: One single-sequence query FASTA (exactly 1 FASTA record per run); the reference FASTA, Valkyrie files, and indel information are deployment-managed resources.
 output_summary: Combined FASTA, multiple-sequence alignment, mutation list, genotype distance results, SNP sequence, and FastTree Newick tree.
-limitations: Results depend on the configured reference and Valkyrie resources, method selection, Docker image, sequence quality, and Cromwell execution. The reference and supporting files must already be visible inside the task container.
+limitations: Accepts exactly one query sequence per run; passing a multi-FASTA file is rejected before planning because multi-sequence inputs can hang or fail. Results depend on the configured reference and Valkyrie resources, method selection, Docker image, sequence quality, and Cromwell execution. The reference and supporting files must already be visible inside the task container.
 examples:
 - Compare this query consensus FASTA with the configured reference and build a genotype tree.
 - Run WM genotype-distance analysis and return the mutation, SNP, ranking, and tree outputs.
@@ -30,12 +31,14 @@ inputs:
     label: Query FASTA
     wdl_key: similar_sequence.query_fasta
     required: true
+    min_records: 1
+    max_records: 1
     accepts:
     - .fasta
     - .fa
     - .fna
     - .fas
-    description: Query consensus or assembled nucleotide FASTA.
+    description: Single-sequence query consensus or assembled nucleotide FASTA (exactly 1 sequence per run).
 param_overrides:
   reference_fasta:
     wdl_key: similar_sequence.reference_fasta
