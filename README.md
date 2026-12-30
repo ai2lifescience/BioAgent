@@ -25,20 +25,14 @@ See the full screenshot-guided walkthrough in [docs/usage_examples.md](docs/usag
 
 ## System Architecture
 
-![The LLM selects actions, the Harness calls tools, and the Intelligent workspace routes files to pipelines and results to viewers.](docs/images/system_architecture_with_results.png)
+![Pipeline2Agent architecture. A researcher guides the LLM, Harness and tools. The Intelligent workspace routes files to pipelines and viewers. Twelve illustrated research functions appear below.](docs/images/system_architecture_with_results.png)
 
 *Figure 1. The Harness coordinates the LLM and tools, including AutoGraph.
 The Intelligent workspace matches files to pipeline inputs and selects
-[viewers](docs/visualizations.md) by file type and table schema. The eight
-examples illustrate results from a synthetic demo session.*
+[viewers](docs/visualizations.md) by file type and table schema. The lower
+panel illustrates twelve research functions.*
 
 ## What Pipeline2Agent Does
-
-![Pipeline2Agent functions](docs/images/system_functions.png)
-
-*Figure 2. Pipeline2Agent core functions: selecting, configuring, running, and
-understanding bioinformatics pipelines, with supporting data, file, and
-knowledge operations.*
 
 Pipeline2Agent can:
 
@@ -53,8 +47,6 @@ Pipeline2Agent can:
   retrieved, cited RAG evidence;
 - run Shell, Snakemake, Nextflow, and WDL pipelines; and
 - retain uploads and generated files within a chat session.
-
-
 
 ## Quick Start
 
@@ -130,7 +122,7 @@ see the web usage guide.
 
 ![Pipeline2Agent new chat screen with conversation history on the left, Quick starts and pipeline filters in the center, and the Workspace file panel on the right.](docs/images/web_ui.png)
 
-*Figure 3. Choose a Quick start or pipeline to fill the message box. You can
+*Figure 2. Choose a Quick start or pipeline to fill the message box. You can
 edit the request and attach files before sending it.*
 
 ### 5. Use Pipeline2Agent

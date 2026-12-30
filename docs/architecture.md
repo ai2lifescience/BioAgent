@@ -18,18 +18,18 @@ The system has four principles:
 
 ## System map
 
-![A researcher guides the Harness, which exchanges actions and observations with the LLM, calls tools, and connects to the Intelligent workspace.](images/system_architecture_with_results.png)
+![A researcher guides the Harness, which exchanges actions and observations with the LLM, calls tools and connects to the Intelligent workspace. Twelve research functions appear below the workspace.](images/system_architecture_with_results.png)
 
 *Figure 1. The Intelligent workspace matches uploaded, intermediate, and generated
-files to pipeline inputs. File types and table schemas determine how the
-workspace displays results.*
+files to pipeline inputs. File types and table schemas determine which
+[viewers](visualizations.md) the workspace uses to display results.*
 
-The eight [viewer examples](visualizations.md) illustrate synthetic outputs from
-the **Visualization Suite Showcase (All Viewers)** session. The top row shows
-the first two principal components, a phylogenetic tree, a taxonomy profile,
-and an abundance matrix displayed as stacked bars. The bottom row shows
-variant risk, segment coverage, a QC report, and an antimicrobial resistance
-(AMR) hits table.
+The **Research workflows** panel groups twelve functions in three rows.
+The first covers genome assembly, analysis, annotation and molecular typing.
+The second shows growth rate, abundance, taxonomic identification and phylogeny.
+The last pairs risk assessment with SARS-CoV-2 tracing and coding with evidence
+synthesis. The illustrations are schematic. The [usage examples](usage_examples.md)
+show the actual interface and outputs.
 
 The diagram below traces requests through the SDK, durable services, and
 website integration. Arrows indicate calls or data flow. `<->` indicates a
