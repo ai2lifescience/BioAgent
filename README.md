@@ -7,23 +7,21 @@ file inspection, and pipeline execution. It exposes deterministic biological ope
 The Python entry point is `harness.run_agent`; pipeline tools use the
 `agent-pipeline` command protocol and configuration uses `AGENT_*` variables.
 
-## Scientific Research Usage Examples
+## Usage Examples
 
-Explore **11 end-to-end bioinformatics research workflows** run live on Pipeline2Agent (data → plan → approval → execution → statistical analysis → interactive visualization) in the full screenshot-guided walkthrough: **[docs/usage_examples.md](docs/usage_examples.md)**.
+See the full screenshot-guided walkthrough in [docs/usage_examples.md](docs/usage_examples.md):
 
-| # | Example Workflow | Domain & Capabilities | Interactive Viewers & Outputs |
-|---|---|---|---|
-| 1 | [4-Step Shotgun Metagenomics Surveillance DAG](docs/usage_examples.md#1-4-step-shotgun-metagenomics-surveillance-dag) | Paired-end FASTQ, branching AutoGraph DAG (`qc → {kmer, phi, tcdb}`) | Live DAG overlay, MultiQC HTML, Taxonomic Sunburst, Table Explorer |
-| 2 | [Plan-First *De Novo* Assembly & Biosafety Screening](docs/usage_examples.md#2-plan-first-metagenomic-de-novo-assembly--biosafety-screening) | Plan-first dialogue, 4-step DAG (`qc → assembly → {pathogen_id, biosafety}`) | Pre-approval DAG, contig summary, Plotly Length vs. GC% |
-| 3 | [Seasonal Influenza A (H3N2) Variant Risk & Coverage](docs/usage_examples.md#3-seasonal-influenza-a-h3n2-variant-risk--segment-coverage) | Clinical viral FASTQ, `pathogen_variant_risk_assessment`, artifact import | Variant Lollipop track, Segment Coverage Depth, Plotly risk bar chart |
-| 4 | [48-Sample Longitudinal Antibiotic & Gut Resistome Cohort](docs/usage_examples.md#4-48-sample-longitudinal-antibiotic-perturbation--gut-resistome-cohort) | Linked cohort CSV/TSV, Kruskal-Wallis, FDR, Spearman, PCoA, UPGMA | Cohort Stacked Abundance, Plotly PCoA, Phylogeny, 300-DPI PNG |
-| 5 | [StrainPhlAn4 Multi-Sample Strain Phylogenetics](docs/usage_examples.md#5-strainphlan4-multi-sample-metagenomic-strain-phylogenetics) | 5 MetaPhlAn marker profiles, StrainPhlAn4 + RAxML, SNP divergence | Clades Table Explorer, Phylogenetic Tree (Phylogram & Radial), 4-panel Plotly |
-| 6 | [*Pseudomonas aeruginosa* PAO1 Multi-System Genome DAG](docs/usage_examples.md#6-pseudomonas-aeruginosa-pao1-multi-system-genome-annotation-dag) | 6.1 MB bacterial genome, parallel 3-branch DAG (`bgc`, `defense`, `secretion`) | Parallel DAG approval & overlay, Table Explorer, 3-panel Plotly inventory |
-| 7 | [Metagenomic Bacterial Growth Rate Estimation (CoPTR)](docs/usage_examples.md#7-metagenomic-bacterial-growth-rate-estimation-coptr) | *L. gasseri* reads + reference genome, `metagenomic_growth_rate_Calculation` | CoPTR `log2(PTR)` Table Explorer (`1.1896`), Plotly growth-regime benchmark |
-| 8 | [Live NCBI Viral Genome Acquisition, ORFs & IGV Browser](docs/usage_examples.md#8-live-ncbi-viral-genome-acquisition-orfs--igv-genome-browser) | Live NCBI RefSeq `NC_001422.1`, `ncbi_retrieval`, ORF finding, GC scan | Embedded IGV Genome Browser, sliding-window GC% Plotly |
-| 9 | [NDM-1 Carbapenemase (PDB `3SPU`) 3D Structure & Loop Flexibility](docs/usage_examples.md#9-ndm-1-carbapenemase-pdb-3spu-3d-structure--loop-flexibility) | Live RCSB PDB `3SPU` (mmCIF), `pdb_download`, `structure_inspect` | Interactive 3Dmol crystal viewer (5 chains, Zn²⁺), Cα B-factor Plotly |
-| 10 | [Evidence-Grounded NDM-1 UniProt RAG & PubMed Synthesis](docs/usage_examples.md#10-evidence-grounded-ndm-1-uniprot-rag--pubmed-literature-synthesis) | Live UniProt `C7C422` RAG collection, PubMed search, report synthesis | Workspace Markdown report preview, structured PMID evidence tables |
-| 11 | [SARS-CoV-2 Genomic Traceback with Single-Sequence Guard](docs/usage_examples.md#11-sars-cov-2-genomic-traceback-with-single-sequence-guard) | Multi-FASTA `max_records=1` guard, extraction, `traceback_covid19` (Valkyrie + FastTree) | Pre-submission guard, Ranked Genotype Table (`JN.1`), mutation map & phylogeny |
+1. [4-Step Shotgun Metagenomics Surveillance DAG](docs/usage_examples.md#1-4-step-shotgun-metagenomics-surveillance-dag)
+2. [Plan-First Metagenomic *De Novo* Assembly & Biosafety Screening](docs/usage_examples.md#2-plan-first-metagenomic-de-novo-assembly--biosafety-screening)
+3. [Seasonal Influenza A (H3N2) Variant Risk & Segment Coverage](docs/usage_examples.md#3-seasonal-influenza-a-h3n2-variant-risk--segment-coverage)
+4. [48-Sample Longitudinal Antibiotic Perturbation & Gut Resistome Cohort](docs/usage_examples.md#4-48-sample-longitudinal-antibiotic-perturbation--gut-resistome-cohort)
+5. [StrainPhlAn4 Multi-Sample Metagenomic Strain Phylogenetics](docs/usage_examples.md#5-strainphlan4-multi-sample-metagenomic-strain-phylogenetics)
+6. [*Pseudomonas aeruginosa* PAO1 Multi-System Genome Annotation DAG](docs/usage_examples.md#6-pseudomonas-aeruginosa-pao1-multi-system-genome-annotation-dag)
+7. [Metagenomic Bacterial Growth Rate Estimation (CoPTR)](docs/usage_examples.md#7-metagenomic-bacterial-growth-rate-estimation-coptr)
+8. [Live NCBI Viral Genome Acquisition, ORFs & IGV Genome Browser](docs/usage_examples.md#8-live-ncbi-viral-genome-acquisition-orfs--igv-genome-browser)
+9. [NDM-1 Carbapenemase (PDB `3SPU`) 3D Structure & Loop Flexibility](docs/usage_examples.md#9-ndm-1-carbapenemase-pdb-3spu-3d-structure--loop-flexibility)
+10. [Evidence-Grounded NDM-1 UniProt RAG & PubMed Literature Synthesis](docs/usage_examples.md#10-evidence-grounded-ndm-1-uniprot-rag--pubmed-literature-synthesis)
+11. [SARS-CoV-2 Genomic Traceback with Single-Sequence Guard](docs/usage_examples.md#11-sars-cov-2-genomic-traceback-with-single-sequence-guard)
 
 ## System Architecture
 
