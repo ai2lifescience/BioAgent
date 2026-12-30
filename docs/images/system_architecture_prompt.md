@@ -1,20 +1,23 @@
 # Pipeline Agent figure generation prompts
 
-## Current figure (Option C)
+## Current figure
 
-Edit the [source SVG](system_architecture_with_results.svg) to update the figure.
-The `#interactive-results` group contains a rounded light gray panel
-(`#results-fill`, `#F3F5F7`) and eight editable charts (`#results-charts`).
-Keep the two rows of four charts free of dividers. Label the first chart **PCA**.
+The [source SVG](system_architecture_with_results.svg) places **Research workflows**
+below the Intelligent workspace. The `#research-workflows` group contains
+the heading and the `#workflow-modules` grid. The twelve editable modules
+match [Figure 3](figure3_research_workflows.svg) in three rows of four.
+Keep their titles, illustrations, colors and order together.
 
 The main diagram uses Lato with Arial as a fallback. The panel fills are
 `#E8F2FD` for LLM, `#F4EEFD` for Harness, `#EBF9F6` for Tools, and
-`#EAF3FC` for the workspace. The SVG embeds the researcher and protein artwork.
+`#EAF3FC` for the workspace. The SVG embeds the researcher, protein and
+literature artwork. Clip paths keep each illustration in its own viewport.
 
-Export the [full PNG](system_architecture_with_results.png) at 1600 × 1402.
-Save its bottom 552 rows as the 1600 × 552
-[viewer reference](system_architecture_viewer_reference.png). This PNG is a
-separate export. The SVG draws the charts directly.
+The [web PNG](system_architecture_with_results.png) is 1,600 × 1,688 pixels.
+The [print PDF](system_architecture_with_results.pdf) measures 180 × 189.9 mm
+and embeds Lato. The [600 dpi PNG](system_architecture_with_results_600dpi.png)
+is 4,252 × 4,486 pixels. The original viewer reference below documents an
+earlier version.
 
 ## Historical prompts
 
