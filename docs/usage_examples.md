@@ -5,7 +5,7 @@ A comprehensive, screenshot-guided collection of **11 end-to-end scientific rese
 **Data → Inspection & Plan → Human-in-the-Loop Approval → Execution (Cromwell / Python / Databases / RAG) → Statistical Analysis → Interactive Visualization**
 
 > **Reference datasets:** All tabular demo inputs generated for Task 4 live in [`docs/usage_examples_data/`](usage_examples_data/). Sequence inputs use the bundled repository demo datasets under `tools/runtime_tools/pipelines/*/data/input/`.  
-> **Companion guides:** [Visualizations](visualizations.md) · [AutoGraph Design](autograph_design.md) · [Pipeline Definitions](pipeline_definitions.md) · [Database QA](database_qa.md)
+> **Companion guides:** [Biological data viewers](biological_data_viewers.md) · [AutoGraph Design](autograph_design.md) · [Pipeline Definitions](pipeline_definitions.md) · [Database QA](database_qa.md)
 
 ---
 

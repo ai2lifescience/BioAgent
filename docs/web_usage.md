@@ -202,8 +202,10 @@ helpers, and programmatic API.
 - The assistant can reuse files and tool results across turns.
 - The Runtime panel shows status, model, elapsed time, tools, files, evidence,
   and observable SDK events.
-- Tool results can render Markdown, tables, figures, structure previews, and
-  downloadable artifacts.
+- Open **Interactive results** below an answer or **Preview** in Workspace
+  to explore tables and trees in the [biological data viewers](biological_data_viewers.md).
+  Genome maps and 3D structures have separate cards below the answer.
+- Tool results can also include Markdown, figures and downloadable files.
 - Durable runs continue after an HTTP request or browser stream disconnects.
 - Approval prompts are shown for pipeline execution and cancellation.
 - The main workspace lets you switch conversations or create another chat while
@@ -331,11 +333,11 @@ Download PDB structure 1A3N as mmCIF, inspect its chains and ligands, and show
 the interactive 3D structure viewer.
 ~~~
 
-Expected behavior: the structure artifact is rendered in the web result with
-Publication, Cartoon, Stick, Sphere, and Line display styles. Drag to rotate
-the model, scroll to zoom, and use the chain legend to identify chains. The
-same viewer is used for AlphaFold predictions and existing workspace `.pdb`,
-`.cif`, or `.mmcif` files.
+The **3D structure** card opens below the answer. Choose **Ribbons**, **Sticks**,
+**Spheres** or **Lines**. Drag to rotate, scroll to zoom and use the legend
+to identify chains. The same card displays AlphaFold predictions and
+existing `.pdb`, `.cif` or `.mmcif` files when a result identifies them as
+structures. Uploading a file alone does not open the card.
 
 ### 4. Generic table analysis
 

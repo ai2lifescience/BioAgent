@@ -2,7 +2,10 @@
 
 Pipeline2Agent is a bioinformatics agent for biological question answering, public
 database retrieval, sequence and structure analysis, evidence-backed reporting,
-file inspection, and pipeline execution. It exposes deterministic biological operations as typed Agents SDK function tools behind a chat-style web UI, CLI, API, and Python interface.
+file inspection, and pipeline execution. Its biological data viewers let you
+explore results such as phylogenetic trees, genome annotations and 3D structures
+directly in chat. It exposes deterministic biological operations as typed Agents
+SDK function tools behind a chat-style web UI, CLI, API, and Python interface.
 
 The Python entry point is `harness.run_agent`; pipeline tools use the
 `agent-pipeline` command protocol and configuration uses `AGENT_*` variables.
@@ -25,14 +28,20 @@ See the full screenshot-guided walkthrough in [docs/usage_examples.md](docs/usag
 
 ## System Architecture
 
-![Pipeline2Agent architecture. A researcher guides the LLM, Harness and tools. The Intelligent workspace routes files to pipelines and viewers. Twelve illustrated research functions appear below.](docs/images/system_architecture_with_results.png)
+![Pipeline2Agent architecture. A researcher guides the LLM, Harness and tools. The Intelligent workspace routes files to pipeline inputs and result viewers. The Biological Data Viewers panel shows examples including genome tracks, taxonomic profiles and phylogenetic trees.](docs/images/system_architecture_with_results.png)
 
 *Figure 1. The Harness coordinates the LLM and tools, including AutoGraph.
-The Intelligent workspace matches files to pipeline inputs and selects
-[viewers](docs/visualizations.md) by file type and table schema. The lower
-panel illustrates twelve research functions.*
+The Intelligent workspace routes files to pipeline inputs and result viewers.
+The [Biological Data Viewers](docs/biological_data_viewers.md) panel shows
+twelve examples of the data and reports researchers can explore in Pipeline2Agent.*
 
 ## What Pipeline2Agent Does
+
+![Pipeline2Agent takes a research question and data, plans an analysis automatically, and runs it after approval. Six example pipelines and four supporting functions appear below.](docs/images/system_functions.png)
+
+*Figure 2. Pipeline2Agent automatically selects pipelines and checks their
+inputs. The researcher reviews and approves the plan, tracks the run and
+explores the results.*
 
 Pipeline2Agent can:
 
@@ -122,7 +131,7 @@ see the web usage guide.
 
 ![Pipeline2Agent new chat screen with conversation history on the left, Quick starts and pipeline filters in the center, and the Workspace file panel on the right.](docs/images/web_ui.png)
 
-*Figure 2. Choose a Quick start or pipeline to fill the message box. You can
+*Figure 3. Choose a Quick start or pipeline to fill the message box. You can
 edit the request and attach files before sending it.*
 
 ### 5. Use Pipeline2Agent
@@ -329,7 +338,7 @@ selected execution environment.
 ## Documentation
 
 - [Scientific research usage examples (11 live workflows)](docs/usage_examples.md)
-- [Interactive bioinformatics visualizations](docs/visualizations.md)
+- [Biological data viewers](docs/biological_data_viewers.md)
 - [System architecture](docs/architecture.md)
 - [Frontend structure and development](frontend/README.md)
 - [Web UI usage and examples](docs/web_usage.md)
