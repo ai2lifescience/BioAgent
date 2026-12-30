@@ -1,6 +1,6 @@
 # Pipeline2Agent — Scientific Research Usage Examples
 
-A comprehensive, screenshot-guided collection of **10 end-to-end scientific research workflows** executed live against Pipeline2Agent (`http://127.0.0.1:8000/`) using **`Gemini 4 Neon` (`gemini-4-neon`)** as the default model. Every single example (**10/10 completed with zero console, page, or HTTP errors**) demonstrates the complete research lifecycle:
+A comprehensive, screenshot-guided collection of **11 end-to-end scientific research workflows** executed live against Pipeline2Agent (`http://127.0.0.1:8000/`) using **`Gemini 4 Neon` (`gemini-4-neon`)** as the default model. Every single example (**11/11 completed with zero console, page, or HTTP errors**) demonstrates the complete research lifecycle:
 
 **Data → Inspection & Plan → Human-in-the-Loop Approval → Execution (Cromwell / Python / Databases / RAG) → Statistical Analysis → Interactive Visualization**
 
@@ -9,7 +9,7 @@ A comprehensive, screenshot-guided collection of **10 end-to-end scientific rese
 
 ---
 
-## Overview Matrix (10 / 10 Completed Live on `Gemini 4 Neon`)
+## Overview Matrix (11 / 11 Completed Live on `Gemini 4 Neon`)
 
 | # | Research Workflow | Core Data & Domain | Key Agent Capabilities & Tools | Primary Interactive Visualizations | Live Session (`gemini-4-neon`) |
 |---|---|---|---|---|---|
@@ -23,12 +23,13 @@ A comprehensive, screenshot-guided collection of **10 end-to-end scientific rese
 | 8 | [NCBI φX174 Genome, ORFs & IGV Browser](#8-live-ncbi-viral-genome-acquisition-orfs--igv-genome-browser) | Live NCBI RefSeq `NC_001422.1` | `ncbi_retrieval`, `sequence_find_orfs`, `genome_render_map`, `python_execute` | Embedded **IGV Genome Browser**, inline Plotly sliding-window GC% | ✅ Completed (`06131e9b`) |
 | 9 | [NDM-1 Carbapenemase (3SPU) 3Dmol & B-Factors](#9-ndm-1-carbapenemase-pdb-3spu-3d-structure--loop-flexibility) | Live RCSB PDB `3SPU` (mmCIF) | `pdb_download`, `structure_inspect`, `python_execute` | Interactive **3Dmol** viewer (5 chains, Zn²⁺), Plotly Cα B-factor track | ✅ Completed (`6c907c47`) |
 | 10 | [NDM-1 UniProt RAG & PubMed Literature Synthesis](#10-evidence-grounded-ndm-1-uniprot-rag--pubmed-literature-synthesis) | Live UniProt `C7C422` + PubMed corpus | `knowledge_ingest`, `knowledge_retrieve`, `pubmed_search`, `evidence_retrieve`, `report_review`, `report_synthesize`, `report_write`, `file_inspection` | Workspace Markdown report preview, structured PMID evidence tables | ✅ Completed (`11fa0be2`) |
+| 11 | [SARS-CoV-2 Genomic Traceback (`traceback_covid19`)](#11-sars-cov-2-genomic-traceback-with-single-sequence-guard) | Multi-FASTA SARS-CoV-2 consensus (`query.fasta`, 5 seqs) | Single-sequence FASTA guard (`max_records=1`), `python_execute`, `traceback_covid19` (MAFFT + Valkyrie + FastTree) | Pre-submission validation guard, Ranked Genotype Table Explorer (`JN.1`, score `0.88458`) | ✅ Completed (`f95d22ab`) |
 
 ---
 
 ## Notable Scientific Self-Checks Observed on `Gemini 4 Neon`
 
-Across all 10 live runs, `Gemini 4 Neon` repeatedly verified raw tool outputs instead of blindly trusting assumptions:
+Across all 11 live runs, `Gemini 4 Neon` repeatedly verified raw tool outputs instead of blindly trusting assumptions:
 - **Structure verification (Task 9):** Caught that RCSB PDB `3SPU` is actually the **apo crystal structure** (5 chains, 10 Zn²⁺ ions, no bound ampicillin) rather than an ampicillin-bound complex as phrased in the prompt.
 - **Clinical resistance cross-check (Task 3):** Manually flagged `NA:E119V` (a well-known H3N2 oseltamivir-resistance substitution) for confirmatory review even though the pipeline's `Antiviral_resistance` column returned `NA`.
 - **Tool limitation fallback (Task 8):** Detected that `genome_read_features` requires annotated records rather than raw FASTA, transparently switched to `sequence_find_orfs`, and noted the linear FASTA boundary effect on circular phage φX174 genes `A/A*` and `B`.
@@ -36,6 +37,7 @@ Across all 10 live runs, `Gemini 4 Neon` repeatedly verified raw tool outputs in
 - **Contig & MetaQUAST reconciliation (Task 2):** Reconciled exact FASTA length (`12 contigs`, `13,462 bp`) against MetaQUAST's `12,222 bp` by showing MetaQUAST filters out the 4 contigs under `500 bp` (`1,240 bp`).
 - **Strain transmission inference (Task 5):** Distinguished 5 non-clonal strains (`1.456%–2.242%` pairwise marker SNP divergence) from recent clonal transmission (`<0.1%`) and quantified within-host polymorphism (`S353` `0.214%` vs. `N021_1` `0.056%`).
 - **Multifork replication physiology (Task 7):** Interpreted *L. gasseri* `log2(PTR) = 1.1896` (`PTR = 2.28× > 2.0`) as active exponential growth with overlapping multifork chromosome replication rounds.
+- **Pre-submission input-constraint guard & guided recovery (Task 11):** Caught that `query.fasta` contained **5 sequences** while `traceback_covid19` enforces `min_records: 1, max_records: 1`, blocked Cromwell submission before creating a hanging job, enumerated all 5 sequence IDs with lengths/GC%/N counts, and cleanly extracted `QB150279.1` on follow-up to complete Valkyrie/FastTree genomic traceback.
 
 ---
 
@@ -409,3 +411,47 @@ GC%, and save an interactive Plotly scatter chart `contig_length_gc.plotly.json`
 ![Task 10 evidence table](images/usage_examples/t10_02_evidence_table.png)
 
 ![Task 10 report preview](images/usage_examples/t10_03_report_preview.png)
+
+---
+
+## 11. SARS-CoV-2 Genomic Traceback with Single-Sequence Guard
+
+**Goal:** Demonstrate declarative pipeline input-constraint enforcement (`min_records: 1`, `max_records: 1`) preventing invalid multi-FASTA submission to **`traceback_covid19`**, followed by guided sequence extraction (`python_execute`) and end-to-end SARS-CoV-2 phylogenetic traceback (MAFFT + Valkyrie + FastTree) on Cromwell.
+
+- **Session ID:** `f95d22ab-7abe-4cda-a644-502aaa49b0a2`
+- **Input:** `tools/runtime_tools/pipelines/traceback_covid19/data/input/query.fasta` (multi-FASTA with 5 SARS-CoV-2 consensus genomes, 147.8 KB)
+- **Pipeline:** `traceback_covid19` (Cromwell Job `ab42e3af2fb347529da62a606523c204`, Remote ID `5c8fdfca-9b6f-4116-852a-ab5d83ce975e`, completed in ~4 min)
+- **Key Verified Findings:**
+  - **Turn 1 (Single-sequence guard):** Blocked planning before Cromwell, reported `min_records: 1` / `max_records: 1`, and listed all 5 sequences (`QB150279.1`, `QB150277.1`, `QB150275.1`, `QB150274.1`, `QB150266.1`) with lengths (`29,720–29,723 bp`), GC% (`37.82%–37.89%`), and N counts (`0` except `QB150277.1` with `160 N`).
+  - **Turn 2 (Extraction & Traceback on `QB150279.1`):** Extracted `QB150279.1` (`SARS-CoV-2/human/USA/WI-WSLH-2601781/2026`, `29,723 bp`) into `QB150279_1.fasta` and completed `traceback_covid19`:
+    - **Closest lineage cluster:** **`JN.1`** (with sublineages `JN.1.39`, `JN.1.45`, and `JN.1.9` among top hits).
+    - **Top match (#1):** `EPI_ISL_19147332` (`V5176466`) — Score `0.88458`, Lineage `JN.1`, 35 total mutation differences (2 subject-private: `22995C/A`, `22896T/A`; 33 query-private).
+    - **Generated outputs:** `ResultGenotypeRank.tsv`, `tree_file` (FastTree), `mutation_result`, `ResultGenotypeRank.tsv.mutlist`, `ResultGenotypeRank.tsv.mutlist.snp.fa`, `mafft_result`, `combined.fa`, and `results.zip`.
+
+### Prompts
+
+```text
+Turn 1:
+I uploaded SARS-CoV-2 outbreak consensus sequences (`query.fasta`) for genomic traceback analysis.
+First check the workspace file path, then plan `traceback_covid19` using `query.fasta` as `query_fasta`
+with default Valkyrie/FastTree resources and request execution approval.
+
+Turn 2:
+Good catch! Please extract just `QB150279.1` from `query.fasta` into a single-sequence FASTA file
+`QB150279_1.fasta` (declare it in `output_paths` with `python_execute`), then plan `traceback_covid19`
+using `QB150279_1.fasta` as `query_fasta` with default Valkyrie/FastTree resources and request execution approval.
+```
+
+### Live Screenshots
+
+**Step 1 — Pre-Submission Single-Sequence Guard (`query.fasta` blocked before Cromwell, all 5 headers listed):**
+
+![Task 11 single-sequence guard](images/usage_examples/t11_01_single_seq_guard.png)
+
+**Step 2 — Completed `traceback_covid19` Run on Extracted `QB150279.1` (`JN.1` cluster) & Pinned Example Sidebar:**
+
+![Task 11 traceback completed](images/usage_examples/t11_02_traceback_completed.png)
+
+**Step 3 — Interactive Table Explorer (`ResultGenotypeRank.tsv` showing ranked `JN.1` traceback hits):**
+
+![Task 11 genotype rank table](images/usage_examples/t11_03_genotype_rank_table.png)

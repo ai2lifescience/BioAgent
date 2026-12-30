@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import gzip
 import json
 import os
 from pathlib import Path
@@ -487,6 +488,63 @@ class PipelineConfigChecks(unittest.TestCase):
                 self.assertEqual(result["cromwell_url"], endpoint)
                 self.assertEqual(result["metrics"]["sequence_length"], 4)
                 self.assertTrue(all(item.get("sha256") for item in result["output_records"]))
+
+    def test_traceback_covid19_single_sequence_fasta_enforcement(self) -> None:
+        from tools.infrastructure.pipeline_engine.engine.inputs import validate_input_path
+
+        catalog_entries = {entry["name"]: entry for entry in service.catalog()}
+        traceback_entry = catalog_entries["traceback_covid19"]
+        query_spec = traceback_entry["inputs"]["query_fasta"]
+        self.assertEqual(query_spec["min_records"], 1)
+        self.assertEqual(query_spec["max_records"], 1)
+
+        compact_entry = service._compact_catalog_entry(traceback_entry)
+        self.assertEqual(compact_entry["inputs"]["query_fasta"]["min_records"], 1)
+        self.assertEqual(compact_entry["inputs"]["query_fasta"]["max_records"], 1)
+
+        single_fasta = (
+            PROJECT_ROOT
+            / "tools/runtime_tools/pipelines/traceback_covid19/data/input/sars-cov-2_1.fasta"
+        )
+        multi_fasta = (
+            PROJECT_ROOT
+            / "tools/runtime_tools/pipelines/traceback_covid19/data/input/query.fasta"
+        )
+        # Single-sequence FASTA passes validation
+        validate_input_path(single_fasta, query_spec)
+
+        # Multi-sequence FASTA fails with actionable message
+        with self.assertRaises(ValueError) as multi_ctx:
+            validate_input_path(multi_fasta, query_spec)
+        self.assertIn("at most 1 sequence", str(multi_ctx.exception))
+
+        # Gzipped single-sequence FASTA passes; gzipped multi-FASTA fails (when .fa.gz is accepted)
+        gz_spec = {**query_spec, "accepts": [".fa.gz"]}
+        gz_single = self.root / "single.fa.gz"
+        with gzip.open(gz_single, "wt", encoding="utf-8") as handle:
+            handle.write(">seq1\nACGTACGT\n")
+        validate_input_path(gz_single, gz_spec)
+
+        gz_multi = self.root / "multi.fa.gz"
+        with gzip.open(gz_multi, "wt", encoding="utf-8") as handle:
+            handle.write(">seq1\nACGT\n>seq2\nTGCA\n")
+        with self.assertRaises(ValueError) as gz_ctx:
+            validate_input_path(gz_multi, gz_spec)
+        self.assertIn("at most 1 sequence", str(gz_ctx.exception))
+
+        # Empty / 0-record FASTA fails min_records=1
+        empty_fasta = self.root / "empty.fasta"
+        empty_fasta.write_text("   \n", encoding="utf-8")
+        with self.assertRaises(ValueError) as empty_ctx:
+            validate_input_path(empty_fasta, query_spec)
+        self.assertIn("at least 1 sequence", str(empty_ctx.exception))
+
+        # service.plan also rejects multi-FASTA before creating a job record
+        local_multi = self.root / "multi_query.fasta"
+        local_multi.write_text(">seq1\nACGT\n>seq2\nTGCA\n", encoding="utf-8")
+        with self.assertRaises(ValueError) as plan_ctx:
+            service.plan(self.root, "traceback_covid19", {"query_fasta": "multi_query.fasta"}, {})
+        self.assertIn("at most 1 sequence", str(plan_ctx.exception))
 
 
 if __name__ == "__main__":

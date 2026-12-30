@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import os
 from pathlib import Path
@@ -44,7 +45,7 @@ def pipeline_input_specs(runner_config: dict[str, Any]) -> dict[str, dict[str, A
         accepts = value.get("accepts") or value.get("extensions") or []
         if isinstance(accepts, str):
             accepts = [accepts]
-        specs[slot] = {
+        spec_entry: dict[str, Any] = {
             "name": slot,
             "label": str(value.get("label") or slot),
             "config_key": config_key,
@@ -57,6 +58,14 @@ def pipeline_input_specs(runner_config: dict[str, Any]) -> dict[str, dict[str, A
                 or str(value.get("type") or "").strip().lower() in {"array", "file_array", "array[file]"}
             ),
         }
+        for bound_key in ("min_records", "max_records"):
+            bound_val = value.get(bound_key)
+            if bound_val is not None:
+                bound_int = int(bound_val)
+                if bound_int < 1:
+                    raise ValueError(f"Input '{slot}' {bound_key} must be >= 1.")
+                spec_entry[bound_key] = bound_int
+        specs[slot] = spec_entry
     return specs
 
 
@@ -131,18 +140,49 @@ def split_input_paths(value: Any) -> list[str]:
     return [text]
 
 
+_FASTA_SUFFIXES = (".fasta", ".fa", ".fna", ".fas", ".faa", ".fasta.gz", ".fa.gz", ".fna.gz", ".fas.gz", ".faa.gz")
+
+
+def _count_fasta_records(path: Path, stop_after: int | None = None) -> int:
+    opener = gzip.open if path.name.lower().endswith(".gz") else open
+    count = 0
+    with opener(path, "rt", encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if line.startswith(">"):
+                count += 1
+                if stop_after is not None and count > stop_after:
+                    return count
+    return count
+
+
 def validate_input_path(path: Path, spec: dict[str, Any] | None = None) -> None:
     if not path.exists():
         raise FileNotFoundError(f"Pipeline input file not found: {path}")
     if path.is_dir() or not spec:
         return
-    accepts = spec.get("accepts") or []
-    if not accepts:
-        return
     lower_name = path.name.lower()
-    if not any(lower_name.endswith(str(suffix).lower()) for suffix in accepts):
+    accepts = spec.get("accepts") or []
+    if accepts and not any(lower_name.endswith(str(suffix).lower()) for suffix in accepts):
         allowed = ", ".join(str(suffix) for suffix in accepts)
         raise ValueError(f"Input {path} does not match accepted suffixes for {spec.get('name')}: {allowed}.")
+    min_records = spec.get("min_records")
+    max_records = spec.get("max_records")
+    if (min_records is not None or max_records is not None) and any(lower_name.endswith(s) for s in _FASTA_SUFFIXES):
+        slot_name = spec.get("name") or "input"
+        stop_after = int(max_records) if max_records is not None else int(min_records)
+        count = _count_fasta_records(path, stop_after=stop_after)
+        if min_records is not None and count < int(min_records):
+            raise ValueError(
+                f"Input '{path.name}' for '{slot_name}' contains {count} FASTA sequence(s), "
+                f"but at least {int(min_records)} sequence is required."
+            )
+        if max_records is not None and count > int(max_records):
+            noun = "sequence" if int(max_records) == 1 else "sequences"
+            raise ValueError(
+                f"Input '{path.name}' for '{slot_name}' contains multiple FASTA sequences (> {int(max_records)}), "
+                f"but this pipeline supports at most {int(max_records)} {noun} per run. "
+                "Please select one sequence or split the multi-FASTA into single-sequence files first."
+            )
 
 
 def validate_input_value(value: Any, spec: dict[str, Any] | None = None) -> None:
