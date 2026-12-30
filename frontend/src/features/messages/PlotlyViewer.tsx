@@ -42,6 +42,13 @@ export function PlotlyViewer({ spec, height = 380 }: Props) {
   const [hostRef, width] = useViewerWidth();
   const [error, setError] = useState('');
 
+  const specLayout = (spec.layout && typeof spec.layout === 'object' ? spec.layout : {}) as Record<string, unknown>;
+  const specHeight =
+    typeof specLayout.height === 'number' && Number.isFinite(specLayout.height)
+      ? Math.round(specLayout.height)
+      : height;
+  const resolvedHeight = Math.max(height, Math.min(920, specHeight));
+
   useEffect(() => {
     if (!width || !hostRef.current) return;
     let disposed = false;
@@ -55,18 +62,41 @@ export function PlotlyViewer({ spec, height = 380 }: Props) {
         const baseLayout = (spec.layout && typeof spec.layout === 'object' ? spec.layout : {}) as Record<string, unknown>;
         const gridColor = dark ? 'rgba(143, 166, 172, 0.18)' : 'rgba(98, 122, 129, 0.16)';
         const inkColor = dark ? '#e8f2f3' : '#13292f';
+        const baseMargin = (baseLayout.margin && typeof baseLayout.margin === 'object'
+          ? baseLayout.margin
+          : {}) as Record<string, unknown>;
+        const mergedMargin = { l: 60, r: 28, t: 60, b: 60, ...baseMargin };
+
+        // Apply theme grid colors and automargin across all xaxis*/yaxis* subplots.
+        const themedAxes: Record<string, unknown> = {};
+        const axisKeys = new Set<string>(['xaxis', 'yaxis']);
+        for (const key of Object.keys(baseLayout)) {
+          if (/^[xy]axis\d*$/.test(key)) axisKeys.add(key);
+        }
+        for (const key of axisKeys) {
+          const existing = (baseLayout[key] && typeof baseLayout[key] === 'object'
+            ? baseLayout[key]
+            : {}) as Record<string, unknown>;
+          themedAxes[key] = {
+            automargin: true,
+            ...existing,
+            gridcolor: gridColor,
+            zerolinecolor: gridColor,
+          };
+        }
+
         const mergedLayout: Record<string, unknown> = {
-          margin: { l: 56, r: 24, t: 44, b: 48 },
           ...baseLayout,
+          margin: mergedMargin,
           autosize: true,
-          height,
+          height: resolvedHeight,
           width,
-          // A right-hand legend can leave almost no plotting area in chat.
+          // A right-hand legend can leave almost no plotting area in narrow chat widths.
           ...(width < 460 && {
-            margin: { l: 54, r: 14, t: 48, b: 56 },
+            margin: { ...mergedMargin, l: 54, r: 14, t: Math.max(56, Number(mergedMargin.t) || 56), b: Math.max(72, Number(mergedMargin.b) || 72) },
             legend: {
               ...(baseLayout.legend as Record<string, unknown> | undefined),
-              orientation: 'h', x: 0.5, xanchor: 'center', y: -0.25, yanchor: 'top',
+              orientation: 'h', x: 0.5, xanchor: 'center', y: -0.28, yanchor: 'top',
             },
           }),
           paper_bgcolor: 'transparent',
@@ -77,16 +107,7 @@ export function PlotlyViewer({ spec, height = 380 }: Props) {
             family: 'Inter, system-ui, sans-serif',
             size: width < 360 ? 10 : 12,
           },
-          xaxis: {
-            ...(baseLayout.xaxis as Record<string, unknown> | undefined),
-            gridcolor: gridColor,
-            zerolinecolor: gridColor,
-          },
-          yaxis: {
-            ...(baseLayout.yaxis as Record<string, unknown> | undefined),
-            gridcolor: gridColor,
-            zerolinecolor: gridColor,
-          },
+          ...themedAxes,
         };
         await Plotly.newPlot(el, spec.data as unknown[], mergedLayout, {
           responsive: true,
@@ -109,12 +130,12 @@ export function PlotlyViewer({ spec, height = 380 }: Props) {
       observer.disconnect();
       window.Plotly?.purge?.(el);
     };
-  }, [spec, height, hostRef, width]);
+  }, [spec, resolvedHeight, hostRef, width]);
 
   return (
     <section className="viz-card plotly-viewer-card" aria-label="Interactive chart">
       {error && <div className="workspace-error" role="status">{error}</div>}
-      <div ref={hostRef} className="plotly-host" style={{ minHeight: error ? 0 : height }} />
+      <div ref={hostRef} className="plotly-host" style={{ minHeight: error ? 0 : resolvedHeight }} />
     </section>
   );
 }
