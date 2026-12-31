@@ -17,6 +17,26 @@ from .context import AuthError, LOCAL_USER_ID, Principal, login_return_path
 from .store import AuthStore, database, password_hash
 
 STATE_COOKIE = "bioagent_oauth_state"
+RETRY_COOKIE = "bioagent_oauth_retry"
+RETRY_STATE_PREFIX = "r1."
+STATE_TTL_SECONDS = 600
+STATE_RETURN_GRACE_SECONDS = 24 * 60 * 60
+RETRY_WINDOW_SECONDS = 60
+
+
+class OAuthStateError(AuthError):
+    """Raised when the OAuth callback state is missing, mismatched, or expired."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        return_to: str | None = None,
+        recent_retry: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.return_to = return_to
+        self.recent_retry = recent_retry
 
 
 def flexible_host() -> bool:
@@ -155,20 +175,29 @@ def _ensure_oauth_states(db) -> None:
         db.execute("ALTER TABLE oauth_client_states ADD COLUMN redirect_uri TEXT NOT NULL DEFAULT ''")
 
 
-def begin_login(return_to: str | None, db_path=None, request_origin: str | None = None) -> tuple[str, str]:
+def begin_login(
+    return_to: str | None,
+    db_path=None,
+    request_origin: str | None = None,
+    *,
+    is_retry: bool = False,
+) -> tuple[str, str]:
     base, client_id, _secret, _configured = _settings()
     redirect = callback_url(request_origin)
     browser_base = _rewrite_browser_host(_broker_url("AGENT_OAUTH_PUBLIC_URL", base), request_origin)
     store = AuthStore(db_path)
-    state = secrets.token_urlsafe(32)
+    state = (RETRY_STATE_PREFIX if is_retry else "") + secrets.token_urlsafe(32)
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    now = time.time()
     with database(store.path) as db:
         _ensure_oauth_states(db)
-        db.execute("DELETE FROM oauth_client_states WHERE expires_at<?", (time.time(),))
+        # Keep recently expired states long enough to recover return_to when an
+        # overnight login page bounces back with error=login_expired.
+        db.execute("DELETE FROM oauth_client_states WHERE expires_at<?", (now - STATE_RETURN_GRACE_SECONDS,))
         db.execute("INSERT INTO oauth_client_states(digest,verifier,return_to,expires_at,redirect_uri) VALUES (?,?,?,?,?)",
                    (hashlib.sha256(state.encode()).hexdigest(), verifier, login_return_path(return_to),
-                    time.time() + 600, redirect))
+                    now + STATE_TTL_SECONDS, redirect))
     query = urlencode({
         "response_type": "code", "client_id": client_id, "redirect_uri": redirect,
         "state": state, "code_challenge": challenge, "code_challenge_method": "S256",
@@ -300,18 +329,52 @@ def consume_backchannel_logout(body: bytes, signature: str) -> int:
     return AuthStore().revoke_sid(sid)
 
 
+def _is_recent_retry(state: str, expires_at: float | None, now: float) -> bool:
+    if not state.startswith(RETRY_STATE_PREFIX) or expires_at is None:
+        return False
+    return expires_at > now + STATE_TTL_SECONDS - RETRY_WINDOW_SECONDS
+
+
+def consume_login_return(state: str, cookie_state: str = "", db_path=None) -> tuple[str | None, bool]:
+    """Recover return_to from an expired or same-browser state and detect immediate retry loops."""
+    if not state:
+        return None, False
+    digest = hashlib.sha256(state.encode()).hexdigest()
+    now = time.time()
+    same_browser = bool(cookie_state and secrets.compare_digest(state, cookie_state))
+    store = AuthStore(db_path)
+    with database(store.path) as db:
+        _ensure_oauth_states(db)
+        row = db.execute(
+            "SELECT return_to,expires_at FROM oauth_client_states WHERE digest=?",
+            (digest,),
+        ).fetchone()
+        if not row:
+            return None, False
+        recent_retry = _is_recent_retry(state, row["expires_at"], now)
+        if row["expires_at"] <= now or same_browser:
+            db.execute("DELETE FROM oauth_client_states WHERE digest=?", (digest,))
+            return login_return_path(row["return_to"]), recent_retry
+        return None, recent_retry
+
+
 def complete_login(code: str, state: str, cookie_state: str, db_path=None) -> tuple[str, Principal, str]:
     if not state or not secrets.compare_digest(state, cookie_state or ""):
-        raise AuthError("OAuth login state is missing or does not match.")
+        raise OAuthStateError("OAuth login state is missing or does not match.")
     digest = hashlib.sha256(state.encode()).hexdigest()
+    now = time.time()
     store = AuthStore(db_path)
     with database(store.path) as db:
         _ensure_oauth_states(db)
         row = db.execute("SELECT verifier,return_to,expires_at,redirect_uri FROM oauth_client_states WHERE digest=?",
                          (digest,)).fetchone()
         db.execute("DELETE FROM oauth_client_states WHERE digest=?", (digest,))
-    if not row or row["expires_at"] < time.time():
-        raise AuthError("OAuth login state expired.")
+    if not row or row["expires_at"] < now:
+        raise OAuthStateError(
+            "OAuth login state expired.",
+            return_to=login_return_path(row["return_to"]) if row else None,
+            recent_retry=_is_recent_retry(state, row["expires_at"] if row else None, now),
+        )
     if not code or len(code) > 256:
         raise AuthError("OAuth authorization code is invalid.")
     stored_redirect = (row["redirect_uri"] or "").strip()

@@ -215,6 +215,54 @@ def _external_logout_url() -> str:
     return cas_logout_url()
 
 
+def _set_auth_cookies(handler, *cookies: str) -> None:
+    values = [cookie for cookie in cookies if cookie]
+    if not values:
+        handler._auth_cookie = None
+    elif len(values) == 1:
+        handler._auth_cookie = values[0]
+    else:
+        handler._auth_cookie = values
+
+
+def _oauth_retry_cookie_path(callback_path: str) -> str:
+    if callback_path.endswith("/callback"):
+        return callback_path[:-len("/callback")] or "/"
+    return "/"
+
+
+def _oauth_retry_cookie(callback_path: str, *, clear: bool = False) -> str:
+    from auth.oauth import RETRY_COOKIE, RETRY_WINDOW_SECONDS
+
+    path = _oauth_retry_cookie_path(callback_path)
+    suffix = "; Secure" if secure_cookie() else ""
+    if clear:
+        return f"{RETRY_COOKIE}=; Path={path}; HttpOnly; SameSite=Lax; Max-Age=0{suffix}"
+    return f"{RETRY_COOKIE}=1; Path={path}; HttpOnly; SameSite=Lax; Max-Age={RETRY_WINDOW_SECONDS}{suffix}"
+
+
+def _start_oauth_login(handler, return_to: str | None, *, is_retry: bool = False) -> None:
+    from auth.oauth import RETRY_COOKIE, STATE_COOKIE, STATE_TTL_SECONDS, begin_login, callback_url
+
+    request_origin = _request_origin(handler)
+    location, state = begin_login(
+        _public_app_path(return_to),
+        request_origin=request_origin,
+        is_retry=is_retry,
+    )
+    callback_path = urlparse(callback_url(request_origin)).path or "/"
+    cookies = [
+        f"{STATE_COOKIE}={state}; Path={callback_path}; HttpOnly; SameSite=Lax; Max-Age={STATE_TTL_SECONDS}"
+        + ("; Secure" if secure_cookie() else "")
+    ]
+    if is_retry:
+        cookies.append(_oauth_retry_cookie(callback_path, clear=False))
+    elif _cookie(handler, RETRY_COOKIE):
+        cookies.append(_oauth_retry_cookie(callback_path, clear=True))
+    _set_auth_cookies(handler, *cookies)
+    _redirect(handler, location)
+
+
 def _auth_endpoint(handler, path: str) -> bool:
     if path == "/auth/status" and handler.command == "GET":
         try:
@@ -244,33 +292,70 @@ def _auth_endpoint(handler, path: str) -> bool:
     if path == "/auth/oauth/login" and handler.command == "GET":
         if auth_mode() != "oauth":
             raise AuthError("OAuth login is not enabled.")
-        from auth.oauth import STATE_COOKIE, begin_login, callback_url
         query = parse_qs(urlparse(handler.path).query)
-        request_origin = _request_origin(handler)
-        location, state = begin_login(_public_app_path((query.get("return_to") or ["/"])[0]), request_origin=request_origin)
-        callback_path = urlparse(callback_url(request_origin)).path or "/"
-        handler._auth_cookie = (
-            f"{STATE_COOKIE}={state}; Path={callback_path}; HttpOnly; SameSite=Lax; Max-Age=600"
-            + ("; Secure" if secure_cookie() else "")
-        )
-        _redirect(handler, location)
+        _start_oauth_login(handler, (query.get("return_to") or ["/"])[0], is_retry=False)
         return True
     if path == "/auth/oauth/callback" and handler.command == "GET":
         if auth_mode() != "oauth":
             raise AuthError("OAuth login is not enabled.")
-        from auth.oauth import STATE_COOKIE, complete_login
-        query = parse_qs(urlparse(handler.path).query)
-        if (query.get("error") or [""])[0]:
-            raise AuthError("The identity service declined the sign-in request.")
-        token, _, return_to = complete_login(
-            (query.get("code") or [""])[0],
-            (query.get("state") or [""])[0],
-            _cookie(handler, STATE_COOKIE),
+        from auth.oauth import (
+            OAuthStateError, RETRY_COOKIE, STATE_COOKIE,
+            callback_url, complete_login, consume_login_return,
         )
-        handler._auth_cookie = (
+        query = parse_qs(urlparse(handler.path).query)
+        error = (query.get("error") or [""])[0].strip()
+        code = (query.get("code") or [""])[0]
+        state = (query.get("state") or [""])[0]
+        cookie_state = _cookie(handler, STATE_COOKIE)
+        request_origin = _request_origin(handler)
+        callback_path = urlparse(callback_url(request_origin)).path or "/"
+        has_retry_cookie = _cookie(handler, RETRY_COOKIE) == "1"
+
+        if error == "login_expired":
+            return_to, recent_retry = consume_login_return(state, cookie_state)
+            target = _public_app_path(return_to)
+            try:
+                AuthStore().authenticate(_credential(handler))
+            except AuthError:
+                pass
+            else:
+                if has_retry_cookie:
+                    _set_auth_cookies(handler, _oauth_retry_cookie(callback_path, clear=True))
+                _redirect(handler, target)
+                return True
+            if not has_retry_cookie and not recent_retry:
+                _start_oauth_login(handler, target, is_retry=True)
+                return True
+            if has_retry_cookie:
+                _set_auth_cookies(handler, _oauth_retry_cookie(callback_path, clear=True))
+            raise AuthError("The sign-in request expired. Return to BioAgent and try again.")
+
+        if error:
+            if has_retry_cookie:
+                _set_auth_cookies(handler, _oauth_retry_cookie(callback_path, clear=True))
+            raise AuthError("The identity service declined the sign-in request.")
+
+        try:
+            token, _, return_to = complete_login(code, state, cookie_state)
+        except OAuthStateError as exc:
+            return_to = exc.return_to
+            recent_retry = exc.recent_retry
+            if return_to is None and not recent_retry:
+                return_to, recent_retry = consume_login_return(state, cookie_state)
+            if code and not has_retry_cookie and not recent_retry:
+                _start_oauth_login(handler, _public_app_path(return_to), is_retry=True)
+                return True
+            if has_retry_cookie:
+                _set_auth_cookies(handler, _oauth_retry_cookie(callback_path, clear=True))
+            raise
+
+        cookies = [
             f"{COOKIE_NAME}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800"
             + ("; Secure" if secure_cookie() else "")
-        )
+        ]
+        if has_retry_cookie:
+            cookies.append(_oauth_retry_cookie(callback_path, clear=True))
+        _set_auth_cookies(handler, *cookies)
         _redirect(handler, return_to)
         return True
     if path == "/auth/oauth/backchannel-logout" and handler.command == "POST":
