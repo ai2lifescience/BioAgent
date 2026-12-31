@@ -67,8 +67,15 @@ export function AuthGate({ children, hideTopBar = false }: { children: ReactNode
     const changed = (event: StorageEvent) => {
       if (event.key === CHANGE_KEY) { setStatus(null); void refresh(); }
     };
-    const timer = window.setInterval(refresh, 30000);
+    const onInterval = () => {
+      if (document.visibilityState !== 'hidden') { void refresh(); }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') { void refresh(); }
+    };
+    const timer = window.setInterval(onInterval, 30000);
     window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('storage', changed);
     window.addEventListener('bioagent-auth-expired', expired);
     void refresh();
@@ -76,6 +83,7 @@ export function AuthGate({ children, hideTopBar = false }: { children: ReactNode
       alive = false;
       window.clearInterval(timer);
       window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('storage', changed);
       window.removeEventListener('bioagent-auth-expired', expired);
     };

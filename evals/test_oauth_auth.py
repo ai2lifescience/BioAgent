@@ -284,6 +284,167 @@ class OAuthAuthTests(unittest.TestCase):
             self.assertEqual(destination, prefix + "/?tab=files")
             self.assertTrue(session_cookie.startswith("bioagent_session="))
 
+    def _start_auth_callback_server(self):
+        import importlib.util
+        from http.server import BaseHTTPRequestHandler
+
+        spec = importlib.util.spec_from_file_location(
+            "bioagent_interfaces_auth_recovery",
+            Path(__file__).resolve().parents[1] / "interfaces" / "auth.py",
+        )
+        auth_http = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(auth_http)
+
+        class _TestHandler(BaseHTTPRequestHandler):
+            def end_headers(self) -> None:
+                cookies = getattr(self, "_auth_cookie", None)
+                if isinstance(cookies, (list, tuple)):
+                    for cookie in cookies:
+                        if cookie:
+                            self.send_header("Set-Cookie", cookie)
+                elif cookies:
+                    self.send_header("Set-Cookie", cookies)
+                super().end_headers()
+
+            def log_message(self, *_args) -> None:
+                return
+
+            def _send_json(self, payload: dict, status: int = 200) -> None:
+                body = json.dumps(payload).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            @auth_http.authenticated_request
+            def do_GET(self) -> None:
+                self._send_json({"ok": True})
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _TestHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(lambda: thread.join(timeout=2))
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+
+        def get(path: str, cookie: str = "") -> tuple[int, str, list[str], bytes]:
+            connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+            headers = {"Host": "agent.test"}
+            if cookie:
+                headers["Cookie"] = cookie
+            connection.request("GET", path, headers=headers)
+            response = connection.getresponse()
+            body = response.read()
+            location = response.getheader("Location") or ""
+            set_cookies = response.headers.get_all("Set-Cookie") or []
+            status = response.status
+            connection.close()
+            return status, location, set_cookies, body
+
+        return get
+
+    def test_login_expired_callback_restarts_oauth_and_preserves_return_to(self):
+        import time as time_mod
+        from auth.store import database
+
+        get = self._start_auth_callback_server()
+        status, auth_url, cookies, _ = get("/auth/oauth/login?return_to=/sessions?view=recent")
+        self.assertEqual(status, 302)
+        self.assertEqual(len(cookies), 1)
+        old_state = parse_qs(urlparse(auth_url).query)["state"][0]
+
+        with database(Path(os.environ["AGENT_AUTH_DB"])) as db:
+            db.execute(
+                "UPDATE oauth_client_states SET expires_at=? WHERE digest=?",
+                (time_mod.time() - 36000, hashlib.sha256(old_state.encode()).hexdigest()),
+            )
+
+        status, retry_url, retry_cookies, _ = get(
+            f"/auth/oauth/callback?error=login_expired&state={old_state}"
+        )
+        self.assertEqual(status, 302)
+        self.assertTrue(retry_url.startswith("https://identity.test/authorize?"), retry_url)
+        new_state = parse_qs(urlparse(retry_url).query)["state"][0]
+        self.assertTrue(new_state.startswith("r1."), new_state)
+        self.assertTrue(any(c.startswith(f"bioagent_oauth_state={new_state};") for c in retry_cookies))
+        self.assertTrue(any(c.startswith("bioagent_oauth_retry=1;") for c in retry_cookies))
+
+        cookie_header = "; ".join(c.split(";", 1)[0] for c in retry_cookies)
+        with patch("auth.oauth.requests.Session.post", return_value=_Response({"access_token": "access"})), \
+                patch("auth.oauth.requests.Session.get", return_value=_Response({
+                    "user_id": "42", "username": "alice", "sid": "shared-session",
+                })):
+            status, destination, done_cookies, _ = get(
+                f"/auth/oauth/callback?code=fresh-code&state={new_state}",
+                cookie=cookie_header,
+            )
+        self.assertEqual(status, 302)
+        self.assertEqual(destination, "/sessions?view=recent")
+        self.assertTrue(done_cookies[0].startswith("bioagent_session="))
+        self.assertTrue(any("bioagent_oauth_retry=;" in c and "Max-Age=0" in c for c in done_cookies))
+
+    def test_login_expired_callback_stops_immediate_loop_and_recovers_after_expiry(self):
+        import time as time_mod
+        from auth.store import database
+
+        get = self._start_auth_callback_server()
+        _, retry_url, retry_cookies, _ = get("/auth/oauth/callback?error=login_expired&state=stale-state")
+        retry_state = parse_qs(urlparse(retry_url).query)["state"][0]
+        retry_cookie = next(c.split(";", 1)[0] for c in retry_cookies if c.startswith("bioagent_oauth_retry="))
+
+        # Immediate repeat with retry cookie stops the loop.
+        status, _, cleared_cookies, body = get(
+            f"/auth/oauth/callback?error=login_expired&state={retry_state}",
+            cookie=retry_cookie,
+        )
+        self.assertEqual(status, 401)
+        self.assertIn(b"expired", body.lower())
+        self.assertTrue(any("bioagent_oauth_retry=;" in c and "Max-Age=0" in c for c in cleared_cookies))
+
+        # Immediate repeat even without cookies stops the loop via recent r1. state.
+        _, retry_url2, _, _ = get("/auth/oauth/callback?error=login_expired&state=stale-state-2")
+        retry_state2 = parse_qs(urlparse(retry_url2).query)["state"][0]
+        status, _, _, _ = get(f"/auth/oauth/callback?error=login_expired&state={retry_state2}")
+        self.assertEqual(status, 401)
+
+        # Once a retried login page itself expires later (>10 min), recovery works again.
+        _, retry_url3, _, _ = get("/auth/oauth/callback?error=login_expired&state=stale-state-3")
+        retry_state3 = parse_qs(urlparse(retry_url3).query)["state"][0]
+        with database(Path(os.environ["AGENT_AUTH_DB"])) as db:
+            db.execute(
+                "UPDATE oauth_client_states SET expires_at=? WHERE digest=?",
+                (time_mod.time() - 60, hashlib.sha256(retry_state3.encode()).hexdigest()),
+            )
+        status, retry_url4, _, _ = get(f"/auth/oauth/callback?error=login_expired&state={retry_state3}")
+        self.assertEqual(status, 302)
+        self.assertTrue(retry_url4.startswith("https://identity.test/authorize?"), retry_url4)
+
+    def test_login_expired_when_already_signed_in_and_state_mismatch_with_code(self):
+        from auth.oauth import _create_login
+
+        get = self._start_auth_callback_server()
+        token, _ = _create_login("42", "alice", "alice@example.org", "sid-1")
+        status, destination, _, _ = get(
+            "/auth/oauth/callback?error=login_expired&state=old-state",
+            cookie=f"bioagent_session={token}",
+        )
+        self.assertEqual(status, 302)
+        self.assertEqual(destination, "/")
+
+        # State cookie missing/expired right as broker returned a code -> restart OAuth once.
+        status, retry_url, retry_cookies, _ = get(
+            "/auth/oauth/callback?code=late-code&state=expired-state"
+        )
+        self.assertEqual(status, 302)
+        self.assertTrue(retry_url.startswith("https://identity.test/authorize?"), retry_url)
+        self.assertTrue(any(c.startswith("bioagent_oauth_retry=1;") for c in retry_cookies))
+
+        # Non-expired OAuth errors still fail explicitly.
+        status, _, _, body = get("/auth/oauth/callback?error=access_denied&state=any-state")
+        self.assertEqual(status, 401)
+        self.assertIn(b"The identity service declined the sign-in request.", body)
+
 
 if __name__ == "__main__":
     unittest.main()

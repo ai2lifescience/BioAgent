@@ -275,8 +275,13 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         from web_bridge import response_headers
         for name, value in response_headers(self).items():
             self.send_header(name, value)
-        if getattr(self, "_auth_cookie", None):
-            self.send_header("Set-Cookie", self._auth_cookie)
+        cookies = getattr(self, "_auth_cookie", None)
+        if isinstance(cookies, (list, tuple)):
+            for cookie in cookies:
+                if cookie:
+                    self.send_header("Set-Cookie", cookie)
+        elif cookies:
+            self.send_header("Set-Cookie", cookies)
         super().end_headers()
 
     def log_message(self, format: str, *args: Any) -> None:
